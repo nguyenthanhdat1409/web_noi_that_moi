@@ -123,7 +123,11 @@ export function HeaderNotifications() {
         }}
       >
         <Icon name="bell" size={18} />
-        {total > 0 ? <span className="lf-badge">{total > 99 ? '99+' : total}</span> : null}
+        {total > 0 ? (
+          <span className={total > 99 ? 'lf-badge lf-badge--wide' : 'lf-badge'} aria-hidden="true">
+            {total > 99 ? '99+' : total}
+          </span>
+        ) : null}
       </button>
       {open && (
         <div className="lf-dropdown lf-notify__panel">

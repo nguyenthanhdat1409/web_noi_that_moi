@@ -46,7 +46,12 @@ export const Products: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['featuredImage', 'name', 'code', 'price', 'availability', '_status'],
     listSearchableFields: ['name', 'code'],
-    components: { beforeList: ['/payload/components/ProductImportHelp#ProductImportBar'] },
+    components: {
+      beforeList: ['/payload/components/ProductImportHelp#ProductImportBar'],
+      // Giao diện quản lý sản phẩm bằng hình ảnh (lưới / danh sách + panel chi tiết).
+      // Drawer chọn sản phẩm và Thùng rác vẫn dùng bảng mặc định của Payload.
+      views: { list: { Component: '/payload/components/products/ProductsListView#ProductsListView' } },
+    },
     preview: (doc) => previewUrl(doc?.slug),
     livePreview: {
       url: ({ data }) => previewUrl(data?.slug),
