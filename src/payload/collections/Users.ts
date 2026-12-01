@@ -30,10 +30,18 @@ export const Users: CollectionConfig = {
     singular: { vi: 'Người dùng', en: 'User' },
     plural: { vi: 'Người dùng', en: 'Users' },
   },
+  // Danh sách người dùng: mới tạo lên đầu.
+  defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'phone', 'roles'],
     group: { vi: 'Hệ thống', en: 'System' },
+    components: {
+      edit: {
+        // Tạo người dùng xong → quay về trang danh sách (mới nhất lên đầu).
+        beforeDocumentControls: ['/payload/components/admin/UsersRedirectAfterCreate#UsersRedirectAfterCreate'],
+      },
+    },
   },
   access: {
     create: canCreate,
