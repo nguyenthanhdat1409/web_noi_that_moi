@@ -2029,6 +2029,11 @@ a {
   }
 }
 
+/* Ẩn dòng "Chỉnh sửa lần cuối vào lúc" / "Đã tạo" trên thanh điều khiển */
+.doc-controls__list-item.doc-controls__value-wrap {
+  display: none !important;
+}
+
 .doc-controls__meta {
   font-size: 12.5px;
   color: var(--lf-muted);
