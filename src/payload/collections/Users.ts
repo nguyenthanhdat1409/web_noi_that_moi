@@ -48,6 +48,12 @@ export const Users: CollectionConfig = {
     afterDelete: [auditAfterDelete],
   },
   fields: [
+    {
+      // Chỉ hiện nút "Mở khóa tài khoản" khi tài khoản đang bị khóa (lockUntil > hiện tại).
+      name: 'accountLockStatus',
+      type: 'ui',
+      admin: { components: { Field: '/payload/components/admin/AccountLockStatus#AccountLockStatus' } },
+    },
     { name: 'name', type: 'text', required: true, label: { vi: 'Họ tên', en: 'Name' } },
     { name: 'phone', type: 'text', label: { vi: 'Số điện thoại', en: 'Phone' } },
     {

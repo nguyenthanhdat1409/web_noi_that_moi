@@ -4478,3 +4478,31 @@ body:has(.lf-panel) [data-sonner-toaster] {
     visibility: hidden;
   }
 }
+
+/* Trang chi tiết: bỏ "Chỉnh sửa lần cuối vào lúc", chỉ giữ "Đã tạo".
+   Mục "Chỉnh sửa lần cuối" là mục ngay trước "Đã tạo"; trong thùng rác mục này là "Đã xóa" nên giữ lại. */
+body:not(:has(.trash-banner)) .doc-controls__meta > .doc-controls__value-wrap:has(+ .doc-controls__value-wrap) {
+  display: none;
+}
+
+/* Trạng thái khóa tài khoản (Users) */
+.lf-lock-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-warning-bg);
+  color: var(--lf-warning);
+  font-size: 13px;
+  line-height: 1.45;
+
+  &__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}

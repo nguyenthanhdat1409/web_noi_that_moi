@@ -28,6 +28,7 @@ import { ProductsListView as ProductsListView_3a223b2f2362bf15ca30d41e8db3ce5a }
 import { ProductImportHelp as ProductImportHelp_d4b7fa36d3e377601789d08cacbdbb97 } from '../../../payload/components/ProductImportHelp'
 import { EmailPreview as EmailPreview_99fc2e68671d2f4f6830489e491c5016 } from '../../../payload/components/EmailPreview'
 import { EmailStatusCell as EmailStatusCell_505c807d4f25119cf8c968165500bf8d } from '../../../payload/components/EmailStatusCell'
+import { AccountLockStatus as AccountLockStatus_8a5f7373396ed8fab202b356e53776a4 } from '../../../payload/components/admin/AccountLockStatus'
 import { EmailSettingsStatus as EmailSettingsStatus_61a570e50d4e33a98f34a075eabe0e77 } from '../../../payload/components/EmailSettingsStatus'
 import { Avatar as Avatar_768fda7a5c1069951b91b2ffaea5906c } from '../../../payload/components/admin/Avatar'
 import { BrandIcon as BrandIcon_1f199613b9251316a7090eb0e30dbd0c } from '../../../payload/components/admin/Brand'
@@ -73,6 +74,7 @@ export const importMap = {
   "/payload/components/ProductImportHelp#ProductImportHelp": ProductImportHelp_d4b7fa36d3e377601789d08cacbdbb97,
   "/payload/components/EmailPreview#EmailPreview": EmailPreview_99fc2e68671d2f4f6830489e491c5016,
   "/payload/components/EmailStatusCell#EmailStatusCell": EmailStatusCell_505c807d4f25119cf8c968165500bf8d,
+  "/payload/components/admin/AccountLockStatus#AccountLockStatus": AccountLockStatus_8a5f7373396ed8fab202b356e53776a4,
   "/payload/components/EmailSettingsStatus#EmailSettingsStatus": EmailSettingsStatus_61a570e50d4e33a98f34a075eabe0e77,
   "/payload/components/admin/Avatar#Avatar": Avatar_768fda7a5c1069951b91b2ffaea5906c,
   "/payload/components/admin/Brand#BrandIcon": BrandIcon_1f199613b9251316a7090eb0e30dbd0c,
