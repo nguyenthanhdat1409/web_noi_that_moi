@@ -352,7 +352,6 @@ export interface Media {
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
-  _objectKey?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -528,8 +527,6 @@ export interface ProductImport {
     | null;
   updatedAt: string;
   createdAt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -1480,8 +1477,6 @@ export interface ProductImportsSelect<T extends boolean = true> {
   details?: T;
   updatedAt?: T;
   createdAt?: T;
-  prefix?: T;
-  _objectKey?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -1549,7 +1544,6 @@ export interface MediaSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
-  _objectKey?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -2262,6 +2256,18 @@ export interface Navigation {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Shown at the bottom of the Products menu (desktop) and in the mobile menu. Empty list = hidden.
+   */
+  brandLinks?:
+    | {
+        label: string;
+        url: string;
+        note?: string | null;
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2515,6 +2521,15 @@ export interface NavigationSelect<T extends boolean = true> {
               href?: T;
               id?: T;
             };
+        id?: T;
+      };
+  brandLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        note?: T;
+        newTab?: T;
         id?: T;
       };
   updatedAt?: T;
