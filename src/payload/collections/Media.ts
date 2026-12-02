@@ -31,6 +31,13 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
     focalPoint: true,
     adminThumbnail: 'thumbnail',
+    // Cho CDN của Vercel giữ file ảnh: không phải gọi function + R2 ở mỗi lượt xem (trước đây max-age=0, luôn MISS).
+    // Trình duyệt giữ 1 ngày; CDN giữ 7 ngày rồi làm mới ở nền (stale-while-revalidate) → luôn trả nhanh.
+    // Ảnh thay bằng file TRÙNG TÊN có thể hiện bản cũ tới khi CDN làm mới (≤ 1 ngày ở trình duyệt) – nên đổi tên file khi thay ảnh.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000');
+      return headers;
+    },
     imageSizes: [
       { name: 'thumbnail', width: 400, formatOptions: { format: 'webp', options: { quality: 80 } } },
       { name: 'card', width: 800, formatOptions: { format: 'webp', options: { quality: 82 } } },
