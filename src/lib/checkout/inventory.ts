@@ -6,13 +6,14 @@
 //   - phiên bản "latest" (bản admin đang mở trong form) → trừ tương ứng để admin thấy số mới.
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload, PayloadRequest } from 'payload';
+import type { StockChange } from '../orders/stock';
 
 type Executor = { execute: (query: ReturnType<typeof sql>) => Promise<{ rows: Record<string, unknown>[] }> };
 type DrizzleAdapterLike = { drizzle: Executor; sessions?: Record<string | number, { db: Executor }> };
 
 export class InsufficientStockError extends Error {
-  constructor(public productId: number, public variantRowId?: string) {
-    super(`Không đủ tồn kho cho sản phẩm ${productId}${variantRowId ? ` (biến thể ${variantRowId})` : ''}`);
+  constructor(public productId: number, public variantRowId?: string, public available?: number, public variantCode?: string | null) {
+    super(`Không đủ tồn kho cho sản phẩm ${productId}${variantCode || variantRowId ? ` (biến thể ${variantCode || variantRowId})` : ''}`);
     this.name = 'InsufficientStockError';
   }
 }
@@ -81,4 +82,55 @@ export async function deductStock(payload: Payload, req: PayloadRequest, items: 
     }
   }
   await refreshStockFlags(db, items.map((i) => i.productId));
+}
+
+/**
+ * Trừ (delta > 0) hoặc hoàn (delta < 0) tồn kho theo mã biến thể, cho đơn hàng tạo/sửa/huỷ/xoá trong admin.
+ * - Chỉ đụng tới sản phẩm/biến thể CÓ theo dõi số lượng (stock khác null).
+ * - Trừ mà không đủ hàng → InsufficientStockError (transaction rollback, đơn không được lưu).
+ * - Trả về các thay đổi đã thực sự áp dụng (để ghi sổ tồn kho của đơn). Hoàn kho luôn tính là đã áp dụng:
+ *   sản phẩm đã tắt theo dõi / bị xoá thì không còn gì để hoàn, nhưng sổ của đơn vẫn phải được xoá dòng đó.
+ */
+export async function adjustStock(payload: Payload, req: PayloadRequest, changes: StockChange[]): Promise<StockChange[]> {
+  if (!changes.length) return [];
+  const db = await txDb(payload, req);
+  await lockProducts(payload, req, changes.map((c) => c.productId));
+  const applied: StockChange[] = [];
+  for (const c of changes) {
+    const qty = Math.abs(c.delta);
+    const deduct = c.delta > 0;
+    if (c.variantCode) {
+      const found = await db.execute(sql`
+        SELECT "id", "stock" FROM "products_variants" WHERE "_parent_id" = ${c.productId} AND "code" = ${c.variantCode} LIMIT 1`);
+      const row = found.rows[0] as { id: string; stock: number | string | null } | undefined;
+      if (!row || row.stock === null) {
+        if (!deduct) applied.push(c);
+        continue;
+      }
+      if (deduct && Number(row.stock) < qty) throw new InsufficientStockError(c.productId, row.id, Number(row.stock), c.variantCode);
+      const sign = deduct ? -qty : qty;
+      await db.execute(sql`UPDATE "products_variants" SET "stock" = "stock" + ${sign} WHERE "id" = ${row.id}`);
+      await db.execute(sql`
+        UPDATE "_products_v_version_variants" SET "stock" = GREATEST("stock" + ${sign}, 0)
+        WHERE "_uuid" = ${row.id} AND "stock" IS NOT NULL
+          AND "_parent_id" IN (SELECT "id" FROM "_products_v" WHERE "parent_id" = ${c.productId} AND "latest" = true)`);
+      applied.push(c);
+    } else {
+      const found = await db.execute(sql`SELECT "stock" FROM "products" WHERE "id" = ${c.productId}`);
+      const row = found.rows[0] as { stock: number | string | null } | undefined;
+      if (!row || row.stock === null) {
+        if (!deduct) applied.push(c);
+        continue;
+      }
+      if (deduct && Number(row.stock) < qty) throw new InsufficientStockError(c.productId, undefined, Number(row.stock), null);
+      const sign = deduct ? -qty : qty;
+      await db.execute(sql`UPDATE "products" SET "stock" = "stock" + ${sign} WHERE "id" = ${c.productId}`);
+      await db.execute(sql`
+        UPDATE "_products_v" SET "version_stock" = GREATEST("version_stock" + ${sign}, 0)
+        WHERE "parent_id" = ${c.productId} AND "latest" = true AND "version_stock" IS NOT NULL`);
+      applied.push(c);
+    }
+  }
+  await refreshStockFlags(db, changes.map((c) => c.productId));
+  return applied;
 }

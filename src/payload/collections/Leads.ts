@@ -1,6 +1,7 @@
 import type { CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload';
 import { adminFieldOnly, adminOrAssigned, isAdmin, isAdminUser, isLoggedIn } from '../access';
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
+import { autoAssignBeforeChange } from '../hooks/autoAssign';
 import { leadEmails } from '../email/hooks';
 import { customerLanguageField } from '../email/fields';
 import { VN_PHONE, normalizePhone } from '../../lib/phone';
@@ -92,7 +93,7 @@ export const Leads: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeChange: [leadBeforeChange],
+    beforeChange: [leadBeforeChange, autoAssignBeforeChange('leads')],
     afterChange: [auditAfterChange, leadEmails],
     afterDelete: [auditAfterDelete],
   },

@@ -6,6 +6,8 @@ import { staffFilter, validateVnPhone } from './Leads';
 import { orderEmails } from '../email/hooks';
 import { popularityAfterChange, popularityAfterDelete } from '../hooks/productPopularity';
 import { customerLanguageField } from '../email/fields';
+import { orderStatusAndStockBeforeChange, orderStockAfterDelete } from '../hooks/orderStock';
+import { autoAssignBeforeChange } from '../hooks/autoAssign';
 
 type Variant = { code?: string | null; price?: number | null; salePrice?: number | null };
 type Product = { name?: string | null; price?: number | null; salePrice?: number | null; variants?: Variant[] | null };
@@ -61,7 +63,9 @@ const orderBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc
   }
 
   // Dòng hàng: điền đơn giá từ sản phẩm nếu trống, tính thành tiền.
-  const items: Item[] = Array.isArray(data.items) ? data.items : [];
+  // Cập nhật một phần (vd. sửa hàng loạt trạng thái trong danh sách) không gửi `items` → giữ dòng hàng cũ,
+  // tránh xoá trắng đơn (và tránh hoàn kho nhầm ở hook tồn kho).
+  const items: Item[] = Array.isArray(data.items) ? data.items : Array.isArray(originalDoc?.items) ? originalDoc.items.map((it: Item) => ({ ...it, product: relId(it.product) })) : [];
   let subtotal = 0;
   for (const item of items) {
     const productId = relId(item.product);
@@ -97,7 +101,9 @@ const orderBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc
     subtotal += item.lineTotal;
   }
   data.items = items;
-  data.total = Math.max(0, subtotal + num(data.shippingFee) - num(data.discount));
+  const shippingFee = data.shippingFee ?? originalDoc?.shippingFee;
+  const discount = data.discount ?? originalDoc?.discount;
+  data.total = Math.max(0, subtotal + num(shippingFee) - num(discount));
 
   // Xác nhận thanh toán: ghi lại ai xác nhận, lúc nào (không cho sửa tay).
   const wasConfirmed = originalDoc?.paymentStatus === 'confirmed';
@@ -133,9 +139,9 @@ export const Orders: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeChange: [orderBeforeChange],
+    beforeChange: [orderBeforeChange, autoAssignBeforeChange('orders'), orderStatusAndStockBeforeChange],
     afterChange: [auditAfterChange, orderEmails, popularityAfterChange],
-    afterDelete: [auditAfterDelete, popularityAfterDelete],
+    afterDelete: [auditAfterDelete, orderStockAfterDelete, popularityAfterDelete],
   },
   fields: [
     {
@@ -339,5 +345,12 @@ export const Orders: CollectionConfig = {
       admin: { hidden: true },
     },
     { name: 'notes', type: 'textarea', label: { vi: 'Ghi chú', en: 'Notes' } },
+    {
+      // Sổ tồn kho: số lượng đơn này ĐÃ trừ khỏi kho theo (sản phẩm, biến thể). Chỉ hook ghi
+      // (src/payload/hooks/orderStock.ts luôn ghi đè giá trị gửi lên), dùng để hoàn kho đúng khi huỷ / sửa / xoá đơn.
+      name: 'stockLedger',
+      type: 'json',
+      admin: { hidden: true, readOnly: true },
+    },
   ],
 };

@@ -1,6 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload';
 import { adminFieldOnly, adminOrAssigned, isAdmin, isAdminUser, isLoggedIn } from '../access';
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
+import { autoAssignBeforeChange } from '../hooks/autoAssign';
 import { normalizePhone, staffFilter, validateVnPhone } from './Leads';
 import { appointmentEmails } from '../email/hooks';
 import { customerLanguageField } from '../email/fields';
@@ -52,7 +53,7 @@ export const Appointments: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeChange: [appointmentBeforeChange],
+    beforeChange: [appointmentBeforeChange, autoAssignBeforeChange('appointments')],
     afterChange: [syncLeadVisited, auditAfterChange, appointmentEmails],
     afterDelete: [auditAfterDelete],
   },

@@ -4,6 +4,7 @@ import * as migration_20261130_065812_s3_storage from './20261130_065812_s3_stor
 import * as migration_20261201_012100_cart_checkout from './20261201_012100_cart_checkout';
 import * as migration_20261201_034659_updated_by from './20261201_034659_updated_by';
 import * as migration_20261201_054150_catalog_filters from './20261201_054150_catalog_filters';
+import * as migration_20261202_162623_order_stock_ledger from './20261202_162623_order_stock_ledger';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261201_054150_catalog_filters.up,
     down: migration_20261201_054150_catalog_filters.down,
-    name: '20261201_054150_catalog_filters'
+    name: '20261201_054150_catalog_filters',
+  },
+  {
+    up: migration_20261202_162623_order_stock_ledger.up,
+    down: migration_20261202_162623_order_stock_ledger.down,
+    name: '20261202_162623_order_stock_ledger'
   },
 ];
