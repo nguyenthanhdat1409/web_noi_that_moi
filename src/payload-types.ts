@@ -352,6 +352,7 @@ export interface Media {
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
+  _objectKey?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -527,6 +528,8 @@ export interface ProductImport {
     | null;
   updatedAt: string;
   createdAt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -1039,6 +1042,15 @@ export interface Order {
   source?: ('admin' | 'website') | null;
   checkoutKey?: string | null;
   notes?: string | null;
+  stockLedger?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -1468,6 +1480,8 @@ export interface ProductImportsSelect<T extends boolean = true> {
   details?: T;
   updatedAt?: T;
   createdAt?: T;
+  prefix?: T;
+  _objectKey?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -1535,6 +1549,7 @@ export interface MediaSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  _objectKey?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -1987,6 +2002,7 @@ export interface OrdersSelect<T extends boolean = true> {
   source?: T;
   checkoutKey?: T;
   notes?: T;
+  stockLedger?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;

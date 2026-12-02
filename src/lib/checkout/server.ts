@@ -5,6 +5,7 @@ import { mediaUrl, type Locale } from '../cms';
 import { computeTotals, priceLines, type CartTotals, type LineInput, type PricedLine, type PricingProduct, type PricingVariant } from '../cart/pricing';
 import { deductStock, InsufficientStockError, lockProducts, type StockDeduction } from './inventory';
 import type { CheckoutData } from './schema';
+import { applyToLedger, type StockChange } from '../orders/stock';
 
 type Doc = Record<string, any>;
 type ServerVariant = PricingVariant & { rowId?: string };
@@ -164,13 +165,19 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
 
     // 3) Trừ kho (chỉ dòng có theo dõi số lượng).
     const deductions: StockDeduction[] = [];
+    // Sổ tồn kho của đơn (= đúng phần đã trừ) → huỷ / xoá đơn trong admin sẽ hoàn lại chính xác.
+    const applied: StockChange[] = [];
     for (const line of priced) {
       const product = products.get(line.productId)!;
       if (line.variantCode) {
         const v = product.variants.find((x) => x.code === line.variantCode) as ServerVariant | undefined;
-        if (v && typeof v.stock === 'number' && v.rowId) deductions.push({ productId: Number(product.id), variantRowId: v.rowId, qty: line.qty });
+        if (v && typeof v.stock === 'number' && v.rowId) {
+          deductions.push({ productId: Number(product.id), variantRowId: v.rowId, qty: line.qty });
+          applied.push({ productId: Number(product.id), variantCode: line.variantCode, delta: line.qty });
+        }
       } else if (typeof product.stock === 'number') {
         deductions.push({ productId: Number(product.id), qty: line.qty });
+        applied.push({ productId: Number(product.id), variantCode: null, delta: line.qty });
       }
     }
     await deductStock(payload, req, deductions);
@@ -203,6 +210,7 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
         })),
         shippingFee: 0,
         discount: 0,
+        stockLedger: applyToLedger([], applied),
         ...(data.note ? { notes: data.note } : {}),
       } as any,
     })) as Doc;
