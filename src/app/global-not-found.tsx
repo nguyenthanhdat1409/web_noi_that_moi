@@ -5,6 +5,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google';
 import './(frontend)/globals.css';
+import NotFoundView from '@/components/NotFoundView';
+import { getDict } from '@/lib/i18n/dict';
 
 const display = Playfair_Display({ subsets: ['latin', 'vietnamese'], weight: ['500', '600'], variable: '--font-display', display: 'swap' });
 const body = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
@@ -16,14 +18,7 @@ export default function GlobalNotFound() {
     <html lang="vi" className={`${display.variable} ${body.variable}`}>
       <body>
         <main id="main">
-          <section className="wrap notfound">
-            <h1 className="h2">Trang đang trong quá trình xây dựng</h1>
-            <p className="muted">Nội dung sẽ sớm được cập nhật. Bạn có thể quay lại trang chủ hoặc xem bộ sưu tập.</p>
-            <div className="actions">
-              <Link href="/" className="btn btn-primary btn-square">Về trang chủ</Link>
-              <Link href="/#bo-suu-tap" className="btn-text">Xem bộ sưu tập</Link>
-            </div>
-          </section>
+          <NotFoundView t={getDict('vi').notFound} Link={Link} searchAction="/tim-kiem" />
         </main>
       </body>
     </html>
