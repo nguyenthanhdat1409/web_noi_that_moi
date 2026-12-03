@@ -15,6 +15,9 @@ export const SITE = {
   facebook: 'https://www.facebook.com/linhsfurniture/',
   instagram: 'https://www.instagram.com/linhfurniture67/',
   promo: 'Miễn phí giao hàng & lắp đặt nội khu Quận 2, Thủ Đức · Ghé showroom 67 Xuân Thủy, Thảo Điền',
+  /** Logo "Đã thông báo Bộ Công Thương" (CMS: Cài đặt doanh nghiệp → Bộ Công Thương). Trống = ẩn. */
+  moitLogo: '',
+  moitUrl: '',
 };
 
 // Giờ mở cửa theo thứ trong tuần (0 = Chủ nhật).

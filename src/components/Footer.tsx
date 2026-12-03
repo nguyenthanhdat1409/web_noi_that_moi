@@ -42,7 +42,17 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
       <div className="footer-legal">
         <div className="wrap footer-legal-in">
           <span>{legal}</span>
-          <span className="placeholder-box">{t.registered}</span>
+          {site.moitLogo && (
+            site.moitUrl ? (
+              <a href={site.moitUrl} target="_blank" rel="noopener" className="footer-moit" aria-label={t.registered}>
+                <Image src={site.moitLogo} alt={t.registered} width={150} height={57} className="footer-moit-img" unoptimized={/^https?:\/\//.test(site.moitLogo)} />
+              </a>
+            ) : (
+              <span className="footer-moit">
+                <Image src={site.moitLogo} alt={t.registered} width={150} height={57} className="footer-moit-img" unoptimized={/^https?:\/\//.test(site.moitLogo)} />
+              </span>
+            )
+          )}
         </div>
       </div>
     </footer>
