@@ -3,6 +3,7 @@ import { useAuth } from '@payloadcms/ui';
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from './icons';
 import { initials } from './initials';
+import { useLogoutToSite } from './Logout';
 
 // Avatar + menu tài khoản trên header (thay cho ảnh Gravatar mặc định).
 type U = { name?: string | null; email?: string | null; roles?: string[] | null };
@@ -12,6 +13,7 @@ const ROLE_LABEL: Record<string, string> = { admin: 'Quản trị viên', sale: 
 export function AccountMenu() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const { logout, busy } = useLogoutToSite();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,14 +69,14 @@ export function AccountMenu() {
             </span>
           </a>
           <div className="lf-dropdown__sep" />
-          <a className="lf-dropdown__item lf-dropdown__item--danger" href="/admin/logout">
+          <button type="button" className="lf-dropdown__item lf-dropdown__item--danger lf-dropdown__item--button" onClick={logout} disabled={busy} aria-busy={busy}>
             <span className="lf-dropdown__icon">
               <Icon name="logout" size={16} />
             </span>
             <span className="lf-dropdown__text">
-              <strong>Đăng xuất</strong>
+              <strong>{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</strong>
             </span>
-          </a>
+          </button>
         </div>
       )}
     </div>

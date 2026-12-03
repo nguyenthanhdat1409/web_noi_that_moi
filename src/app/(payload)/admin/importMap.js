@@ -34,6 +34,7 @@ import { EmailStatusCell as EmailStatusCell_505c807d4f25119cf8c968165500bf8d } f
 import { RedirectToListAfterCreate as RedirectToListAfterCreate_3d6431249b874d7e9109dc9e436270f5 } from '../../../payload/components/admin/RedirectToListAfterCreate'
 import { EmailSettingsStatus as EmailSettingsStatus_61a570e50d4e33a98f34a075eabe0e77 } from '../../../payload/components/EmailSettingsStatus'
 import { Avatar as Avatar_768fda7a5c1069951b91b2ffaea5906c } from '../../../payload/components/admin/Avatar'
+import { NavLogoutButton as NavLogoutButton_0d3e787b0188fb89adc3c896e17f9daf } from '../../../payload/components/admin/Logout'
 import { BrandIcon as BrandIcon_1f199613b9251316a7090eb0e30dbd0c } from '../../../payload/components/admin/Brand'
 import { BrandLogo as BrandLogo_1f199613b9251316a7090eb0e30dbd0c } from '../../../payload/components/admin/Brand'
 import { HeaderSearch as HeaderSearch_6e25286e7fa66f5d6abd5bd2bd0becbc } from '../../../payload/components/admin/HeaderSearch'
@@ -83,6 +84,7 @@ export const importMap = {
   "/payload/components/admin/RedirectToListAfterCreate#RedirectToListAfterCreate": RedirectToListAfterCreate_3d6431249b874d7e9109dc9e436270f5,
   "/payload/components/EmailSettingsStatus#EmailSettingsStatus": EmailSettingsStatus_61a570e50d4e33a98f34a075eabe0e77,
   "/payload/components/admin/Avatar#Avatar": Avatar_768fda7a5c1069951b91b2ffaea5906c,
+  "/payload/components/admin/Logout#NavLogoutButton": NavLogoutButton_0d3e787b0188fb89adc3c896e17f9daf,
   "/payload/components/admin/Brand#BrandIcon": BrandIcon_1f199613b9251316a7090eb0e30dbd0c,
   "/payload/components/admin/Brand#BrandLogo": BrandLogo_1f199613b9251316a7090eb0e30dbd0c,
   "/payload/components/admin/HeaderSearch#HeaderSearch": HeaderSearch_6e25286e7fa66f5d6abd5bd2bd0becbc,
