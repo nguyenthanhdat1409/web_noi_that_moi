@@ -902,6 +902,28 @@ a {
   }
 }
 
+.lf-dropdown__item--button {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.lf-nav-logout {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 .lf-dropdown__item {
   display: flex;
   align-items: center;

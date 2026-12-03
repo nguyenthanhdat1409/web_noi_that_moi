@@ -73,6 +73,8 @@ export default buildConfig({
         '/payload/components/admin/AccountMenu#AccountMenu',
       ],
       beforeDashboard: ['/payload/components/Dashboard#Dashboard'],
+      // Đăng xuất → về trang chủ website thay vì màn hình đăng nhập admin.
+      logout: { Button: '/payload/components/admin/Logout#NavLogoutButton' },
     },
   },
   i18n: { supportedLanguages: { vi, en }, fallbackLanguage: 'vi' },
