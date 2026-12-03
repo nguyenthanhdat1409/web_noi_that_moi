@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: LangProps): Promise<Metadata>
   return pageMetadata(locale, '/san-pham', META[locale]);
 }
 
-// ISR 60 giây; bộ lọc chạy ở client qua /api/products (URL query).
+// ISR 60 giây; bộ lọc chạy ở client qua /api/catalog (URL query).
 export const revalidate = 60;
 
 export default async function SanPhamPage({ params }: LangProps) {

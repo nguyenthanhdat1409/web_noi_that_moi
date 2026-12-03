@@ -1,5 +1,5 @@
 'use client';
-// Trạng thái bộ lọc = URL query (chia sẻ link được, Back/Forward đúng) + tải dữ liệu từ /api/products.
+// Trạng thái bộ lọc = URL query (chia sẻ link được, Back/Forward đúng) + tải dữ liệu từ /api/catalog.
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '@/components/i18n/LocaleProvider';
@@ -27,7 +27,7 @@ export function useProductQuery({ scope, initial }: { scope?: string; initial: P
       p.set('locale', locale);
       if (scope) p.set('scope', scope);
       if (mode === 'only') p.set('mode', 'only');
-      return `/api/products?${p}`;
+      return `/api/catalog?${p}`;
     },
     [locale, scope],
   );

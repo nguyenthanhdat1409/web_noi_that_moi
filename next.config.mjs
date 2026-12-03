@@ -15,6 +15,11 @@ const nextConfig = {
   ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { output: 'standalone' } : {}),
   // App có 2 root layout ((frontend) và (payload)) → dùng src/app/global-not-found.tsx cho URL không tồn tại.
   experimental: { globalNotFound: true },
+  // File .md trong src/content (vd. trang /wiki) import thẳng thành chuỗi.
+  webpack: (config) => {
+    config.module.rules.push({ test: /\.md$/, type: 'asset/source' });
+    return config;
+  },
 };
 
 export default withPayload(nextConfig, { devBundleServerPackages: false });

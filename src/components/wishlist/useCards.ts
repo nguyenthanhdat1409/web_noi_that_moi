@@ -21,7 +21,7 @@ export function useCards(ids: string[], onMissing?: (alive: string[]) => void) {
     }
     const ctrl = new AbortController();
     setState((s) => ({ ...s, status: 'loading' }));
-    fetch(`/api/products?ids=${key}&locale=${locale}`, { signal: ctrl.signal })
+    fetch(`/api/catalog?ids=${key}&locale=${locale}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((json: { items: CardProduct[] }) => {
         setState({ status: 'idle', items: json.items, loadedFor: key });
