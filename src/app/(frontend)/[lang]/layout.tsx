@@ -83,7 +83,7 @@ export default async function RootLayout({ children, params }: Props) {
   const t = getDict(locale);
   // Mỗi fetcher tự bắt lỗi → DB tắt / CMS trống vẫn render bằng dữ liệu mặc định.
   // Payload trả nội dung theo locale; field chưa dịch tự rơi về tiếng Việt (fallbackLocale).
-  const [{ site, hours, hoursText }, { nav, mega }, footer, draft] = await Promise.all([
+  const [{ site, hours, hoursText }, { nav, mega, brands }, footer, draft] = await Promise.all([
     getSiteData(locale),
     getNavigationData(locale),
     getFooterData(locale),
@@ -104,7 +104,7 @@ export default async function RootLayout({ children, params }: Props) {
             <BookingProvider site={bookingSite} hours={hours}>
               {/* Giỏ hàng: localStorage, đồng bộ giữa các tab. Chuỗi giao diện + email xác nhận theo ngôn ngữ trang. */}
               <CartProvider locale={locale}>
-                <Header nav={nav} mega={mega} site={site} hours={hours} />
+                <Header nav={nav} mega={mega} brands={brands} site={site} hours={hours} />
                 <main id="main">{children}</main>
                 <Footer site={site} hoursText={hoursText} footer={footer} locale={locale} />
                 <ContactFab site={fabSite} />
