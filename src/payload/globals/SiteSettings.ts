@@ -58,7 +58,17 @@ export const SiteSettings: GlobalConfig = {
           fields: [
             { name: 'address', type: 'text', localized: true, label: { vi: 'Địa chỉ đầy đủ', en: 'Full address' } },
             { name: 'addressShort', type: 'text', localized: true, label: { vi: 'Địa chỉ ngắn', en: 'Short address' } },
-            { name: 'maps', type: 'text', label: { vi: 'Link Google Maps', en: 'Google Maps URL' } },
+            {
+              name: 'maps',
+              type: 'text',
+              label: { vi: 'Link Google Maps (tuỳ chọn)', en: 'Google Maps URL (optional)' },
+              admin: {
+                description: {
+                  vi: 'Để trống = tự tạo từ Tên doanh nghiệp + Địa chỉ đầy đủ (khuyến nghị). Bản đồ nhúng và nút "Chỉ đường" luôn dùng Tên + Địa chỉ.',
+                  en: 'Empty = generated from business name + full address (recommended). The embedded map and "Directions" always use name + address.',
+                },
+              },
+            },
             {
               name: 'geo',
               type: 'group',

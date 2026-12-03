@@ -6,6 +6,7 @@
 import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
+import { mapsLinks } from './maps';
 import {
   FOOTER_ABOUT,
   FOOTER_COLUMNS,
@@ -259,6 +260,13 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
     'name', 'company', 'taxId', 'promo', 'phone', 'phoneDisplay', 'email', 'zalo', 'facebook', 'instagram', 'address', 'addressShort', 'maps',
   ]);
   site.geo = { lat: n(doc?.geo?.lat) ?? SITE.geo.lat, lng: n(doc?.geo?.lng) ?? SITE.geo.lng };
+  // Link Google Maps luôn tính từ tên + địa chỉ (đúng địa điểm doanh nghiệp trên Google), xem src/lib/maps.ts.
+  {
+    const links = mapsLinks({ name: site.name, address: site.address, maps: s(doc?.maps) });
+    site.maps = links.place;
+    site.directions = links.directions;
+    site.mapEmbed = links.embed;
+  }
   if (doc && !s(doc.phoneDisplay) && s(doc.phone)) site.phoneDisplay = doc.phone;
 
   const hours: Hours = { ...HOURS };
