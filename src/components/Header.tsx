@@ -6,7 +6,7 @@ import LanguageSwitcher from './i18n/LanguageSwitcher';
 import { useT } from './i18n/LocaleProvider';
 import SearchBox from './search/SearchBox';
 import { WishlistButton } from './wishlist/WishlistButton';
-import { HOURS, MEGA, NAV, SITE, type Hours, type MegaGroup, type MegaItem, type NavItem, type Site } from '@/data/site';
+import { BRAND_LINKS, HOURS, MEGA, NAV, SITE, type BrandLink, type Hours, type MegaGroup, type MegaItem, type NavItem, type Site } from '@/data/site';
 import { useBooking } from './Booking';
 import Icon from './Icon';
 import { CartButton } from './cart/MiniCart';
@@ -16,9 +16,23 @@ const megaItem = (it: MegaItem, groupHref: string) => (typeof it === 'string' ? 
 /** Ảnh tuyệt đối (CDN/S3) không qua tối ưu ảnh của Next để khỏi cần cấu hình remotePatterns. */
 const isRemote = (src: string) => /^https?:\/\//.test(src);
 
-type Props = { nav?: NavItem[]; mega?: MegaGroup[]; site?: Site; hours?: Hours };
+type Props = { nav?: NavItem[]; mega?: MegaGroup[]; brands?: BrandLink[]; site?: Site; hours?: Hours };
 
-export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA, site: SITE_INFO = SITE, hours = HOURS }: Props) {
+/** Link sang website thương hiệu khác: thẻ <a> thường (không gắn tiền tố ngôn ngữ), có biểu tượng ↗. */
+function BrandAnchor({ b, className, newTabLabel, onClick }: { b: BrandLink; className: string; newTabLabel: string; onClick?: () => void }) {
+  const host = b.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return (
+    <a href={b.url} className={className} onClick={onClick} {...(b.newTab ? { target: '_blank', rel: 'noopener', 'aria-label': `${b.label} (${newTabLabel})` } : {})}>
+      <span className="brand-link-text">
+        <span className="brand-link-label">{b.label}</span>
+        <span className="brand-link-note">{b.note || host}</span>
+      </span>
+      <Icon name="external" size={15} stroke={1.7} />
+    </a>
+  );
+}
+
+export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA, brands = BRAND_LINKS, site: SITE_INFO = SITE, hours = HOURS }: Props) {
   const [mega, setMega] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const booking = useBooking();
@@ -82,6 +96,12 @@ export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA,
                   <span className="underline">{h.promoLink}</span>
                 </span>
               </Link>
+              {brands.length > 0 && (
+                <div className="mega-brands">
+                  <span className="mega-brands-label">{h.otherBrands}</span>
+                  {brands.map((b) => <BrandAnchor key={b.url} b={b} className="mega-brand" newTabLabel={h.newTab} />)}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -104,6 +124,14 @@ export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA,
                 </Link>
               ))}
             </div>
+            {brands.length > 0 && (
+              <>
+                <p className="drawer-label drawer-label-brands">{h.otherBrands}</p>
+                <div className="drawer-brands">
+                  {brands.map((b) => <BrandAnchor key={b.url} b={b} className="drawer-brand" newTabLabel={h.newTab} onClick={() => setDrawer(false)} />)}
+                </div>
+              </>
+            )}
             <div className="drawer-links">
               {NAV_ITEMS.map((n) => (
                 <Link key={n.label} href={n.href} className="drawer-link" onClick={() => setDrawer(false)}>

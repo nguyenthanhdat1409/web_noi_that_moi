@@ -2173,6 +2173,8 @@ export interface SiteSetting {
   zalo?: string | null;
   facebook?: string | null;
   instagram?: string | null;
+  moitLogo?: (number | null) | Media;
+  moitUrl?: string | null;
   address?: string | null;
   addressShort?: string | null;
   maps?: string | null;
@@ -2259,6 +2261,18 @@ export interface Navigation {
               id?: string | null;
             }[]
           | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown at the bottom of the Products menu (desktop) and in the mobile menu. Empty list = hidden.
+   */
+  brandLinks?:
+    | {
+        label: string;
+        url: string;
+        note?: string | null;
+        newTab?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -2428,6 +2442,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   zalo?: T;
   facebook?: T;
   instagram?: T;
+  moitLogo?: T;
+  moitUrl?: T;
   address?: T;
   addressShort?: T;
   maps?: T;
@@ -2515,6 +2531,15 @@ export interface NavigationSelect<T extends boolean = true> {
               href?: T;
               id?: T;
             };
+        id?: T;
+      };
+  brandLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        note?: T;
+        newTab?: T;
         id?: T;
       };
   updatedAt?: T;

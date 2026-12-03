@@ -8,6 +8,7 @@ import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { mapsLinks } from './maps';
 import {
+  BRAND_LINKS,
   FOOTER_ABOUT,
   FOOTER_COLUMNS,
   HOURS,
@@ -16,6 +17,7 @@ import {
   NAV,
   SITE,
   defaultSocial,
+  type BrandLink,
   type FooterData,
   type Hours,
   type MegaGroup,
@@ -110,7 +112,7 @@ const _getGlobal = cache(async (slug: string, locale: Locale, draft: boolean, de
   }
 });
 
-export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 0);
+export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 1); // depth 1: ảnh logo Bộ Công Thương
 export const getNavigation = (locale: Locale = 'vi') => _getGlobal('navigation', locale, false, 1);
 export const getFooter = (locale: Locale = 'vi') => _getGlobal('footer', locale, false, 0);
 export const getHomepage = ({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}) =>
@@ -267,6 +269,8 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
     site.directions = links.directions;
     site.mapEmbed = links.embed;
   }
+  site.moitLogo = mediaUrl(doc?.moitLogo, 'thumbnail') || '';
+  site.moitUrl = /^https?:\/\//.test(s(doc?.moitUrl) ?? '') ? s(doc?.moitUrl)! : '';
   if (doc && !s(doc.phoneDisplay) && s(doc.phone)) site.phoneDisplay = doc.phone;
 
   const hours: Hours = { ...HOURS };
@@ -283,7 +287,7 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
   return { site, hours, hoursText: s(doc?.hoursText) || HOURS_TEXT };
 }
 
-export type NavigationData = { nav: NavItem[]; mega: MegaGroup[] };
+export type NavigationData = { nav: NavItem[]; mega: MegaGroup[]; brands: BrandLink[] };
 
 export function mapNavigation(doc: Doc | null): NavigationData {
   const nav = arr(doc?.mainNav)
@@ -305,7 +309,20 @@ export function mapNavigation(doc: Doc | null): NavigationData {
     })
     .filter((g): g is MegaGroup => !!g);
 
-  return { nav: nav.length ? nav : NAV, mega: mega.length ? mega : MEGA };
+  // Có global trong CMS → dùng đúng danh sách admin đặt (để trống = ẩn). Chưa đọc được CMS → mặc định.
+  const brands = !doc
+    ? BRAND_LINKS
+    : arr(doc.brandLinks)
+        .map((b): BrandLink | null => {
+          const label = s(b.label);
+          const url = s(b.url);
+          if (!label || !url || !/^https?:\/\//.test(url)) return null;
+          const note = s(b.note);
+          return { label, url, ...(note ? { note } : {}), newTab: b.newTab !== false };
+        })
+        .filter((b): b is BrandLink => !!b);
+
+  return { nav: nav.length ? nav : NAV, mega: mega.length ? mega : MEGA, brands };
 }
 
 export function mapFooter(doc: Doc | null, site: Site = SITE): FooterData {
@@ -548,6 +565,7 @@ export const getNavigationData = cache(async (locale: Locale = 'vi'): Promise<Na
   return {
     nav: data.nav.map((i) => ({ ...i, label: navEn(i.label) })),
     mega: data.mega.map((g) => ({ ...g, title: navEn(g.title), items: g.items.map((it) => (typeof it === 'string' ? navEn(it) : { ...it, label: navEn(it.label) })) })),
+    brands: data.brands,
   };
 });
 

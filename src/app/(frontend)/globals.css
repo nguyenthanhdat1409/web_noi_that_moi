@@ -112,6 +112,18 @@ button { font: inherit; color: inherit; }
 .mega-promo img { opacity: .6; }
 .mega-promo-text { position: relative; padding: 22px; color: #fff; display: flex; flex-direction: column; gap: 6px; }
 .mega-promo-title { font-family: var(--display); font-size: 22px; line-height: 1.25; }
+/* Thương hiệu khác (link ngoài, cấu hình trong CMS) */
+.mega-brands { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.mega-brands-label { font-size: 12px; letter-spacing: 1.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-right: 6px; }
+.mega-brand, .drawer-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 16px; background: #fff; transition: border-color .15s, background-color .15s; }
+.mega-brand:hover, .drawer-brand:hover { border-color: var(--wood-brown); background: var(--cream); color: var(--ink); }
+.brand-link-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.brand-link-label { font-size: 14px; font-weight: 600; }
+.brand-link-note { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mega-brand svg, .drawer-brand svg { flex-shrink: 0; color: var(--muted); }
+.drawer-label-brands { margin-top: 14px; }
+.drawer-brands { display: flex; flex-direction: column; gap: 8px; padding: 0 18px 4px; }
+.drawer-brand { justify-content: space-between; border-radius: 12px; padding: 12px 14px; }
 
 /* Drawer (điện thoại) */
 .drawer-wrap { position: fixed; inset: 0; z-index: 60; }
@@ -328,6 +340,10 @@ button { font: inherit; color: inherit; }
 .footer-legal { border-top: 1px solid #E2D7C6; font-size: 12.5px; color: var(--muted); }
 .footer-legal-in { padding-top: 18px; padding-bottom: 18px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
 .placeholder-box { border: 1px dashed #A8977F; padding: 6px 12px; border-radius: 4px; }
+.footer-moit { display: inline-flex; line-height: 0; }
+.footer-moit-img { width: auto; height: 48px; }
+/* Chừa chỗ cho nút nổi "Liên hệ" (góc phải dưới) để không đè logo / dòng pháp lý khi cuộn hết trang */
+.footer-legal { padding-bottom: 76px; }
 
 /* ===== Nút liên hệ nổi ===== */
 .fab { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }

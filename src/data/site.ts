@@ -20,6 +20,9 @@ export const SITE = {
   /** Tự tạo từ tên + địa chỉ (src/lib/maps.ts); mapSiteSettings tính lại theo dữ liệu CMS. */
   directions: '',
   mapEmbed: '',
+  /** Logo "Đã thông báo Bộ Công Thương" (CMS: Cài đặt doanh nghiệp → Bộ Công Thương). Trống = ẩn. */
+  moitLogo: '',
+  moitUrl: '',
 };
 {
   const l = mapsLinks(SITE);
@@ -58,6 +61,12 @@ export const MEGA = [
   { title: 'Phụ kiện trang trí', href: '/phu-kien', img: '/images/den42.webp', items: ['Đèn gốm', 'Đèn', 'Tượng gỗ', 'Gương', 'Gốm sứ', 'Đôn – ghế băng', 'Tranh trang trí'] },
 ];
 
+/** Mặc định khi chưa đọc được CMS (migration cũng tạo sẵn 2 dòng này trong CMS). */
+export const BRAND_LINKS: BrandLink[] = [
+  { label: 'Mền gối nhung', url: 'https://mengoinhung.com/', newTab: true },
+  { label: 'Black or White', url: 'http://blackorwhite.vietazco.com/', newTab: true },
+];
+
 export const slug = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
@@ -68,6 +77,8 @@ export type Hours = Record<number, DayHours>;
 export type NavItem = { label: string; href: string };
 export type MegaItem = string | { label: string; href?: string };
 export type MegaGroup = { title: string; href: string; img: string; items: MegaItem[] };
+/** Link sang website thương hiệu khác (cấu hình trong CMS: Menu điều hướng → Thương hiệu khác). */
+export type BrandLink = { label: string; url: string; note?: string; newTab: boolean };
 
 export type FooterLink = { label: string; href: string };
 export type FooterColumn = { title: string; ariaLabel?: string; links: FooterLink[] };
