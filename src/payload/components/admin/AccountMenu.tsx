@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from './icons';
 import { initials } from './initials';
 import { useLogoutToSite } from './Logout';
+import { WIKI_URL } from './NavWikiLink';
 
 // Avatar + menu tài khoản trên header (thay cho ảnh Gravatar mặc định).
 type U = { name?: string | null; email?: string | null; roles?: string[] | null };
@@ -58,6 +59,14 @@ export function AccountMenu() {
             </span>
             <span className="lf-dropdown__text">
               <strong>Tài khoản của tôi</strong>
+            </span>
+          </a>
+          <a className="lf-dropdown__item" href={WIKI_URL} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+            <span className="lf-dropdown__icon">
+              <Icon name="book" size={16} />
+            </span>
+            <span className="lf-dropdown__text">
+              <strong>Hướng dẫn sử dụng</strong>
             </span>
           </a>
           <a className="lf-dropdown__item" href="/" target="_blank" rel="noreferrer">

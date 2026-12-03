@@ -67,6 +67,7 @@ export default buildConfig({
       },
       beforeNav: ['/payload/components/admin/Brand#NavBrand'],
       beforeNavLinks: ['/payload/components/admin/NavDashboardLink#NavDashboardLink'],
+      afterNavLinks: ['/payload/components/admin/NavWikiLink#NavWikiLink'],
       actions: [
         '/payload/components/admin/HeaderSearch#HeaderSearch',
         '/payload/components/admin/HeaderNotifications#HeaderNotifications',
