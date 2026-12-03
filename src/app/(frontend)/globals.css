@@ -106,6 +106,8 @@ button { font: inherit; color: inherit; }
 .mega-col { display: flex; flex-direction: column; gap: 4px; }
 .mega-thumb { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--line); margin-bottom: 8px; }
 .mega-thumb img, .mega-promo img, .drawer-room-img img { object-fit: cover; }
+/* Nhóm menu chưa được admin chọn ảnh: khung trống (không tự lấy ảnh mặc định) */
+.mega-thumb-empty, .drawer-room-img-empty { display: flex; align-items: center; justify-content: center; background: var(--sand-2); border: 1.5px dashed var(--line-2); color: var(--line-2); }
 .mega-title { font-weight: 600; font-size: 14px; text-decoration: none; }
 .mega-item { font-size: 13.5px; color: #5A4D42; text-decoration: none; padding: 2px 0; }
 .mega-promo { position: relative; border-radius: 10px; overflow: hidden; min-height: 250px; display: flex; align-items: flex-end; background: var(--wood); }

@@ -9,6 +9,7 @@ import { WishlistButton } from './wishlist/WishlistButton';
 import { HOURS, MEGA, NAV, SITE, type Hours, type MegaGroup, type MegaItem, type NavItem, type Site } from '@/data/site';
 import { useBooking } from './Booking';
 import Icon from './Icon';
+import { CameraGlyph } from './CmsImage';
 import { CartButton } from './cart/MiniCart';
 import OpenStatus from './OpenStatus';
 
@@ -18,7 +19,9 @@ const isRemote = (src: string) => /^https?:\/\//.test(src);
 
 type Props = { nav?: NavItem[]; mega?: MegaGroup[]; site?: Site; hours?: Hours };
 
-export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA, site: SITE_INFO = SITE, hours = HOURS }: Props) {
+const MEGA_NO_IMAGES: MegaGroup[] = MEGA.map((g) => ({ ...g, img: '' }));
+
+export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA_NO_IMAGES, site: SITE_INFO = SITE, hours = HOURS }: Props) {
   const [mega, setMega] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const booking = useBooking();
@@ -69,7 +72,11 @@ export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA,
             <div className="wrap mega-in">
               {MEGA_GROUPS.map((c) => (
                 <div key={c.title} className="mega-col">
-                  <Link href={c.href} className="mega-thumb card"><Image src={c.img} alt="" fill sizes="180px" unoptimized={isRemote(c.img)} /></Link>
+                  {c.img ? (
+                    <Link href={c.href} className="mega-thumb card"><Image src={c.img} alt="" fill sizes="180px" unoptimized={isRemote(c.img)} /></Link>
+                  ) : (
+                    <Link href={c.href} className="mega-thumb mega-thumb-empty card" tabIndex={-1} aria-hidden="true"><CameraGlyph size={24} /></Link>
+                  )}
                   <Link href={c.href} className="mega-title">{c.title}</Link>
                   {c.items.map((raw, i) => { const it = megaItem(raw, c.href); return <Link key={`${it.label}-${i}`} href={it.href} className="mega-item">{it.label}</Link>; })}
                 </div>
@@ -100,7 +107,11 @@ export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA,
             <div className="drawer-rooms">
               {MEGA_GROUPS.map((c) => (
                 <Link key={c.title} href={c.href} className="drawer-room card" onClick={() => setDrawer(false)}>
-                  <span className="drawer-room-img"><Image src={c.img} alt="" fill sizes="148px" unoptimized={isRemote(c.img)} /></span>{c.title}
+                  {c.img ? (
+                    <span className="drawer-room-img"><Image src={c.img} alt="" fill sizes="148px" unoptimized={isRemote(c.img)} /></span>
+                  ) : (
+                    <span className="drawer-room-img drawer-room-img-empty" aria-hidden="true"><CameraGlyph size={22} /></span>
+                  )}{c.title}
                 </Link>
               ))}
             </div>

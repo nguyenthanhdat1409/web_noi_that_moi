@@ -38,7 +38,18 @@ export const Navigation: GlobalConfig = {
             { name: 'href', type: 'text', required: true, label: { vi: 'Đường dẫn', en: 'URL' }, admin: { width: '50%' } },
           ],
         },
-        { name: 'image', type: 'upload', relationTo: 'media', label: { vi: 'Ảnh', en: 'Image' } },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: { vi: 'Ảnh nhóm', en: 'Group image' },
+          admin: {
+            description: {
+              vi: 'Chọn ảnh có sẵn trong Thư viện media hoặc tải ảnh mới. Nên dùng ảnh vuông 1:1 (khung trên menu là hình vuông). Để trống = menu hiện khung trống.',
+              en: 'Pick an image from the Media library or upload a new one. Square 1:1 images work best (the menu frame is square). Empty = empty frame on the menu.',
+            },
+          },
+        },
         {
           name: 'items',
           type: 'array',

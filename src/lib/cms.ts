@@ -283,6 +283,8 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
   return { site, hours, hoursText: s(doc?.hoursText) || HOURS_TEXT };
 }
 
+const MEGA_NO_IMAGES: MegaGroup[] = MEGA.map((g) => ({ ...g, img: '' }));
+
 export type NavigationData = { nav: NavItem[]; mega: MegaGroup[] };
 
 export function mapNavigation(doc: Doc | null): NavigationData {
@@ -291,21 +293,21 @@ export function mapNavigation(doc: Doc | null): NavigationData {
     .filter((i): i is NavItem => !!i.label && !!i.href);
 
   const mega = arr(doc?.megaMenu)
-    .map((g, idx): MegaGroup | null => {
+    .map((g): MegaGroup | null => {
       const title = s(g.title);
       const href = s(g.href);
       if (!title || !href) return null;
-      // Ảnh trống → dùng ảnh của nhóm mặc định cùng vị trí / cùng tên.
-      const fallback = MEGA.find((m) => m.title === title || m.href === href) ?? MEGA[idx];
       const items = arr(g.items)
         .map((it) => ({ label: s(it.label), href: s(it.href) }))
         .filter((it) => !!it.label)
         .map((it) => (it.href ? { label: it.label!, href: it.href } : it.label!));
-      return { title, href, img: mediaUrl(g.image, 'thumbnail') || fallback?.img || '/images/hero.webp', items };
+      // Ảnh do admin chọn trong Menu điều hướng; để trống = khung trống (không tự lấy ảnh mặc định).
+      return { title, href, img: mediaUrl(g.image, 'thumbnail'), items };
     })
     .filter((g): g is MegaGroup => !!g);
 
-  return { nav: nav.length ? nav : NAV, mega: mega.length ? mega : MEGA };
+  // Chưa có menu trong CMS → dùng cấu trúc nhóm mặc định nhưng KHÔNG kèm ảnh (ảnh chỉ do admin chọn).
+  return { nav: nav.length ? nav : NAV, mega: mega.length ? mega : MEGA_NO_IMAGES };
 }
 
 export function mapFooter(doc: Doc | null, site: Site = SITE): FooterData {
