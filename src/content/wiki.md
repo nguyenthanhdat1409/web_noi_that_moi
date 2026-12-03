@@ -126,7 +126,8 @@ Vào `/admin`, nhập email và mật khẩu.
 ![Đăng nhập](/wiki/a-dang-nhap.webp)
 
 - **Quên mật khẩu**: bấm *Quên mật khẩu*, link đặt lại gửi qua email (cần đã bật gửi email thật – [B15](#b15-email-tu-dong)).
-- Bấm avatar góc phải: **Tài khoản của tôi** (đổi tên, mật khẩu), **Xem website**, **Đăng xuất**. Đăng xuất xong quay về **trang chủ website**.
+- Bấm avatar góc phải: **Tài khoản của tôi** (đổi tên, mật khẩu), **Hướng dẫn sử dụng**, **Xem website**, **Đăng xuất**. Đăng xuất xong quay về **trang chủ website**.
+- Mở lại tài liệu này bất cứ lúc nào: mục **Hướng dẫn sử dụng** ở cuối menu trái (hoặc trong menu avatar) – mở ở tab mới.
 - Ô **Ngôn ngữ** cạnh avatar đổi ngôn ngữ **nội dung đang sửa** (Tiếng Việt / English). Giao diện admin mặc định tiếng Việt.
 
 ![Menu tài khoản](/wiki/a-menu-tai-khoan.webp)
