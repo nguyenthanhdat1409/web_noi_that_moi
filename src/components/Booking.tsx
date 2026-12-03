@@ -30,7 +30,7 @@ function buildDays(hours: Hours, b: Dict['booking']) {
   });
 }
 
-type BookingSite = Pick<Site, 'phoneDisplay' | 'addressShort' | 'maps'>;
+type BookingSite = Pick<Site, 'phoneDisplay' | 'addressShort' | 'directions'>;
 
 export function BookingProvider({ children, site = SITE, hours = HOURS }: { children: React.ReactNode; site?: BookingSite; hours?: Hours }) {
   const [isOpen, setOpen] = useState(false);
@@ -132,7 +132,7 @@ export function BookingProvider({ children, site = SITE, hours = HOURS }: { chil
                 <div className="done-icon"><Icon name="check" size={26} stroke={2.4} /></div>
                 <p className="done-title">{b.done(label)}</p>
                 <p className="muted">{b.doneNote}</p>
-                <a className="btn btn-ghost" href={site.maps} target="_blank" rel="noopener">{b.openMaps}</a>
+                <a className="btn btn-ghost" href={site.directions} target="_blank" rel="noopener">{b.openMaps}</a>
               </div>
             )}
           </div>

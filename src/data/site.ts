@@ -1,4 +1,6 @@
 // Thông tin dùng chung toàn web. Sau này lấy từ admin (Payload CMS → Global "Cài đặt doanh nghiệp").
+import { mapsLinks } from '@/lib/maps';
+
 export const SITE = {
   name: "Linh's Furniture",
   url: 'https://linhfurniture.com',
@@ -15,7 +17,16 @@ export const SITE = {
   facebook: 'https://www.facebook.com/linhsfurniture/',
   instagram: 'https://www.instagram.com/linhfurniture67/',
   promo: 'Miễn phí giao hàng & lắp đặt nội khu Quận 2, Thủ Đức · Ghé showroom 67 Xuân Thủy, Thảo Điền',
+  /** Tự tạo từ tên + địa chỉ (src/lib/maps.ts); mapSiteSettings tính lại theo dữ liệu CMS. */
+  directions: '',
+  mapEmbed: '',
 };
+{
+  const l = mapsLinks(SITE);
+  SITE.maps = l.place;
+  SITE.directions = l.directions;
+  SITE.mapEmbed = l.embed;
+}
 
 // Giờ mở cửa theo thứ trong tuần (0 = Chủ nhật).
 export const HOURS: Record<number, { open: number; close: number } | null> = {

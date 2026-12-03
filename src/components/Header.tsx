@@ -117,7 +117,7 @@ export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA,
                 <p className="small">{SITE_INFO.addressShort}</p>
                 <div className="drawer-actions">
                   <button className="btn btn-primary btn-sm" onClick={() => { setDrawer(false); booking.open(); }}>{h.bookVisit}</button>
-                  <a className="icon-btn bordered" href={SITE_INFO.maps} target="_blank" rel="noopener" aria-label={h.directions}><Icon name="pin" size={18} /></a>
+                  <a className="icon-btn bordered" href={SITE_INFO.directions} target="_blank" rel="noopener" aria-label={h.directions}><Icon name="pin" size={18} /></a>
                   <a className="icon-btn bordered" href={`tel:${SITE_INFO.phone}`} aria-label={h.call(SITE_INFO.phoneDisplay)}><Icon name="phone" size={18} /></a>
                 </div>
               </div>

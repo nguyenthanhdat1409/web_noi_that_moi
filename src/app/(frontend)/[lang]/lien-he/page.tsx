@@ -182,7 +182,7 @@ export default async function LienHePage({ params }: LangProps) {
 
             <div className="lienhe-actions">
               <a
-                href={site.maps}
+                href={site.directions}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary btn-square"
@@ -216,7 +216,7 @@ export default async function LienHePage({ params }: LangProps) {
           {/* Cột phải – bản đồ */}
           <div className="lienhe-map">
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.0!2d106.7313128!3d10.803745!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zTGluaCdzIEZ1cm5pdHVyZQ!5e0!3m2!1svi!2svn!4v1"
+              src={locale === 'en' ? site.mapEmbed.replace('&hl=vi&', '&hl=en&') : site.mapEmbed}
               width="100%"
               height="100%"
               style={{ border: 0, minHeight: '420px' }}

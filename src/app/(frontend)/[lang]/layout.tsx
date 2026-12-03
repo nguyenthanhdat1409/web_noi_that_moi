@@ -91,7 +91,7 @@ export default async function RootLayout({ children, params }: Props) {
   ]);
   const jsonLd = storeJsonLd(site, hours, locale);
   // Chỉ truyền các field cần thiết (dữ liệu thuần, serializable) cho client component.
-  const bookingSite = { phoneDisplay: site.phoneDisplay, addressShort: site.addressShort, maps: site.maps };
+  const bookingSite = { phoneDisplay: site.phoneDisplay, addressShort: site.addressShort, directions: site.directions };
   const fabSite = { zalo: site.zalo, phone: site.phone, phoneDisplay: site.phoneDisplay };
   return (
     <html lang={locale} className={`${display.variable} ${body.variable}`}>
