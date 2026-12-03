@@ -1,5 +1,5 @@
 // Server component: khung trang danh sách sản phẩm (tất cả / theo phòng / danh mục con / tìm kiếm).
-// Kết quả mặc định + giá trị bộ lọc được truy vấn ở server (ISR), bộ lọc chạy ở client qua /api/products.
+// Kết quả mặc định + giá trị bộ lọc được truy vấn ở server (ISR), bộ lọc chạy ở client qua /api/catalog.
 import { Suspense } from 'react';
 import Link from '@/components/i18n/Link';
 import { EMPTY_FILTERS } from '@/lib/catalog/filters';

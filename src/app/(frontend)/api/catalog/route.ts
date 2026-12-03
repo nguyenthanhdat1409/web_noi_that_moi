@@ -4,8 +4,10 @@ import { getCardsByIds, searchProducts } from '@/lib/catalog/search';
 import { asLocale } from '@/lib/i18n/config';
 
 // Danh sách sản phẩm cho bộ lọc (client) và cho Yêu thích / Đã xem gần đây.
-//   GET /api/products?locale=en&scope=phong-an&mat=go-soi&sort=price-asc&page=2&mode=only
-//   GET /api/products?locale=vi&ids=12,5,9
+// KHÔNG đặt ở /api/products: đường dẫn đó là REST API của Payload (admin dùng để liệt kê, sửa nhanh,
+// sửa hàng loạt, chọn sản phẩm trong đơn hàng / bộ sưu tập). Đặt trùng sẽ che mất API của Payload.
+//   GET /api/catalog?locale=en&scope=phong-an&mat=go-soi&sort=price-asc&page=2&mode=only
+//   GET /api/catalog?locale=vi&ids=12,5,9
 // CDN cache ngắn (60 giây, giống ISR của trang) → nhiều khách cùng bộ lọc không truy vấn DB lặp lại.
 const CACHE = 'public, s-maxage=60, stale-while-revalidate=300';
 
