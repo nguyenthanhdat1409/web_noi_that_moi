@@ -20,6 +20,9 @@ export const SITE = {
   /** Tự tạo từ tên + địa chỉ (src/lib/maps.ts); mapSiteSettings tính lại theo dữ liệu CMS. */
   directions: '',
   mapEmbed: '',
+  /** Logo "Đã thông báo Bộ Công Thương" (CMS: Cài đặt doanh nghiệp → Bộ Công Thương). Trống = ẩn. */
+  moitLogo: '',
+  moitUrl: '',
 };
 {
   const l = mapsLinks(SITE);

@@ -112,7 +112,7 @@ const _getGlobal = cache(async (slug: string, locale: Locale, draft: boolean, de
   }
 });
 
-export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 0);
+export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 1); // depth 1: ảnh logo Bộ Công Thương
 export const getNavigation = (locale: Locale = 'vi') => _getGlobal('navigation', locale, false, 1);
 export const getFooter = (locale: Locale = 'vi') => _getGlobal('footer', locale, false, 0);
 export const getHomepage = ({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}) =>
@@ -269,6 +269,8 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
     site.directions = links.directions;
     site.mapEmbed = links.embed;
   }
+  site.moitLogo = mediaUrl(doc?.moitLogo, 'thumbnail') || '';
+  site.moitUrl = /^https?:\/\//.test(s(doc?.moitUrl) ?? '') ? s(doc?.moitUrl)! : '';
   if (doc && !s(doc.phoneDisplay) && s(doc.phone)) site.phoneDisplay = doc.phone;
 
   const hours: Hours = { ...HOURS };

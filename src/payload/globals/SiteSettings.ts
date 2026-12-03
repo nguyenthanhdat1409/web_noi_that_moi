@@ -54,6 +54,23 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: { vi: 'Bộ Công Thương', en: 'Ministry registration' },
+          description: {
+            vi: 'Logo "Đã thông báo Bộ Công Thương" ở chân trang. Tải ảnh logo được cấp khi hồ sơ trên online.gov.vn được duyệt, và dán link hồ sơ của website. Chưa có ảnh = ẩn.',
+            en: 'The "Registered with the Ministry of Industry and Trade" badge in the footer. Upload the badge issued on online.gov.vn and paste the record link. No image = hidden.',
+          },
+          fields: [
+            { name: 'moitLogo', type: 'upload', relationTo: 'media', label: { vi: 'Ảnh logo "Đã thông báo"', en: 'Badge image' } },
+            {
+              name: 'moitUrl',
+              type: 'text',
+              label: { vi: 'Link hồ sơ trên online.gov.vn', en: 'Record URL on online.gov.vn' },
+              admin: { placeholder: 'http://online.gov.vn/Home/WebDetails/…' },
+              validate: (v: unknown) => !v || (typeof v === 'string' && /^https?:\/\/\S+$/.test(v.trim())) || 'Link phải bắt đầu bằng http:// hoặc https://',
+            },
+          ],
+        },
+        {
           label: { vi: 'Địa chỉ', en: 'Address' },
           fields: [
             { name: 'address', type: 'text', localized: true, label: { vi: 'Địa chỉ đầy đủ', en: 'Full address' } },
