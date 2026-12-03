@@ -173,6 +173,14 @@ export function mediaUrl(media: unknown, size: 'card' | 'thumbnail' | 'large' = 
   return url;
 }
 export const mediaAlt = (media: unknown) => s(obj(media)?.alt) || '';
+/** Tiêu điểm ảnh (Payload focalX/focalY, 0–100) → giá trị object-position; mặc định giữa → không trả về. */
+export function mediaFocal(media: unknown): string | undefined {
+  const m = obj(media);
+  const x = n(m?.focalX);
+  const y = n(m?.focalY);
+  if (x === undefined || y === undefined || (x === 50 && y === 50)) return undefined;
+  return `${Math.round(x)}% ${Math.round(y)}%`;
+}
 
 const linkOf = (g: unknown, def: LinkData | null): LinkData | null => {
   const d = obj(g);
@@ -220,6 +228,10 @@ export function mapProductCard(p: Doc): CardProduct | null {
     availability,
     img: mediaUrl(p.featuredImage) || mediaUrl(arr(p.gallery)[0]),
     alt: mediaAlt(p.featuredImage) || name,
+    ...(() => {
+      const pos = mediaFocal(mediaUrl(p.featuredImage) ? p.featuredImage : arr(p.gallery)[0]);
+      return pos ? { imgPos: pos } : {};
+    })(),
     href: productHref(p),
     ...productPrice(p),
     // Chỉ khi truy vấn có chọn inStockAny; "Nhận đặt làm" không tính là hết hàng.

@@ -39,7 +39,7 @@ export default function ProductCell({ p, priority }: { p: CardProduct | BaseCard
       </div>
       {p.img ? (
         <Link href={p.href} className="pcell-img" tabIndex={-1} aria-hidden="true">
-          <CmsImage src={p.img} alt={p.alt || p.name} sizes="(max-width: 760px) 50vw, (max-width: 1280px) 25vw, 300px" priority={priority} />
+          <CmsImage src={p.img} alt={p.alt || p.name} sizes="(max-width: 760px) 50vw, (max-width: 1280px) 25vw, 300px" priority={priority} position={'imgPos' in p ? p.imgPos : undefined} />
         </Link>
       ) : (
         <Link href={p.href} className="pcell-img pcell-img-placeholder" tabIndex={-1} aria-hidden="true">
