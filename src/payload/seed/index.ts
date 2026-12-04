@@ -197,7 +197,7 @@ const LEAD_TIME: Record<DemoProduct['availability'], string> = {
 };
 const CLOSING: Record<DemoProduct['availability'], string> = {
   'in-stock':
-    'Sản phẩm đang có sẵn tại showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM – mời bạn ghé xem trực tiếp màu gỗ. Miễn phí giao hàng và lắp đặt nội thành TP.HCM.',
+    'Sản phẩm đang có sẵn tại showroom 67 Xuân Thủy, Thảo Điền – mời bạn ghé xem trực tiếp màu gỗ. Miễn phí giao hàng và lắp đặt nội thành TP.HCM.',
   new: 'Hàng mới về showroom tháng này, số lượng có hạn. Có thể đặt làm thêm theo kích thước và màu gỗ yêu cầu.',
   'made-to-order':
     'Sản phẩm nhận đặt làm theo kích thước và màu gỗ yêu cầu, đặt cọc 50% khi ký bản vẽ. Đặt lịch để xem mẫu và chọn gỗ trực tiếp tại showroom.',
@@ -444,7 +444,7 @@ async function seedGlobals(
   });
 
   await updateGlobal(payload, 'footer', {
-    about: 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. Thảo Điền, từ 2005.',
+    about: 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. Thảo Điền, từ 2016.',
     columns: [
       {
         title: 'Sản phẩm',
@@ -470,7 +470,7 @@ async function seedGlobals(
         ].map(([label, href]) => ({ label, href })),
       },
     ],
-    copyright: `${SITE.company} · MST ${SITE.taxId} · © 2005 – {year} ${SITE.name}`,
+    copyright: `${SITE.company} · MST ${SITE.taxId} · © 2016 – {year} ${SITE.name}`,
     socialLinks: [
       { platform: 'facebook', url: SITE.facebook, label: "Facebook Linh's Furniture" },
       { platform: 'instagram', url: SITE.instagram, label: 'Instagram linhfurniture67' },
@@ -493,10 +493,10 @@ async function seedGlobals(
   const layout = [
     {
       blockType: 'hero',
-      kicker: 'Nội thất gỗ · Thảo Điền, Quận 2 từ 2005',
+      kicker: 'Nội thất gỗ · Thảo Điền, Quận 2 từ 2016',
       heading: 'Nội thất gỗ mang *hồn Đông Dương*',
       subheading:
-        'Gỗ trầm màu, tay nắm đồng, đường chạm mềm – làm ra để sống cùng bạn nhiều năm. Showroom tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
+        'Gỗ trầm màu, tay nắm đồng, đường chạm mềm – làm ra để sống cùng bạn nhiều năm. Showroom tại 67 Xuân Thủy, Thảo Điền, Quận 2.',
       backgroundImage: media('hero.webp') ?? null,
       slides: [
         { img: 'cafe727.webp', alt: 'Không gian phòng khách nội thất gỗ Đông Dương' },
@@ -583,27 +583,24 @@ async function seedGlobals(
       blockType: 'brandStory',
       kicker: "Về Linh's Furniture",
       heading: 'Giữ nét đẹp nhà Việt xưa, *vừa vặn* căn hộ hôm nay',
-      text: "Từ năm 2005 ở Thảo Điền, Quận 2, Linh's theo đuổi một thẩm mỹ: gỗ trầm, đường chạm tiết chế, tay nắm đồng ấm. Mỗi món đồ được làm để dùng lâu, và có thể làm lại theo đúng kích thước nhà bạn.",
+      text: "Từ năm 2016 ở Thảo Điền, Quận 2, Linh's theo đuổi một thẩm mỹ: gỗ trầm, đường chạm tiết chế, tay nắm đồng ấm. Mỗi món đồ được làm để dùng lâu, và có thể làm lại theo đúng kích thước nhà bạn.",
       image: media('c780.webp') ?? null,
-      alt: "Giường gỗ phản nan trưng bày tại showroom Linh's Furniture, 67 Xuân Thuỷ, Phường An Khánh, TP.HCM",
+      alt: "Giường gỗ phản nan trưng bày tại showroom Linh's Furniture, 67 Xuân Thủy, Thảo Điền",
       facts: [
-        { value: '2005', label: 'Bắt đầu ở Thảo Điền' },
+        { value: '2016', label: 'Bắt đầu ở Thảo Điền' },
         { value: 'Gỗ tự nhiên', label: 'Ghi rõ trên từng sản phẩm' },
         { value: 'Theo yêu cầu', label: 'Đổi kích thước, màu gỗ' },
       ],
       link: { label: 'Câu chuyện của chúng tôi', href: '/ve-chung-toi', newTab: false },
     },
   ];
-  // Sản phẩm nổi bật ngay sau slide banner (bug sheet #5).
-  const fpIdx = layout.findIndex((b) => b.blockType === 'featuredProducts');
-  if (fpIdx > 1) layout.splice(1, 0, ...layout.splice(fpIdx, 1));
 
   await updateGlobal(payload, 'homepage', {
     layout,
     seo: {
       title: "Nội thất gỗ Đông Dương Quận 2 | Showroom Thảo Điền | Linh's Furniture",
       description:
-        'Showroom nội thất gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Giường, tủ, bàn ăn, bàn thờ phong cách Đông Dương – có sẵn và đặt làm theo kích thước từ 2005.',
+        'Showroom nội thất gỗ tự nhiên tại 67 Xuân Thủy, Thảo Điền, Quận 2 TP.HCM. Giường, tủ, bàn ăn, bàn thờ phong cách Đông Dương – có sẵn và đặt làm theo kích thước từ 2016.',
       image: media('hero.webp') ?? null,
     },
     _status: 'published',

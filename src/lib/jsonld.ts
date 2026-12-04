@@ -12,8 +12,8 @@ export const intlPhone = (phone: string) => {
 
 const POSTAL_ADDRESS = {
   '@type': 'PostalAddress',
-  streetAddress: '67 Xuân Thuỷ',
-  addressLocality: 'Phường An Khánh',
+  streetAddress: '67 Xuân Thủy',
+  addressLocality: 'Thảo Điền, Quận 2',
   addressRegion: 'TP. Hồ Chí Minh',
   postalCode: '700000',
   addressCountry: 'VN',
@@ -25,8 +25,8 @@ const postalAddress = (site: Site) =>
 
 /** JSON-LD FurnitureStore cho layout chung. */
 const STORE_DESCRIPTION: Record<Locale, string> = {
-  vi: 'Showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Thảo Điền, Quận 2, TP.HCM. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ – có sẵn và đặt làm theo kích thước từ năm 2005.',
-  en: 'Indochine-style solid-wood furniture showroom in Thao Dien, District 2, Ho Chi Minh City. Beds, cabinets, dining tables and altars – in stock and made to measure since 2005.',
+  vi: 'Showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Thảo Điền, Quận 2, TP.HCM. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ – có sẵn và đặt làm theo kích thước từ năm 2016.',
+  en: 'Indochine-style solid-wood furniture showroom in Thao Dien, District 2, Ho Chi Minh City. Beds, cabinets, dining tables and altars – in stock and made to measure since 2016.',
 };
 const AREA_SERVED: Record<Locale, string[]> = {
   vi: ['Quận 2', 'Thảo Điền', 'An Phú', 'Thủ Đức', 'TP. Hồ Chí Minh'],
@@ -56,7 +56,7 @@ export function storeJsonLd(site: Site = SITE, hours: Hours = HOURS, locale: Loc
     areaServed: AREA_SERVED[locale],
     openingHoursSpecification: openingHoursSpec(hours),
     sameAs: [site.facebook, site.instagram].filter(Boolean),
-    foundingDate: '2005',
+    foundingDate: '2016',
   };
 }
 
