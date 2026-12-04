@@ -262,12 +262,15 @@ button { font: inherit; color: inherit; }
 .sc-track::-webkit-scrollbar { display: none; }
 
 /* Card */
+/* Luôn hiện trọn N thẻ mỗi khung (3 desktop / 2 tablet / 1 mobile), không để thẻ bị cắt dở */
 .sc-card {
-  flex: 0 0 clamp(220px, 22vw, 300px); scroll-snap-align: start;
+  flex: 0 0 calc((100% - 2 * var(--sc-gap)) / 3); min-width: 0; scroll-snap-align: start;
   display: flex; flex-direction: column; gap: 14px;
   text-decoration: none; color: inherit;
 }
-.sc-card:first-child { flex: 0 0 clamp(260px, 28vw, 360px); }
+@media (max-width: 1024px) {
+  .sc-card { flex-basis: calc((100% - var(--sc-gap)) / 2); }
+}
 
 .sc-img {
   height: var(--sc-img-h); border-radius: 4px; overflow: hidden;
@@ -288,9 +291,8 @@ button { font: inherit; color: inherit; }
   /* Mobile: ẩn nút, track chiếm full width */
   .sc-wrap { grid-template-columns: 1fr; }
   .sc-btn { display: none; }
-  .sc-track { grid-column: 1; margin-right: calc(var(--pad) * -1); padding-right: var(--pad); }
-  .sc-card { flex: 0 0 72vw; }
-  .sc-card:first-child { flex: 0 0 80vw; }
+  .sc-track { grid-column: 1; }
+  .sc-card { flex-basis: 100%; }
 }
 
 /* ===== Products grid ===== */

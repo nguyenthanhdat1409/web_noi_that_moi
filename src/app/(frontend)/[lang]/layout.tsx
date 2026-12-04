@@ -35,16 +35,16 @@ type Props = { children: React.ReactNode; params: Promise<{ lang: string }> };
 const META: Record<Locale, { title: string; description: string; ogTitle: string; ogDescription: string; keywords: string[] }> = {
   vi: {
     title: "Nội thất gỗ Đông Dương Quận 2 | Showroom Thảo Điền | Linh's Furniture",
-    description: 'Showroom nội thất gỗ tự nhiên tại 67 Xuân Thủy, Thảo Điền, Quận 2 TP.HCM. Giường, tủ, bàn ăn, bàn thờ phong cách Đông Dương – có sẵn và đặt làm theo kích thước từ 2016. Mở cửa cả tuần.',
+    description: 'Showroom nội thất gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Giường, tủ, bàn ăn, bàn thờ phong cách Đông Dương – có sẵn và đặt làm theo kích thước từ 2005. Mở cửa cả tuần.',
     ogTitle: "Nội thất gỗ Đông Dương – Showroom Thảo Điền Quận 2 | Linh's Furniture",
-    ogDescription: 'Giường, tủ, bàn ăn gỗ tự nhiên phong cách Đông Dương. Showroom 67 Xuân Thủy, Thảo Điền, Quận 2. Có sẵn và đặt làm theo yêu cầu.',
+    ogDescription: 'Giường, tủ, bàn ăn gỗ tự nhiên phong cách Đông Dương. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Có sẵn và đặt làm theo yêu cầu.',
     keywords: ['nội thất quận 2', 'nội thất thảo điền', 'nội thất gỗ tự nhiên', 'nội thất đông dương', 'showroom nội thất quận 2', 'giường gỗ thảo điền', 'tủ gỗ quận 2', 'bàn ăn gỗ tự nhiên', 'nội thất gỗ hcm', "linh's furniture"],
   },
   en: {
     title: "Indochine Solid-Wood Furniture in District 2 | Thao Dien Showroom | Linh's Furniture",
-    description: 'Solid-wood furniture showroom at 67 Xuan Thuy, Thao Dien, District 2, Ho Chi Minh City. Indochine-style beds, cabinets, dining tables and altars – in stock and made to measure since 2016. Open every day.',
+    description: 'Solid-wood furniture showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Indochine-style beds, cabinets, dining tables and altars – in stock and made to measure since 2005. Open every day.',
     ogTitle: "Indochine Solid-Wood Furniture – Thao Dien Showroom, District 2 | Linh's Furniture",
-    ogDescription: 'Indochine-style solid-wood beds, cabinets and dining tables. Showroom at 67 Xuan Thuy, Thao Dien, District 2. In stock and made to order.',
+    ogDescription: 'Indochine-style solid-wood beds, cabinets and dining tables. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. In stock and made to order.',
     keywords: ['furniture district 2', 'furniture thao dien', 'solid wood furniture saigon', 'indochine furniture', 'furniture showroom ho chi minh city', "linh's furniture"],
   },
 };

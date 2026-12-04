@@ -15,7 +15,7 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
   const year = new Date().getFullYear();
   const legal = footer.copyright
     ? footer.copyright.replace(/\{year\}/g, String(year))
-    : `${site.company} · ${t.taxId} ${site.taxId} · © 2016 – ${year} ${site.name}`;
+    : `${site.company} · ${t.taxId} ${site.taxId} · © 2005 – ${year} ${site.name}`;
   return (
     <footer className="footer">
       <div className="wrap footer-grid">

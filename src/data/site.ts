@@ -11,12 +11,12 @@ export const SITE = {
   email: 'linhnguyen@linhfurniture.com',
   zalo: 'https://zalo.me/0902317767',
   maps: 'https://www.google.com/maps/place/Linh%27s+Furniture/@10.803745,106.7313128,17z',
-  address: '67 Xuân Thủy, Phường An Khánh, TP.HCM',
-  addressShort: '67 Xuân Thủy, Thảo Điền, Q.2',
+  address: '67 Xuân Thuỷ, Phường An Khánh, TP.HCM',
+  addressShort: '67 Xuân Thuỷ, P. An Khánh, TP.HCM',
   geo: { lat: 10.803745, lng: 106.7313128 },
   facebook: 'https://www.facebook.com/linhsfurniture/',
   instagram: 'https://www.instagram.com/linhfurniture67/',
-  promo: 'Miễn phí giao hàng & lắp đặt nội khu Quận 2, Thủ Đức · Ghé showroom 67 Xuân Thủy, Thảo Điền',
+  promo: 'Miễn phí giao hàng & lắp đặt nội khu Quận 2, Thủ Đức · Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM',
   /** Tự tạo từ tên + địa chỉ (src/lib/maps.ts); mapSiteSettings tính lại theo dữ liệu CMS. */
   directions: '',
   mapEmbed: '',
@@ -46,7 +46,6 @@ export const HOURS_TEXT = 'Thứ 2 – Thứ 7: 9:00 – 19:00 · Chủ nhật: 
 export const NAV = [
   { label: 'Bộ sưu tập', href: '/#bo-suu-tap' },
   { label: 'Phong cách', href: '/phong-cach' },
-  { label: 'Không gian', href: '/khong-gian' },
   { label: 'Cảm hứng', href: '/cam-hung' },
   { label: 'Về chúng tôi', href: '/ve-chung-toi' },
   { label: 'Liên hệ', href: '/lien-he' },
@@ -104,7 +103,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   },
 ];
 
-export const FOOTER_ABOUT = 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. Thảo Điền, từ 2016.';
+export const FOOTER_ABOUT = 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. Thảo Điền, từ 2005.';
 
 /** Mạng xã hội mặc định lấy từ thông tin doanh nghiệp (đã gộp CMS). */
 export const defaultSocial = (site: Site): SocialLink[] => [
