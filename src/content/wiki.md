@@ -99,7 +99,7 @@ Hệ thống tạo **Khách hàng tiềm năng** + **Lịch hẹn**, tự giao n
 
 ### A7. Liên hệ, bản đồ, chỉ đường
 
-Trang **Liên hệ** (`/lien-he`): địa chỉ, giờ mở cửa, điện thoại, email, cách đến showroom, câu hỏi thường gặp và **bản đồ Google** có ghim *Linh's Furniture – 67 Xuân Thủy*.
+Trang **Liên hệ** (`/lien-he`): địa chỉ, giờ mở cửa, điện thoại, email, cách đến showroom, câu hỏi thường gặp và **bản đồ Google** có ghim *Linh's Furniture – 67 Xuân Thuỷ*.
 
 ![Liên hệ](/wiki/w-lien-he.webp)
 
