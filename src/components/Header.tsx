@@ -35,6 +35,9 @@ function BrandAnchor({ b, className, newTabLabel, onClick }: { b: BrandLink; cla
 export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA, brands = BRAND_LINKS, site: SITE_INFO = SITE, hours = HOURS }: Props) {
   const [mega, setMega] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  // Menu điện thoại: mục "Sản phẩm" xổ xuống → nhóm phòng → danh mục con (bug sheet #7).
+  const [prodOpen, setProdOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<number | null>(null);
   const booking = useBooking();
   const t = useT();
   const h = t.header;
@@ -133,6 +136,37 @@ export default function Header({ nav: NAV_ITEMS = NAV, mega: MEGA_GROUPS = MEGA,
               </>
             )}
             <div className="drawer-links">
+              <div className="drawer-acc">
+                <button type="button" className="drawer-link drawer-acc-btn" aria-expanded={prodOpen} aria-controls="drawer-products" onClick={() => setProdOpen((o) => !o)}>
+                  <span>{h.products}</span><Icon name="down" size={16} stroke={1.8} />
+                </button>
+                {prodOpen && (
+                  <div id="drawer-products" className="drawer-acc-panel">
+                    <Link href="/san-pham" className="drawer-sublink drawer-sublink-all" onClick={() => setDrawer(false)}>
+                      <span>{t.common.allProducts}</span><Icon name="right" size={14} stroke={1.8} />
+                    </Link>
+                    {MEGA_GROUPS.map((c, gi) => {
+                      const open = openGroup === gi;
+                      return (
+                        <div key={c.title} className="drawer-group">
+                          <button type="button" className="drawer-sublink drawer-group-btn" aria-expanded={open} aria-controls={`drawer-group-${gi}`} onClick={() => setOpenGroup(open ? null : gi)}>
+                            <span>{c.title}</span><Icon name="down" size={14} stroke={1.8} />
+                          </button>
+                          {open && (
+                            <div id={`drawer-group-${gi}`} className="drawer-group-items">
+                              <Link href={c.href} className="drawer-cat drawer-cat-all" onClick={() => setDrawer(false)}>{h.allIn(c.title)}</Link>
+                              {c.items.map((raw, i) => {
+                                const it = megaItem(raw, c.href);
+                                return <Link key={`${it.label}-${i}`} href={it.href} className="drawer-cat" onClick={() => setDrawer(false)}>{it.label}</Link>;
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
               {NAV_ITEMS.map((n) => (
                 <Link key={n.label} href={n.href} className="drawer-link" onClick={() => setDrawer(false)}>
                   <span>{n.label}</span><Icon name="right" size={16} stroke={1.8} />
