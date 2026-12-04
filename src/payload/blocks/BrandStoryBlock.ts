@@ -32,7 +32,7 @@ export const BrandStoryBlock: Block = {
           localized: true,
           required: true,
           label: { vi: 'Giá trị', en: 'Value' },
-          admin: { description: 'VD: 2005 (số sẽ có hiệu ứng đếm), Gỗ tự nhiên' },
+          admin: { description: 'VD: 2016 (số sẽ có hiệu ứng đếm), Gỗ tự nhiên' },
         },
         { name: 'label', type: 'text', localized: true, label: { vi: 'Diễn giải', en: 'Label' } },
       ],

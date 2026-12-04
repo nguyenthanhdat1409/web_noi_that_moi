@@ -25,7 +25,7 @@ const COPY = {
     bandA: 'Ghé showroom, ',
     bandEm: 'chạm tay vào gỗ',
     bandB: ' rồi hãy chọn',
-    bandText: 'Ở 67 Xuân Thuỷ, Phường An Khánh, TP.HCM, các món đồ được bày theo từng góc phong cách. Chúng tôi sẽ cùng bạn phối thử theo mặt bằng căn hộ.',
+    bandText: 'Ở 67 Xuân Thủy, Thảo Điền, các món đồ được bày theo từng góc phong cách. Chúng tôi sẽ cùng bạn phối thử theo mặt bằng căn hộ.',
     bySpace: 'Xem theo không gian',
   },
   en: {
@@ -45,7 +45,7 @@ const COPY = {
     bandA: 'Visit the showroom, ',
     bandEm: 'touch the wood',
     bandB: ', then decide',
-    bandText: 'At 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City, pieces are arranged in corners by style. We will help you try combinations based on your floor plan.',
+    bandText: 'At 67 Xuan Thuy, Thao Dien, pieces are arranged in corners by style. We will help you try combinations based on your floor plan.',
     bySpace: 'Browse by space',
   },
 };

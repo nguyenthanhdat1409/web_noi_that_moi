@@ -7,14 +7,13 @@ import { SPACES, type SpaceItem } from '@/data/home';
 import Icon from './Icon';
 import CmsImage, { CameraGlyph } from './CmsImage';
 
-// Băng chuyền "Khám phá không gian": luôn hiện TRỌN số ảnh mỗi khung (3 desktop / 2 tablet / 1 mobile – xem
-// .sc-card trong globals.css). Tự chạy theo từng bước một ảnh (khớp mép thẻ), không trôi liên tục để khỏi
-// lộ ảnh bị cắt dở; tạm dừng khi rê chuột / chạm; không tự chạy nếu người dùng bật giảm chuyển động.
-const AUTOPLAY_MS = 4000;
+const GAP = 20;
+const AUTO_SPEED = 0.4; // px/frame
 
 export default function SpacesCarousel({ items = SPACES }: { items?: SpaceItem[] }) {
   const t = useT();
   const trackRef = useRef<HTMLDivElement>(null);
+  const tickerFnRef = useRef<((time: number, deltaTime: number, frame: number) => void) | null>(null);
   const pausedRef = useRef(false);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -26,69 +25,52 @@ export default function SpacesCarousel({ items = SPACES }: { items?: SpaceItem[]
     setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
   }, []);
 
-  /** Bước = 1 thẻ + khoảng cách (đọc từ layout thật để đúng ở mọi khổ màn hình). */
-  const stepOf = (el: HTMLDivElement) => {
-    const cards = el.querySelectorAll<HTMLElement>('.sc-card');
-    if (cards.length > 1) return cards[1].offsetLeft - cards[0].offsetLeft;
-    return cards[0]?.offsetWidth ?? el.clientWidth;
-  };
-
-  const scrollToX = useCallback(
-    (x: number) => {
-      const el = trackRef.current;
-      if (!el) return;
-      const max = el.scrollWidth - el.clientWidth;
-      // Tắt snap trong lúc tween để trình duyệt không giật về mép cũ.
-      el.style.scrollSnapType = 'none';
-      gsap.to(el, {
-        scrollLeft: Math.max(0, Math.min(max, x)),
-        duration: 0.65,
-        ease: 'power3.out',
-        onUpdate: syncArrows,
-        onComplete: () => {
-          el.style.scrollSnapType = '';
-          syncArrows();
-        },
-      });
-    },
-    [syncArrows],
-  );
-
-  const move = useCallback(
-    (dir: 'prev' | 'next') => {
-      const el = trackRef.current;
-      if (!el) return;
-      const step = stepOf(el);
-      const idx = Math.round(el.scrollLeft / step) + (dir === 'next' ? 1 : -1);
-      scrollToX(idx * step);
-    },
-    [scrollToX],
-  );
-
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
+
     syncArrows();
     el.addEventListener('scroll', syncArrows, { passive: true });
     const ro = new ResizeObserver(syncArrows);
     ro.observe(el);
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = reduce
-      ? null
-      : window.setInterval(() => {
-          if (pausedRef.current || document.hidden) return;
-          const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
-          if (atEnd) scrollToX(0);
-          else move('next');
-        }, AUTOPLAY_MS);
+    // Autoplay bằng ticker function – lưu reference để remove đúng
+    const tick = () => {
+      if (pausedRef.current) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= max - 2) {
+        // về đầu mượt
+        gsap.to(el, { scrollLeft: 0, duration: 0.8, ease: 'power2.inOut', onUpdate: syncArrows });
+      } else {
+        el.scrollLeft += AUTO_SPEED;
+      }
+    };
+
+    tickerFnRef.current = tick;
+    gsap.ticker.add(tick);
 
     return () => {
       el.removeEventListener('scroll', syncArrows);
       ro.disconnect();
-      if (timer) window.clearInterval(timer);
+      if (tickerFnRef.current) {
+        gsap.ticker.remove(tickerFnRef.current);
+        tickerFnRef.current = null;
+      }
     };
-  }, [syncArrows, scrollToX, move]);
+  }, [syncArrows]);
+
+  const move = (dir: 'prev' | 'next') => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('.sc-card');
+    const step = card ? card.offsetWidth + GAP : 280;
+    gsap.to(el, {
+      scrollLeft: el.scrollLeft + (dir === 'next' ? step : -step),
+      duration: 0.65,
+      ease: 'power3.out',
+      onUpdate: syncArrows,
+    });
+  };
 
   const pause = () => { pausedRef.current = true; };
   const resume = () => { pausedRef.current = false; };
@@ -115,7 +97,7 @@ export default function SpacesCarousel({ items = SPACES }: { items?: SpaceItem[]
           <Link key={`${s.name}-${i}`} href={s.href} className="sc-card card">
             {s.img ? (
               <span className={`sc-img sc-img-photo${s.cutout ? ' cutout' : ''}`}>
-                <CmsImage src={s.img} alt={s.alt} sizes="(max-width: 760px) 92vw, (max-width: 1024px) 46vw, 380px" />
+                <CmsImage src={s.img} alt={s.alt} sizes="(max-width: 760px) 80vw, 360px" />
               </span>
             ) : (
               <span className="sc-img space-img-empty">

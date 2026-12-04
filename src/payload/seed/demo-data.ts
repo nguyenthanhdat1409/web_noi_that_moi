@@ -752,7 +752,7 @@ export const DEMO_POSTS: DemoPost[] = [
       'Tủ đầu giường cao ngang mặt nệm (khoảng 50–55 cm) là dễ dùng nhất. Mặt sọc hoặc tay nắm đồng nhỏ giúp tổng thể ấm mà không nặng nề. Tủ áo nên chọn cùng tông gỗ với giường, cánh ghép tấm đơn giản.',
       '## Ánh sáng và vải',
       'Một đèn gốm chao vải trên tủ đầu giường, màn voan mỏng ở cửa sổ và vài chiếc gối nhung là đủ để căn phòng có hồn. Hạn chế đèn trần ánh sáng trắng.',
-      'Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để nằm thử giường, xem trực tiếp màu gỗ và đặt làm theo kích thước căn hộ của bạn.',
+      'Ghé showroom 67 Xuân Thủy, Thảo Điền để nằm thử giường, xem trực tiếp màu gỗ và đặt làm theo kích thước căn hộ của bạn.',
     ],
     related: ['C780', 'C788', 'C815C', 'C042'],
   },
