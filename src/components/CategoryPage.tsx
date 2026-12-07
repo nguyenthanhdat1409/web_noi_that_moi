@@ -1,11 +1,14 @@
-// Server components: trang danh mục (phòng) và danh mục con, sản phẩm lọc qua Payload (xem ProductListing).
+// Server components: trang "Theo phòng" (/phong-khach…) và trang danh mục loại (/danh-muc/<slug>).
+// Sản phẩm lọc qua Payload (xem ProductListing). Link cũ theo phòng (/phong-an/ban-an…) chuyển hướng 301.
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { MEGA, slug as toSlug } from '@/data/site';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { categoryPath, legacySubPath } from '@/data/catalog';
+import { slug as toSlug } from '@/data/site';
 import { getCategoryBySlug } from '@/lib/catalog';
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { pageMetadata } from '@/lib/i18n/page';
+import { localizePath } from '@/lib/i18n/routing';
 import { ROOMS, type RoomSlug } from '@/lib/i18n/rooms';
 import ProductListing from './ProductListing';
 
@@ -14,44 +17,43 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
   return pageMetadata(locale, `/${slug}`, { title: r.metaTitle, description: r.description, ogTitle: r.ogTitle, ogDescription: r.ogDescription });
 }
 
-/** Trang phòng: sản phẩm thuộc danh mục `slug` và các danh mục con; bộ lọc danh mục = danh mục con. */
+/** Trang phòng: sản phẩm thuộc các danh mục loại của phòng; bộ lọc danh mục = các danh mục đó. */
 export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Locale }) {
   const r = ROOMS[slug][locale];
-  const cat = await getCategoryBySlug([slug], locale);
-  return <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} intro={cat?.category.description} scope={slug} />;
+  return <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} scope={slug} />;
 }
 
-/** Danh mục con có thể mang slug "x" hoặc "<phòng>-x" (seed thêm tiền tố khi trùng). */
-async function findSub(room: string, sub: string, locale: Locale) {
-  const sl = toSlug(decodeURIComponent(sub));
-  const found = await getCategoryBySlug([sl, `${room}-${sl}`], locale);
-  if (!found || found.parent?.slug !== room) return null;
-  return found;
+/** Link cũ /<phòng>/<danh mục con> (trước CR danh mục) → trang danh mục loại mới. */
+export function redirectLegacySub(sub: string, locale: Locale): never {
+  permanentRedirect(localizePath(legacySubPath(toSlug(decodeURIComponent(sub))), locale));
 }
 
-const roomTitle = (room: string, locale: Locale) => ROOMS[room as RoomSlug]?.[locale].title ?? MEGA.find((m) => m.href === `/${room}`)?.title;
+const findCategory = (slug: string, locale: Locale) => getCategoryBySlug([toSlug(decodeURIComponent(slug))], locale);
 
-export async function subCategoryMetadata(room: string, sub: string, locale: Locale): Promise<Metadata> {
-  const found = await findSub(room, sub, locale);
+export async function categoryMetadata(slug: string, locale: Locale): Promise<Metadata> {
+  const found = await findCategory(slug, locale);
   if (!found) return {};
-  const { category } = found;
-  const title = (category.seo?.title as string) || `${category.title} – ${found.parent?.title ?? roomTitle(room, locale) ?? ''}`.replace(/ – $/, '');
+  const { category, parent } = found;
+  const title = (category.seo?.title as string) || (parent ? `${category.title} – ${parent.title}` : category.title);
   const description = (category.seo?.description as string) || category.description || getDict(locale).listing.subMetaFallback(category.title);
-  return pageMetadata(locale, `/${room}/${sub}`, { title, description, ...(category.image ? { images: [category.image] } : {}) });
+  return pageMetadata(locale, categoryPath(category.slug), { title, description, ...(category.image ? { images: [category.image] } : {}) });
 }
 
-export async function SubCategoryListing({ room, sub, locale }: { room: string; sub: string; locale: Locale }) {
-  const found = await findSub(room, sub, locale);
+/** Trang danh mục loại: nhóm (vd. "Bàn", lọc theo mục con) hoặc mục con (vd. "Bàn ăn"). */
+export async function CategoryListing({ slug, locale }: { slug: string; locale: Locale }) {
+  const found = await findCategory(slug, locale);
   if (!found) notFound();
-  const parentTitle = found.parent?.title ?? roomTitle(room, locale) ?? room;
+  const { category, parent } = found;
+  const t = getDict(locale);
+  const crumbs = [{ label: t.common.allProducts, href: '/san-pham' }, ...(parent ? [{ label: parent.title, href: categoryPath(parent.slug) }] : [])];
   return (
     <ProductListing
       locale={locale}
-      kicker={parentTitle}
-      title={found.category.title}
-      intro={found.category.description}
-      scope={found.category.slug}
-      crumbs={[{ label: parentTitle, href: `/${room}` }]}
+      kicker={parent?.title ?? t.header.products}
+      title={category.title}
+      intro={category.description}
+      scope={category.slug}
+      crumbs={crumbs}
     />
   );
 }

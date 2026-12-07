@@ -7,6 +7,7 @@ import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { mapsLinks } from './maps';
+import { PRODUCT_GROUPS } from '@/data/catalog';
 import {
   BRAND_LINKS,
   FOOTER_ABOUT,
@@ -556,7 +557,8 @@ const NAV_EN: Record<string, string> = {
   'Sản phẩm': 'Products', 'Bộ sưu tập': 'Collections', 'Phong cách': 'Styles', 'Không gian': 'Spaces',
   'Cảm hứng': 'Inspiration', 'Về chúng tôi': 'About us', 'Liên hệ': 'Contact', 'Phòng khách': 'Living room',
   'Phòng ăn': 'Dining room', 'Phòng ngủ': 'Bedroom', 'Phòng làm việc': 'Home office', 'Tủ sơn màu & bàn thờ': 'Painted cabinets & altars',
-  'Phụ kiện trang trí': 'Decor & accessories', 'Phụ kiện': 'Decor',
+  'Phụ kiện trang trí': 'Decor & accessories', 'Phụ kiện': 'Decor', 'Phòng thờ': 'Altar room',
+  ...Object.fromEntries([...PRODUCT_GROUPS, ...PRODUCT_GROUPS.flatMap((g) => g.items)].map((c) => [c.title, c.en])),
 };
 const navEn = (label: string) => NAV_EN[label] ?? label;
 export const getNavigationData = cache(async (locale: Locale = 'vi'): Promise<NavigationData> => {

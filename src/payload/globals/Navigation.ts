@@ -2,7 +2,8 @@ import type { GlobalConfig } from 'payload';
 import { anyone, isAdmin } from '../access';
 import { auditGlobalAfterChange } from '../hooks/auditLog';
 
-// Menu chính + mega menu sản phẩm.
+// Menu chính + menu "Theo phòng" + thương hiệu khác.
+// Menu "Sản phẩm" lấy thẳng từ cây Danh mục (Sản phẩm → Danh mục); "Bộ sưu tập" từ src/data/catalog.ts.
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
   label: { vi: 'Menu điều hướng', en: 'Navigation' },
@@ -15,6 +16,12 @@ export const Navigation: GlobalConfig = {
       type: 'array',
       label: { vi: 'Menu chính', en: 'Main menu' },
       labels: { singular: { vi: 'Mục', en: 'Item' }, plural: { vi: 'Mục', en: 'Items' } },
+      admin: {
+        description: {
+          vi: 'Hiện sau 3 menu xổ xuống cố định: Sản phẩm · Theo phòng · Bộ sưu tập. Mục "/ve-chung-toi" tự xổ xuống kèm Thương hiệu khác.',
+          en: 'Shown after the 3 fixed dropdowns: Products · Rooms · Collections. The "/ve-chung-toi" item gets a dropdown with Other brands.',
+        },
+      },
       fields: [
         {
           type: 'row',
@@ -28,8 +35,14 @@ export const Navigation: GlobalConfig = {
     {
       name: 'megaMenu',
       type: 'array',
-      label: { vi: 'Mega menu sản phẩm', en: 'Products mega menu' },
-      labels: { singular: { vi: 'Nhóm', en: 'Group' }, plural: { vi: 'Nhóm', en: 'Groups' } },
+      label: { vi: 'Menu "Theo phòng"', en: '"Rooms" menu' },
+      labels: { singular: { vi: 'Phòng', en: 'Room' }, plural: { vi: 'Phòng', en: 'Rooms' } },
+      admin: {
+        description: {
+          vi: 'Mỗi phòng: tên + đường dẫn trang phòng (vd. /phong-khach) + ảnh thẻ. "Mục con" = các danh mục loại thuộc phòng, đường dẫn dạng /danh-muc/<slug danh mục> (vd. /danh-muc/ban-an) – trang phòng hiện sản phẩm của đúng các danh mục này.',
+          en: 'Each room: name + room page URL (e.g. /phong-khach) + card image. "Items" = the type categories in the room, URL /danh-muc/<category slug> (e.g. /danh-muc/ban-an) – the room page lists products from exactly these categories.',
+        },
+      },
       fields: [
         {
           type: 'row',
@@ -42,8 +55,8 @@ export const Navigation: GlobalConfig = {
         {
           name: 'items',
           type: 'array',
-          label: { vi: 'Mục con', en: 'Items' },
-          labels: { singular: { vi: 'Mục', en: 'Item' }, plural: { vi: 'Mục', en: 'Items' } },
+          label: { vi: 'Danh mục thuộc phòng', en: 'Categories in this room' },
+          labels: { singular: { vi: 'Danh mục', en: 'Category' }, plural: { vi: 'Danh mục', en: 'Categories' } },
           fields: [
             {
               type: 'row',
@@ -63,8 +76,8 @@ export const Navigation: GlobalConfig = {
       labels: { singular: { vi: 'Thương hiệu', en: 'Brand' }, plural: { vi: 'Thương hiệu', en: 'Brands' } },
       admin: {
         description: {
-          vi: 'Hiện ở cuối menu Sản phẩm (máy tính) và trong menu điện thoại. Để trống danh sách = ẩn mục này.',
-          en: 'Shown at the bottom of the Products menu (desktop) and in the mobile menu. Empty list = hidden.',
+          vi: 'Hiện trong menu xổ xuống "Về chúng tôi" (máy tính và điện thoại). Để trống danh sách = ẩn mục này.',
+          en: 'Shown in the "About us" dropdown (desktop and mobile). Empty list = hidden.',
         },
       },
       fields: [

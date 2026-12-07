@@ -1,10 +1,10 @@
-// Trang "phòng" (danh mục gốc): tiêu đề + metadata VI/EN. Mô tả trang lấy từ CMS (categories.description, localized).
+// Trang "Theo phòng": tiêu đề + metadata VI/EN. Phòng gồm những danh mục loại nào: src/data/catalog.ts / CMS Menu "Theo phòng".
+import { ROOM_SLUGS, type RoomSlug } from '@/data/catalog';
 import type { Locale } from './config';
 
 type RoomCopy = { kicker: string; kickerClass?: string; title: string; metaTitle: string; description: string; ogTitle: string; ogDescription: string };
 
-export const ROOM_SLUGS = ['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-viec', 'tu-son-mau', 'phu-kien'] as const;
-export type RoomSlug = (typeof ROOM_SLUGS)[number];
+export { ROOM_SLUGS, type RoomSlug };
 
 export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
   'phong-khach': {
@@ -79,42 +79,24 @@ export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
       ogDescription: 'Solid-wood desks and bookshelves in Indochine style. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
     },
   },
-  'tu-son-mau': {
+  'phong-tho': {
     vi: {
-      kicker: 'Danh mục',
+      kicker: 'Không gian',
       kickerClass: 'gold',
-      title: 'Tủ sơn màu & bàn thờ',
-      metaTitle: 'Tủ Sơn Màu & Bàn Thờ Gỗ Tự Nhiên Quận 2',
-      description: 'Tủ sơn màu, bàn thờ đứng, tủ thờ gỗ tự nhiên – đặt làm theo màu và kích thước yêu cầu. Showroom nội thất gỗ tại 67 Xuân Thủy, Thảo Điền, Quận 2.',
-      ogTitle: "Tủ Sơn Màu & Bàn Thờ Gỗ Tự Nhiên | Linh's Furniture Quận 2",
-      ogDescription: 'Tủ gỗ sơn màu tùy chỉnh, bàn thờ gỗ tự nhiên. Showroom 67 Xuân Thủy, Thảo Điền, Quận 2.',
+      title: 'Nội thất phòng thờ',
+      metaTitle: 'Bàn Thờ Đứng & Tủ Thờ Gỗ Tự Nhiên Quận 2',
+      description: 'Bàn thờ đứng, tủ thờ gỗ tự nhiên – đặt làm theo kích thước và màu yêu cầu. Showroom nội thất gỗ tại 67 Xuân Thủy, Thảo Điền, Quận 2.',
+      ogTitle: "Bàn Thờ Đứng & Tủ Thờ Gỗ Tự Nhiên | Linh's Furniture Quận 2",
+      ogDescription: 'Bàn thờ đứng, tủ thờ gỗ tự nhiên đặt làm theo yêu cầu. Showroom 67 Xuân Thủy, Thảo Điền, Quận 2.',
     },
     en: {
-      kicker: 'Category',
+      kicker: 'Spaces',
       kickerClass: 'gold',
-      title: 'Painted cabinets & altars',
-      metaTitle: 'Painted Cabinets & Solid-Wood Altars in District 2',
-      description: 'Painted cabinets, standing altars and altar cabinets in solid wood – made to your colour and size. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
-      ogTitle: "Painted Cabinets & Wooden Altars | Linh's Furniture District 2",
-      ogDescription: 'Custom painted wooden cabinets and solid-wood altars. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
-    },
-  },
-  'phu-kien': {
-    vi: {
-      kicker: 'Góc trang trí',
-      title: 'Phụ kiện trang trí',
-      metaTitle: 'Phụ kiện Trang trí Đông Dương – Đèn gốm, Tượng gỗ, Gương Quận 2',
-      description: 'Đèn gốm, tượng gỗ, gương, gốm sứ, đôn và tranh trang trí phong cách Đông Dương – hoàn thiện góc nhà cùng nội thất gỗ. Showroom 67 Xuân Thủy, Thảo Điền, Quận 2.',
-      ogTitle: "Phụ kiện Trang trí Đông Dương | Linh's Furniture Quận 2",
-      ogDescription: 'Đèn gốm, tượng gỗ, gương, gốm sứ và tranh trang trí. Showroom 67 Xuân Thủy, Thảo Điền, Quận 2.',
-    },
-    en: {
-      kicker: 'Decor corner',
-      title: 'Home decor',
-      metaTitle: 'Indochine Home Decor – Ceramic Lamps, Wood Carvings, Mirrors',
-      description: 'Ceramic lamps, wooden sculptures, mirrors, ceramics, stools and wall art in Indochine style – the finishing touch for solid-wood interiors. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
-      ogTitle: "Indochine Home Decor | Linh's Furniture District 2",
-      ogDescription: 'Ceramic lamps, wooden sculptures, mirrors and wall art. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
+      title: 'Altar room furniture',
+      metaTitle: 'Solid-Wood Standing Altars & Altar Cabinets in District 2',
+      description: 'Standing altars and altar cabinets in solid wood – made to your size and colour. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
+      ogTitle: "Solid-Wood Altars | Linh's Furniture District 2",
+      ogDescription: 'Standing altars and altar cabinets in solid wood, made to order. Showroom at 67 Xuan Thuy, Thao Dien, District 2.',
     },
   },
 };

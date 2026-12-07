@@ -1,14 +1,9 @@
-import type { Metadata } from 'next';
-import { RoomListing, roomMetadata } from '@/components/CategoryPage';
+import { permanentRedirect } from 'next/navigation';
+import { categoryPath } from '@/data/catalog';
 import { localeOf, type LangProps } from '@/lib/i18n/page';
+import { localizePath } from '@/lib/i18n/routing';
 
-// ISR 60 giây; draft mode (xem trước) render động.
-export const revalidate = 60;
-
-export async function generateMetadata({ params }: LangProps): Promise<Metadata> {
-  return roomMetadata('phu-kien', await localeOf(params));
-}
-
+// "Phụ kiện trang trí" giờ là nhóm "Đèn & trang trí" (CR danh mục 12/2026).
 export default async function Page({ params }: LangProps) {
-  return <RoomListing slug="phu-kien" locale={await localeOf(params)} />;
+  permanentRedirect(localizePath(categoryPath('den-trang-tri'), await localeOf(params)));
 }

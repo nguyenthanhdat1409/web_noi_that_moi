@@ -12,7 +12,7 @@ import { getAllProductCards } from '@/lib/catalog';
 import type { Locale } from '@/lib/i18n/config';
 import { asLocale } from '@/lib/i18n/config';
 import { pageMetadata } from '@/lib/i18n/page';
-import { ROOMS, ROOM_SLUGS } from '@/lib/i18n/rooms';
+import { PRODUCT_GROUPS } from '@/data/catalog';
 import { getStyle } from '@/lib/styles';
 
 // ISR 60 giây.
@@ -27,7 +27,7 @@ const COPY = {
     home: 'Trang chủ', styles: 'Phong cách', style: 'Phong cách', spirit: 'Tinh thần', asideLabel: 'Bảng màu và chất liệu', palette: 'Bảng màu', materials: 'Chất liệu',
     images: (n: string) => `Hình ảnh phong cách ${n}`, traitsKicker: 'Đặc trưng', traitsA: 'Nhận ra ', traitsB: ' qua bốn điều',
     tipsKicker: 'Gợi ý phối', tipsA: 'Đưa ', tipsB: ' vào căn hộ của bạn', productsKicker: 'Sản phẩm', productsA: 'Món đồ mang tinh thần ', allProducts: 'Tất cả sản phẩm',
-    byRoom: 'Lọc theo không gian', noProducts: 'Các mẫu cho phong cách này đang được cập nhật. Ghé showroom 67 Xuân Thủy, Thảo Điền để xem trực tiếp.',
+    byRoom: 'Lọc theo loại', noProducts: 'Các mẫu cho phong cách này đang được cập nhật. Ghé showroom 67 Xuân Thủy, Thảo Điền để xem trực tiếp.',
     ctaLabel: 'Đặt lịch xem showroom', ctaKicker: 'Showroom Thảo Điền', ctaA: 'Xem tận nơi góc ', ctaText: 'Đặt lịch để chúng tôi chuẩn bị sẵn những món hợp phong cách và mẫu gỗ, màu sơn, vải cho bạn chọn.', hours: 'Địa chỉ & giờ mở cửa',
     moreKicker: 'Khám phá thêm', moreA: 'Những ', moreEm: 'phong cách', moreB: ' khác',
   },
@@ -37,7 +37,7 @@ const COPY = {
     home: 'Home', styles: 'Styles', style: 'Style', spirit: 'The spirit', asideLabel: 'Palette and materials', palette: 'Palette', materials: 'Materials',
     images: (n: string) => `${n} style images`, traitsKicker: 'Key traits', traitsA: 'Recognise ', traitsB: ' by four things',
     tipsKicker: 'Styling tips', tipsA: 'Bring ', tipsB: ' into your home', productsKicker: 'Products', productsA: 'Pieces with the spirit of ', allProducts: 'All products',
-    byRoom: 'Filter by space', noProducts: 'Pieces for this style are being updated. Visit our showroom at 67 Xuan Thuy, Thao Dien to see them in person.',
+    byRoom: 'Filter by type', noProducts: 'Pieces for this style are being updated. Visit our showroom at 67 Xuan Thuy, Thao Dien to see them in person.',
     ctaLabel: 'Book a showroom visit', ctaKicker: 'Thao Dien showroom', ctaA: 'See the ', ctaText: 'Book a visit and we will prepare matching pieces plus wood, paint and fabric samples for you to choose from.', hours: 'Address & opening hours',
     moreKicker: 'Explore more', moreA: 'Other ', moreEm: 'styles', moreB: '',
   },
@@ -74,7 +74,8 @@ export default async function StyleDetailPage({ params }: Props) {
 
   const { isEnabled: draft } = await draftMode();
   const { items: all } = await getAllProductCards(draft, locale);
-  const roomGroups = ROOM_SLUGS.map((r) => ({ slug: r, title: ROOMS[r][locale].title }));
+  // Chip lọc theo nhóm loại (Sofa & ghế, Bàn…); ProductGrid tự ẩn nhóm không có sản phẩm.
+  const roomGroups = PRODUCT_GROUPS.map((g) => ({ slug: g.slug, title: locale === 'en' ? g.en : g.title }));
   const products = productsForStyle(d, all);
 
   // Dải ảnh: lặp lại cho đủ dài để trượt ngang không lộ khoảng trống.

@@ -3,7 +3,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { cache } from 'react';
 import { JOURNAL, PRODUCTS } from '@/data/home';
-import { MEGA, slug as toSlug } from '@/data/site';
+import { DESIGN_LINES, PRODUCT_GROUPS, STYLE_LINKS, categoryPath } from '@/data/catalog';
+import { slug as toSlug } from '@/data/site';
 import { arr, getPayloadClient, mapPost, mapProductCard, mediaAlt, mediaUrl, num, obj, str, warn, type Locale } from '../cms';
 import { STATUS_CODE, STATUS_LABEL, type CardProduct, type ProductDetailView, type ProductImage } from '../product';
 import { getRelatedProducts } from './related.server';
@@ -28,7 +29,7 @@ const q = (draft: boolean, locale: Locale) => ({
 // Danh mục
 // ---------------------------------------------------------------------------
 
-export type CategoryNode = { id: string; slug: string; title: string; parentId: string | null; description?: string; image: string; imageAlt: string; seo: Doc | null; order: number };
+export type CategoryNode = { id: string; slug: string; title: string; parentId: string | null; description?: string; image: string; imageAlt: string; seo: Doc | null; order: number; inMenu: boolean };
 
 /** Toàn bộ danh mục (ít bản ghi) → map theo id. null khi lỗi. */
 export const getCategories = cache(async (locale: Locale = 'vi'): Promise<Map<string, CategoryNode> | null> => {
@@ -49,6 +50,7 @@ export const getCategories = cache(async (locale: Locale = 'vi'): Promise<Map<st
         imageAlt: mediaAlt(c.image),
         seo: obj(c.seo),
         order: num(c.order) ?? 0,
+        inMenu: c.showInMegaMenu !== false,
       });
     }
     return map;
@@ -56,6 +58,64 @@ export const getCategories = cache(async (locale: Locale = 'vi'): Promise<Map<st
     warn('find(categories)', err);
     return null;
   }
+});
+
+export type ProductMenuGroup = { title: string; href: string; items: { label: string; href: string }[] };
+
+/**
+ * Menu "Sản phẩm" (mega menu máy tính + menu điện thoại): danh mục gốc theo loại → danh mục con,
+ * theo "Thứ tự" và chỉ những danh mục bật "Hiện trong mega menu". CMS lỗi / trống → cấu trúc mặc định.
+ */
+export const getProductMenu = cache(async (locale: Locale = 'vi'): Promise<ProductMenuGroup[]> => {
+  const cats = await getCategories(locale);
+  const all = cats ? [...cats.values()] : [];
+  const byOrder = (a: CategoryNode, b: CategoryNode) => a.order - b.order;
+  const groups = all
+    .filter((c) => !c.parentId && c.inMenu)
+    .sort(byOrder)
+    .map((g) => ({
+      title: g.title,
+      href: categoryPath(g.slug),
+      items: all.filter((c) => c.parentId === g.id && c.inMenu).sort(byOrder).map((c) => ({ label: c.title, href: categoryPath(c.slug) })),
+    }));
+  if (groups.length) return groups;
+  return PRODUCT_GROUPS.map((g) => ({
+    title: locale === 'en' ? g.en : g.title,
+    href: categoryPath(g.slug),
+    items: g.items.map((c) => ({ label: locale === 'en' ? c.en : c.title, href: categoryPath(c.slug) })),
+  }));
+});
+
+export type MenuLink = { label: string; href: string };
+export type CollectionMenu = { lines: MenuLink[]; styles: MenuLink[] };
+
+/**
+ * Menu "Bộ sưu tập": Dòng thiết kế (bộ sưu tập đã xuất bản trong CMS, theo thứ tự trong src/data/catalog.ts,
+ * tên lấy từ CMS) + Phong cách. CMS lỗi → toàn bộ danh sách mặc định.
+ */
+export const getCollectionMenu = cache(async (locale: Locale = 'vi'): Promise<CollectionMenu> => {
+  const label = (c: { title: string; en: string }) => (locale === 'en' ? c.en : c.title);
+  const styles = STYLE_LINKS.map((c) => ({ label: label(c), href: `/phong-cach/${c.slug}` }));
+  let lines = DESIGN_LINES.map((c) => ({ label: label(c), href: `/bo-suu-tap/${c.slug}` }));
+  try {
+    const payload = await getPayloadClient();
+    const res = await payload.find({
+      collection: 'product-collections' as any,
+      locale,
+      fallbackLocale: 'vi',
+      depth: 0,
+      limit: 50,
+      pagination: false,
+      overrideAccess: false,
+      where: { and: [{ slug: { in: DESIGN_LINES.map((c) => c.slug) } }, { _status: { equals: 'published' } }] },
+      select: { slug: true, title: true },
+    } as any);
+    const bySlug = new Map((res.docs as Doc[]).map((d) => [String(d.slug), str(d.title)]));
+    lines = DESIGN_LINES.filter((c) => bySlug.has(c.slug)).map((c) => ({ label: bySlug.get(c.slug) || label(c), href: `/bo-suu-tap/${c.slug}` }));
+  } catch (err) {
+    warn('find(product-collections menu)', err);
+  }
+  return { lines, styles };
 });
 
 const idOf = (v: unknown): string | null => (v == null ? null : typeof v === 'object' ? (obj(v)?.id != null ? String(obj(v)!.id) : null) : String(v));
@@ -94,14 +154,14 @@ export async function getCategoryBySlug(slugs: string[], locale: Locale = 'vi') 
 
 /** Danh mục của sản phẩm mẫu khi CMS không chạy (khớp với seed). */
 const FALLBACK_CATS: Record<string, string[]> = {
-  C815C: ['phong-ngu'],
-  C440: ['phong-khach', 'ban-cafe'],
-  C852: ['phong-an', 'ban-an'],
-  C851: ['phong-an', 'ban-an'],
-  C819: ['tu-son-mau', 'tu-son-mau-tu-son-mau'],
-  C753F: ['tu-son-mau', 'ban-tho-dung'],
-  C806: ['phong-lam-viec', 'ban-lam-viec'],
-  C753H: ['tu-son-mau', 'ban-tho-dung'],
+  C815C: ['tu-ke'],
+  C440: ['ban', 'ban-tra-ban-cafe'],
+  C852: ['ban', 'ban-an'],
+  C851: ['ban', 'ban-an'],
+  C819: ['tu-ke'],
+  C753F: ['ban-tho', 'ban-tho-dung'],
+  C806: ['ban', 'ban-lam-viec'],
+  C753H: ['ban-tho', 'ban-tho-dung'],
 };
 
 const FALLBACK_CARDS: CardProduct[] = PRODUCTS.map((p) => ({ ...p, availability: STATUS_CODE[p.status], cats: FALLBACK_CATS[p.code] ?? [] }));
@@ -180,8 +240,6 @@ export type ProductPageData = {
   videoUrl?: string;
 };
 
-const ROOM_SLUGS = new Set(MEGA.map((m) => m.href.replace(/^\//, '')));
-
 /** Dữ liệu trang chi tiết sản phẩm. null → 404. */
 export async function getProductPage(slug: string, draft = false, locale: Locale = 'vi'): Promise<ProductPageData | null> {
   const doc = await getProductDoc(slug, draft, locale);
@@ -235,13 +293,12 @@ export async function getProductPage(slug: string, draft = false, locale: Locale
 
   const availability = STATUS_LABEL[doc.availability as string] ? (doc.availability as string) : 'in-stock';
 
-  // Breadcrumb: danh mục gốc (phòng) đầu tiên có trang riêng.
+  // Breadcrumb: danh mục loại cụ thể nhất (mục con, vd. "Bàn ăn"), không có thì nhóm (vd. "Bàn").
   const cats = await getCategories(locale);
   const catIds = (Array.isArray(doc.categories) ? doc.categories : []).map(idOf).filter((x: string | null): x is string => !!x);
-  const catSlugs = categorySlugs(catIds, cats);
-  const roomSlug = catSlugs.find((s) => ROOM_SLUGS.has(s));
-  const room = roomSlug ? [...(cats?.values() ?? [])].find((c) => c.slug === roomSlug) : undefined;
-  const crumb = room ? { label: room.title, href: `/${room.slug}` } : null;
+  const nodes = catIds.map((id: string) => cats?.get(id)).filter((c: CategoryNode | undefined): c is CategoryNode => !!c);
+  const node = nodes.find((c: CategoryNode) => c.parentId) ?? nodes[0];
+  const crumb = node ? { label: node.title, href: categoryPath(node.slug) } : null;
 
   // Liên quan: admin chọn trong CMS; trống → tự gợi ý (cùng danh mục / bộ sưu tập / chất liệu, giá gần, bỏ hết hàng).
   const related = await getRelatedProducts(doc, locale, draft);

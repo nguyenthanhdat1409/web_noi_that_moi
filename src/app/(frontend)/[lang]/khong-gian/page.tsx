@@ -40,8 +40,7 @@ const ROOM_COPY_EN: Record<string, { lead: string; text: string }> = {
   '/phong-an': { lead: 'Warm *family meals*', text: 'Square or round angled-leg dining tables, curved rattan-seat chairs and glass-door sideboards with brass handles.' },
   '/phong-ngu': { lead: 'Restful *sleep*', text: 'Slatted wooden beds, four-poster beds with voile canopies, striped bedside cabinets – deep wood tones for a calm room.' },
   '/phong-lam-viec': { lead: 'A *focused* workspace', text: 'Slim-legged desks sized for apartments and multi-tier oak bookshelves for books, plants and keepsakes.' },
-  '/tu-son-mau': { lead: 'A pop of *colour* & a place to worship', text: 'Painted cabinets in burnt orange or jade made to order; standing altars and rosewood altar cabinets made to fit your wall.' },
-  '/phu-kien': { lead: 'Details *with soul*', text: 'Blue-glazed ceramic lamps, velvet cushions in your colour, wooden sculptures, mirrors and art – the finishing layer.' },
+  '/phong-tho': { lead: 'A place *to worship*', text: 'Standing altars and rosewood altar cabinets made to fit your wall, in the wood tone and size you choose.' },
 };
 
 const UI = {
@@ -54,8 +53,7 @@ const ROOM_COPY: Record<string, { lead: string; text: string }> = {
   '/phong-an': { lead: 'Bữa cơm *ấm cúng*', text: 'Bàn ăn chân xéo vuông hoặc tròn, ghế tựa cong mặt mây, tủ chén cánh kính tay nắm đồng.' },
   '/phong-ngu': { lead: 'Giấc ngủ *an yên*', text: 'Giường gỗ phản nan, giường bốn cột màn voan, tủ đầu giường sọc – gỗ trầm cho căn phòng tĩnh lặng.' },
   '/phong-lam-viec': { lead: 'Góc làm việc *tập trung*', text: 'Bàn chân thanh mảnh vừa căn hộ, kệ sách gỗ sồi nhiều tầng cho sách, cây và kỷ niệm.' },
-  '/tu-son-mau': { lead: 'Điểm nhấn *màu sắc* & nơi thờ tự', text: 'Tủ sơn màu cam đỏ, xanh ngọc theo yêu cầu; bàn thờ đứng, tủ thờ gỗ hương đặt làm vừa khít khoảng tường.' },
-  '/phu-kien': { lead: 'Những chi tiết *có hồn*', text: 'Đèn gốm men lam, gối nhung may theo màu, tượng gỗ, gương và tranh – lớp hoàn thiện cuối cùng.' },
+  '/phong-tho': { lead: 'Nơi *thờ tự* trang nghiêm', text: 'Bàn thờ đứng, tủ thờ gỗ hương đặt làm vừa khít khoảng tường, theo màu gỗ và kích thước bạn chọn.' },
 };
 
 const TONES = ['tone-wood', 'tone-jade', 'tone-sand', 'tone-terra', 'tone-ink', 'tone-sand'];
@@ -84,8 +82,8 @@ export default async function KhongGianPage({ params }: LangProps) {
       const href = typeof it === 'string' ? `${g.href}/${toSlug(it)}` : it.href || `${g.href}/${toSlug(it.label)}`;
       const last = toSlug(href.split('/').filter(Boolean).pop() || label);
       const sub = catList.find((c) => c.slug === last || c.slug === `${roomSlug}-${last}`);
-      const count = sub ? products.filter((p) => p.cats?.includes(sub.slug)).length : 0;
-      return { label, href, count };
+      const ids = sub ? products.filter((p) => p.cats?.includes(sub.slug)).map((p) => p.id) : [];
+      return { label, href, count: ids.length, ids };
     });
     const copy = (locale === 'en' ? ROOM_COPY_EN : ROOM_COPY)[g.href];
     return {
@@ -93,7 +91,8 @@ export default async function KhongGianPage({ params }: LangProps) {
       href: g.href,
       img: cat?.image || space?.img || g.img,
       alt: cat?.imageAlt || space?.alt || u.alt(g.title),
-      count: products.filter((p) => p.cats?.includes(roomSlug)).length,
+      // Phòng = các danh mục loại của phòng → đếm sản phẩm không trùng.
+      count: new Set(subs.flatMap((x) => x.ids)).size,
       lead: copy?.lead ?? g.title,
       text: copy?.text ?? cat?.description ?? '',
       subs,

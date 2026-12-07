@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { LOCALE_COOKIE } from '@/lib/i18n/config';
-import { resolvePublicPath } from '@/lib/i18n/routing';
+import { legacyRedirect, localizePath, resolvePublicPath } from '@/lib/i18n/routing';
 
 // ---------------------------------------------------------------------------
 // 1) Admin: giao diện mặc định tiếng Việt.
@@ -41,6 +41,14 @@ export function middleware(request: NextRequest) {
   if (resolved.kind === 'redirect') {
     const url = request.nextUrl.clone();
     url.pathname = resolved.to;
+    url.search = search;
+    return NextResponse.redirect(url, 308);
+  }
+  // Link cũ (danh mục theo phòng trước CR 12/2026) → URL mới, giữ ngôn ngữ.
+  const moved = legacyRedirect(resolved.viPath);
+  if (moved) {
+    const url = request.nextUrl.clone();
+    url.pathname = localizePath(moved, resolved.locale);
     url.search = search;
     return NextResponse.redirect(url, 308);
   }

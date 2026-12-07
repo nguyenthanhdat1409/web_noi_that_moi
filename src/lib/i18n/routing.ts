@@ -5,6 +5,7 @@
 //   Slug sản phẩm / danh mục con / bài viết giữ nguyên (lấy từ CMS, dùng chung hai ngôn ngữ).
 // - Bên trong app, mọi trang nằm dưới app/(frontend)/[lang]/<đường dẫn tiếng Việt>;
 //   middleware rewrite URL công khai → đường dẫn nội bộ đó.
+import { categoryPath, legacySubPath } from '@/data/catalog';
 import { DEFAULT_LOCALE, type Locale } from './config';
 
 /** Đoạn đầu tiên của đường dẫn: tiếng Việt → tiếng Anh. */
@@ -14,6 +15,8 @@ export const SEGMENTS_VI_TO_EN: Readonly<Record<string, string>> = {
   'phong-an': 'dining-room',
   'phong-ngu': 'bedroom',
   'phong-lam-viec': 'home-office',
+  'phong-tho': 'altar-room',
+  'danh-muc': 'category',
   'tu-son-mau': 'painted-cabinets',
   'phu-kien': 'decor',
   'cam-hung': 'inspiration',
@@ -64,6 +67,27 @@ export function localizePath(href: string, locale: Locale): string {
   if (!parts.length) return `/en${suffix.startsWith('#') || suffix.startsWith('?') ? suffix : ''}`;
   parts[0] = SEGMENTS_VI_TO_EN[parts[0]] ?? parts[0];
   return `/en/${parts.join('/')}${suffix}`;
+}
+
+/** Trang phòng cũ có danh mục con (trước CR danh mục 12/2026): /phong-an/ban-an → /danh-muc/ban-an. */
+const LEGACY_ROOMS = new Set(['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-viec', 'tu-son-mau', 'phu-kien']);
+const LEGACY_PAGES: Readonly<Record<string, string>> = {
+  '/tu-son-mau': '/bo-suu-tap/tu-son-mau',
+  '/phu-kien': categoryPath('den-trang-tri'),
+};
+
+/** Đường dẫn tiếng Việt cũ → đường dẫn mới (null = không đổi). */
+export function legacyRedirect(viPath: string): string | null {
+  if (LEGACY_PAGES[viPath]) return LEGACY_PAGES[viPath];
+  const parts = viPath.split('/').filter(Boolean);
+  if (parts.length === 2 && LEGACY_ROOMS.has(parts[0])) {
+    let sub = parts[1];
+    try {
+      sub = decodeURIComponent(sub);
+    } catch {}
+    return legacySubPath(sub.toLowerCase());
+  }
+  return null;
 }
 
 export type ResolvedPath =

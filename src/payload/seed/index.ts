@@ -6,7 +6,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { getPayload, type Payload } from 'payload';
 import config from '../../payload.config';
-import { HOURS, HOURS_TEXT, MEGA, NAV, SITE, slug as toSlug } from '../../data/site';
+import { PRODUCT_GROUPS } from '../../data/catalog';
+import { HOURS, HOURS_TEXT, MEGA, NAV, SITE } from '../../data/site';
 import { COLLECTIONS, HERO_PICKS, JOURNAL, PRODUCTS, SPACES, STYLES } from '../../data/home';
 import {
   BANK_TRANSFER,
@@ -152,39 +153,20 @@ async function seedMedia(payload: Payload) {
   return (img?: string): ID | undefined => (img ? byFile.get(path.basename(img)) : undefined);
 }
 
-// ---------- 3. Categories ----------
-async function seedCategories(payload: Payload, media: (img?: string) => ID | undefined) {
+// ---------- 3. Categories (theo loại – src/data/catalog.ts) ----------
+async function seedCategories(payload: Payload) {
   const bySlug = new Map<string, ID>();
-  const childSlug = new Map<string, string>(); // `${parentTitle}/${itemLabel}` -> slug
-  const used = new Set<string>(MEGA.map((m) => m.href.replace(/^\//, '')));
-  for (const [i, room] of MEGA.entries()) {
-    const parentSlug = room.href.replace(/^\//, '');
-    const parent = await upsert(payload, 'categories', 'slug', parentSlug, {
-      title: room.title,
-      slug: parentSlug,
-      image: media(room.img) ?? null,
-      order: i,
-      showInMegaMenu: true,
-      parent: null,
-    });
-    bySlug.set(parentSlug, parent.id);
-    for (const [j, item] of room.items.entries()) {
-      let s = toSlug(item);
-      if (used.has(s) && !childSlug.has(`${room.title}/${item}`)) s = `${parentSlug}-${s}`;
-      used.add(s);
-      childSlug.set(`${room.title}/${item}`, s);
-      const child = await upsert(payload, 'categories', 'slug', s, {
-        title: item,
-        slug: s,
-        parent: parent.id,
-        order: j,
-        showInMegaMenu: true,
-      });
-      bySlug.set(s, child.id);
+  for (const [i, group] of PRODUCT_GROUPS.entries()) {
+    const parent = await upsert(payload, 'categories', 'slug', group.slug, { title: group.title, slug: group.slug, order: i, showInMegaMenu: true, parent: null });
+    bySlug.set(group.slug, parent.id);
+    await payload.update({ collection: 'categories', id: parent.id, locale: 'en', data: { title: group.en }, ...OPTS } as any);
+    for (const [j, item] of group.items.entries()) {
+      const child = await upsert(payload, 'categories', 'slug', item.slug, { title: item.title, slug: item.slug, parent: parent.id, order: j, showInMegaMenu: true });
+      bySlug.set(item.slug, child.id);
+      await payload.update({ collection: 'categories', id: child.id, locale: 'en', data: { title: item.en }, ...OPTS } as any);
     }
   }
-  const childOf = (roomTitle: string, item: string) => childSlug.get(`${roomTitle}/${item}`);
-  return { bySlug, childOf };
+  return { bySlug };
 }
 
 // ---------- 4. Products ----------
@@ -393,13 +375,12 @@ async function seedGlobals(
   payload: Payload,
   ctx: {
     media: (img?: string) => ID | undefined;
-    cats: Awaited<ReturnType<typeof seedCategories>>;
     products: Awaited<ReturnType<typeof seedProducts>>;
     collections: Map<string, ID>;
     posts: ID[];
   },
 ) {
-  const { media, cats, products, collections, posts } = ctx;
+  const { media, products, collections, posts } = ctx;
 
   await updateGlobal(payload, 'site-settings', {
     name: SITE.name,
@@ -439,7 +420,7 @@ async function seedGlobals(
       title: m.title,
       href: m.href,
       image: media(m.img) ?? null,
-      items: m.items.map((item) => ({ label: item, href: `${m.href}/${toSlug(item)}` })),
+      items: m.items.map((item) => (typeof item === 'string' ? { label: item } : { label: item.label, href: item.href })),
     })),
   });
 
@@ -448,15 +429,7 @@ async function seedGlobals(
     columns: [
       {
         title: 'Sản phẩm',
-        links: [
-          ['Phòng khách', '/phong-khach'],
-          ['Phòng ăn', '/phong-an'],
-          ['Phòng ngủ', '/phong-ngu'],
-          ['Phòng làm việc', '/phong-lam-viec'],
-          ['Tủ sơn màu', '/tu-son-mau'],
-          ['Bàn thờ', '/ban-tho'],
-          ['Mền gối nhung', '/men-goi-nhung'],
-        ].map(([label, href]) => ({ label, href })),
+        links: [['Tất cả sản phẩm', '/san-pham'], ...PRODUCT_GROUPS.map((g) => [g.title, `/danh-muc/${g.slug}`])].map(([label, href]) => ({ label, href })),
       },
       {
         title: "Về Linh's & hỗ trợ",
@@ -487,7 +460,6 @@ async function seedGlobals(
   });
   const styleHref = (name: string) =>
     `/phong-cach/${name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '-')}`;
-  const spaceCategory = (href: string) => cats.bySlug.get(href.replace(/^\//, '')) ?? null;
   const [mainCol, ...smallCols] = DEMO_COLLECTIONS.slice(0, 3).map((c) => collections.get(c.slug));
 
   const layout = [
@@ -554,7 +526,8 @@ async function seedGlobals(
       heading: 'Khám phá không gian',
       viewAll: { label: 'Tất cả sản phẩm', href: '/san-pham', newTab: false },
       items: SPACES.map((s) => ({
-        category: spaceCategory(s.href),
+        // Không gian trỏ tới trang phòng (phòng không còn là danh mục) → không gắn danh mục.
+        category: null,
         name: s.name,
         href: s.href,
         image: media(s.img) ?? null,
@@ -783,7 +756,7 @@ async function run() {
   console.log('  ✓ users');
   const media = await seedMedia(payload);
   console.log('  ✓ media');
-  const cats = await seedCategories(payload, media);
+  const cats = await seedCategories(payload);
   console.log('  ✓ categories');
   const products = await seedProducts(payload, media, cats);
   console.log('  ✓ products');
@@ -795,7 +768,7 @@ async function run() {
   console.log('  ✓ posts');
   await seedPages(payload);
   console.log('  ✓ pages');
-  await seedGlobals(payload, { media, cats, products, collections, posts });
+  await seedGlobals(payload, { media, products, collections, posts });
   console.log('  ✓ globals');
   await seedLeads(payload, users.sale, products.byCode);
   await seedDemoCrm(payload, users, products.byCode);
