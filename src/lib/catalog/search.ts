@@ -1,8 +1,8 @@
 // Chỉ dùng ở server. Tìm kiếm / lọc / sắp xếp sản phẩm bằng truy vấn Payload (SQL có index), không lọc trong bộ nhớ.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { cache } from 'react';
-import { MEGA } from '@/data/site';
-import { getPayloadClient, mapProductCard, warn } from '../cms';
+import { ROOM_GROUPS, categoryPath, isRoomSlug } from '@/data/catalog';
+import { getNavigationData, getPayloadClient, mapProductCard, warn } from '../cms';
 import type { Locale } from '../i18n/config';
 import type { CardProduct } from '../product';
 import { COLOR_VALUES, MATERIAL_VALUES, normalizeSearch, sizeGroupOf } from './facets';
@@ -30,8 +30,6 @@ export const CARD_SELECT = {
   inStockAny: true,
 } as const;
 
-const ROOM_SLUGS = new Set(MEGA.map((m) => m.href.replace(/^\//, '')));
-
 /** Id của danh mục + toàn bộ danh mục con cháu. */
 export function descendantIds(cats: Map<string, CategoryNode>, rootId: string): number[] {
   const out = new Set<string>([rootId]);
@@ -48,20 +46,43 @@ export function descendantIds(cats: Map<string, CategoryNode>, rootId: string): 
   return [...out].map(Number);
 }
 
-/** Đường dẫn (tiếng Việt) của trang danh mục: phòng → /phong-an, danh mục con của phòng → /phong-an/ban-an. */
-export function categoryHref(c: CategoryNode, cats: Map<string, CategoryNode>): string {
-  if (!c.parentId && ROOM_SLUGS.has(c.slug)) return `/${c.slug}`;
-  const parent = c.parentId ? cats.get(c.parentId) : undefined;
-  if (parent && !parent.parentId && ROOM_SLUGS.has(parent.slug)) return `/${parent.slug}/${c.slug}`;
-  return `/san-pham?cat=${encodeURIComponent(c.slug)}`;
+/** Đường dẫn (tiếng Việt) của trang danh mục loại: /danh-muc/<slug> (nhóm lẫn mục con). */
+export function categoryHref(c: CategoryNode): string {
+  return categoryPath(c.slug);
 }
 
+/**
+ * Danh mục loại thuộc một phòng ("Theo phòng"): lấy từ CMS (Menu điều hướng → Menu "Theo phòng", mục con
+ * trỏ tới /danh-muc/<slug>), chưa cấu hình thì theo mặc định trong src/data/catalog.ts.
+ */
+export async function roomCategorySlugs(room: string, locale: Locale): Promise<string[]> {
+  const { mega } = await getNavigationData(locale);
+  const group = mega.find((g) => g.href.replace(/\/$/, '') === `/${room}`);
+  const fromCms = (group?.items ?? [])
+    .map((it) => (typeof it === 'string' ? '' : it.href ?? ''))
+    .map((href) => /^\/danh-muc\/([a-z0-9-]+)\/?$/.exec(href)?.[1])
+    .filter((x): x is string => !!x);
+  if (fromCms.length) return [...new Set(fromCms)];
+  return ROOM_GROUPS.find((r) => r.slug === room)?.cats ?? [];
+}
+
+/**
+ * Phạm vi trang: slug danh mục loại (gồm danh mục con) hoặc slug phòng (hợp các danh mục của phòng).
+ * `facetSlugs` = các lựa chọn của bộ lọc "Danh mục" trên trang phòng.
+ */
 async function scopeOf(scopeSlug: string | undefined, locale: Locale) {
   const cats = await getCategories(locale);
   const bySlug: Record<string, number[]> = {};
   if (cats) for (const c of cats.values()) bySlug[c.slug] = descendantIds(cats, c.id);
-  const scopeCategoryIds = scopeSlug ? bySlug[scopeSlug] ?? [] : undefined;
-  return { cats, categoryIdsBySlug: bySlug, scopeCategoryIds };
+  let scopeCategoryIds: number[] | undefined;
+  let roomSlugs: string[] | undefined;
+  if (scopeSlug && isRoomSlug(scopeSlug) && !bySlug[scopeSlug]) {
+    roomSlugs = await roomCategorySlugs(scopeSlug, locale);
+    scopeCategoryIds = [...new Set(roomSlugs.flatMap((sl) => bySlug[sl] ?? []))];
+  } else if (scopeSlug) {
+    scopeCategoryIds = bySlug[scopeSlug] ?? [];
+  }
+  return { cats, categoryIdsBySlug: bySlug, scopeCategoryIds, roomSlugs };
 }
 
 export type SearchResult = { items: CardProduct[]; total: number; page: number; hasMore: boolean };
@@ -171,12 +192,15 @@ export const getFacets = cache(async (scope: string | undefined, locale: Locale)
       if (typeof d.priceMax === 'number') max = Math.max(max, d.priceMax);
       (d.categories ?? []).forEach((c: unknown) => catIds.add(String(typeof c === 'object' && c ? (c as Doc).id : c)));
     }
-    // Danh mục để lọc: danh mục con trực tiếp của phạm vi (hoặc các phòng khi xem tất cả sản phẩm), có sản phẩm.
+    // Danh mục để lọc (chỉ lựa chọn có sản phẩm): danh mục con trực tiếp của phạm vi; trang phòng → các danh mục
+    // của phòng; tất cả sản phẩm → các nhóm loại (Sofa & ghế, Bàn…).
     const cats = s.cats;
-    const scopeNode = scope && cats ? [...cats.values()].find((c) => c.slug === scope) : undefined;
-    const candidates = cats
-      ? [...cats.values()].filter((c) => (scopeNode ? c.parentId === scopeNode.id : !c.parentId)).sort((a, b) => a.order - b.order)
-      : [];
+    const scopeNode = scope && cats && !s.roomSlugs ? [...cats.values()].find((c) => c.slug === scope) : undefined;
+    const candidates = !cats
+      ? []
+      : s.roomSlugs
+        ? s.roomSlugs.map((sl) => [...cats.values()].find((c) => c.slug === sl)).filter((c): c is CategoryNode => !!c)
+        : [...cats.values()].filter((c) => (scopeNode ? c.parentId === scopeNode.id : !c.parentId)).sort((a, b) => a.order - b.order);
     const categories = candidates
       .filter((c) => cats && descendantIds(cats, c.id).some((id) => catIds.has(String(id))))
       .map((c) => ({ slug: c.slug, title: c.title }));
@@ -215,7 +239,7 @@ export async function suggest(q: string, locale: Locale): Promise<Suggestion | n
           return words.every((w) => t.includes(` ${w}`));
         })
         .slice(0, 4)
-        .map((c) => ({ title: c.title, href: categoryHref(c, cats) }))
+        .map((c) => ({ title: c.title, href: categoryHref(c) }))
     : [];
   return {
     products: res.items.map((p) => ({ id: p.id, name: p.name, code: p.code, href: p.href, img: p.img, ...(p.price ? { price: p.price } : {}), ...(p.priceFrom ? { priceFrom: true } : {}) })),

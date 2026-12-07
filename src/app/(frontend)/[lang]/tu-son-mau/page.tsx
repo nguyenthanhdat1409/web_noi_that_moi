@@ -1,14 +1,8 @@
-import type { Metadata } from 'next';
-import { RoomListing, roomMetadata } from '@/components/CategoryPage';
+import { permanentRedirect } from 'next/navigation';
 import { localeOf, type LangProps } from '@/lib/i18n/page';
+import { localizePath } from '@/lib/i18n/routing';
 
-// ISR 60 giây; draft mode (xem trước) render động.
-export const revalidate = 60;
-
-export async function generateMetadata({ params }: LangProps): Promise<Metadata> {
-  return roomMetadata('tu-son-mau', await localeOf(params));
-}
-
+// "Tủ sơn màu" giờ là dòng thiết kế trong Bộ sưu tập (CR danh mục 12/2026).
 export default async function Page({ params }: LangProps) {
-  return <RoomListing slug="tu-son-mau" locale={await localeOf(params)} />;
+  permanentRedirect(localizePath('/bo-suu-tap/tu-son-mau', await localeOf(params)));
 }

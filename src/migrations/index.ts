@@ -7,6 +7,7 @@ import * as migration_20261201_054150_catalog_filters from './20261201_054150_ca
 import * as migration_20261202_162623_order_stock_ledger from './20261202_162623_order_stock_ledger';
 import * as migration_20261202_171332_menu_brand_links from './20261202_171332_menu_brand_links';
 import * as migration_20261203_034433_footer_moit_logo from './20261203_034433_footer_moit_logo';
+import * as migration_20261207_090000_catalog_categories_cr from './20261207_090000_catalog_categories_cr';
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261203_034433_footer_moit_logo.up,
     down: migration_20261203_034433_footer_moit_logo.down,
     name: '20261203_034433_footer_moit_logo'
+  },
+  {
+    up: migration_20261207_090000_catalog_categories_cr.up,
+    down: migration_20261207_090000_catalog_categories_cr.down,
+    name: '20261207_090000_catalog_categories_cr',
   },
 ];

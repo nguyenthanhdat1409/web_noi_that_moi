@@ -1,5 +1,8 @@
 // Thông tin dùng chung toàn web. Sau này lấy từ admin (Payload CMS → Global "Cài đặt doanh nghiệp").
 import { mapsLinks } from '@/lib/maps';
+import { PRODUCT_GROUPS, ROOM_GROUPS, categoryPath } from './catalog';
+
+const catTitle = (slug: string) => PRODUCT_GROUPS.flatMap((g) => g.items).find((c) => c.slug === slug)?.title ?? slug;
 
 export const SITE = {
   name: "Linh's Furniture",
@@ -43,23 +46,20 @@ export const HOURS: Record<number, { open: number; close: number } | null> = {
 };
 export const HOURS_TEXT = 'Thứ 2 – Thứ 7: 9:00 – 19:00 · Chủ nhật: 9:00 – 18:00';
 
+/** Menu chính (sau 3 menu xổ xuống cố định: Sản phẩm · Theo phòng · Bộ sưu tập). */
 export const NAV = [
-  { label: 'Bộ sưu tập', href: '/#bo-suu-tap' },
-  { label: 'Phong cách', href: '/phong-cach' },
-  { label: 'Không gian', href: '/khong-gian' },
   { label: 'Cảm hứng', href: '/cam-hung' },
   { label: 'Về chúng tôi', href: '/ve-chung-toi' },
   { label: 'Liên hệ', href: '/lien-he' },
 ];
 
-export const MEGA = [
-  { title: 'Phòng khách', href: '/phong-khach', img: '/images/cafe727.webp', items: ['Sofa 2–3 chỗ', 'Sofa góc chữ L', 'Sofa gỗ – daybed', 'Ghế đơn', 'Bàn console', 'Bàn cafe', 'Kệ tivi', 'Bàn bên'] },
-  { title: 'Phòng ăn', href: '/phong-an', img: '/images/ban851.webp', items: ['Bàn ăn', 'Ghế ăn', 'Tủ chén'] },
-  { title: 'Phòng ngủ', href: '/phong-ngu', img: '/images/bed.webp', items: ['Giường gỗ', 'Giường bọc vải', 'Tủ đầu giường – tủ hộc'] },
-  { title: 'Phòng làm việc', href: '/phong-lam-viec', img: '/images/desk.webp', items: ['Bàn làm việc', 'Kệ sách – tủ sách'] },
-  { title: 'Tủ sơn màu & bàn thờ', href: '/tu-son-mau', img: '/images/tu819.webp', items: ['Tủ sơn màu', 'Bàn thờ đứng', 'Tủ thờ'] },
-  { title: 'Phụ kiện trang trí', href: '/phu-kien', img: '/images/den42.webp', items: ['Đèn gốm', 'Đèn', 'Tượng gỗ', 'Gương', 'Gốm sứ', 'Đôn – ghế băng', 'Tranh trang trí'] },
-];
+/** Menu "Theo phòng" mặc định (CMS: Menu điều hướng → Menu "Theo phòng"). Mục con = danh mục loại thuộc phòng. */
+export const MEGA: MegaGroup[] = ROOM_GROUPS.map((r) => ({
+  title: r.title,
+  href: `/${r.slug}`,
+  img: r.img,
+  items: r.cats.map((slug) => ({ label: catTitle(slug), href: categoryPath(slug) })),
+}));
 
 /** Mặc định khi chưa đọc được CMS (migration cũng tạo sẵn 2 dòng này trong CMS). */
 export const BRAND_LINKS: BrandLink[] = [
@@ -95,7 +95,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: 'Sản phẩm',
     ariaLabel: 'Danh mục sản phẩm',
-    links: [['Phòng khách', '/phong-khach'], ['Phòng ăn', '/phong-an'], ['Phòng ngủ', '/phong-ngu'], ['Phòng làm việc', '/phong-lam-viec'], ['Tủ sơn màu', '/tu-son-mau'], ['Bàn thờ', '/ban-tho'], ['Mền gối nhung', '/men-goi-nhung']].map(([label, href]) => ({ label, href })),
+    links: [['Tất cả sản phẩm', '/san-pham'], ...PRODUCT_GROUPS.map((g) => [g.title, categoryPath(g.slug)])].map(([label, href]) => ({ label, href })),
   },
   {
     title: "Về Linh's & hỗ trợ",

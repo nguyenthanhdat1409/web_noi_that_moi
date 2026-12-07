@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localeAlternates, localizePath, parsePublicPath, resolvePublicPath, switchLocalePath } from './routing';
+import { legacyRedirect, localeAlternates, localizePath, parsePublicPath, resolvePublicPath, switchLocalePath } from './routing';
 
 describe('localizePath', () => {
   it('giữ nguyên URL tiếng Việt', () => {
@@ -73,5 +73,21 @@ describe('localeAlternates (SEO)', () => {
       languages: { vi: '/san-pham/x', en: '/en/products/x', 'x-default': '/san-pham/x' },
     });
     expect(localeAlternates('/', 'vi').canonical).toBe('/');
+  });
+});
+
+describe('legacyRedirect (CR danh mục 12/2026)', () => {
+  it('chuyển danh mục con theo phòng cũ sang /danh-muc', () => {
+    expect(legacyRedirect('/phong-an/ban-an')).toBe('/danh-muc/ban-an');
+    expect(legacyRedirect('/phong-khach/ban-cafe')).toBe('/danh-muc/ban-tra-ban-cafe');
+    expect(legacyRedirect('/phu-kien/den-gom')).toBe('/danh-muc/den');
+    expect(legacyRedirect('/tu-son-mau/tu-son-mau-tu-son-mau')).toBe('/bo-suu-tap/tu-son-mau');
+  });
+  it('chuyển trang phòng đã bỏ, giữ nguyên trang phòng còn dùng', () => {
+    expect(legacyRedirect('/phu-kien')).toBe('/danh-muc/den-trang-tri');
+    expect(legacyRedirect('/tu-son-mau')).toBe('/bo-suu-tap/tu-son-mau');
+    expect(legacyRedirect('/phong-an')).toBeNull();
+    expect(legacyRedirect('/san-pham/ban-an-c852')).toBeNull();
+    expect(legacyRedirect('/danh-muc/ban-an')).toBeNull();
   });
 });

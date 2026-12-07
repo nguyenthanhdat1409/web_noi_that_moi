@@ -122,6 +122,35 @@ button { font: inherit; color: inherit; }
 .brand-link-note { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mega-brand svg, .drawer-brand svg { flex-shrink: 0; color: var(--muted); }
 .drawer-label-brands { margin-top: 14px; }
+/* Mega menu theo CR danh mục: Sản phẩm (chỉ chữ) · Theo phòng (thẻ ảnh) · Bộ sưu tập · Về chúng tôi */
+.mega-all { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-weight: 600; font-size: 14px; color: var(--wood-brown); text-decoration: none; }
+.mega-all:hover { color: var(--terra); }
+.mega-products { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); row-gap: 18px; }
+.mega-rooms { grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)) 1.5fr; }
+.mega-room { display: flex; flex-direction: column; text-decoration: none; }
+.mega-room .mega-thumb { transition: transform .25s ease; }
+.mega-room:hover .mega-thumb { transform: translateY(-2px); }
+.mega-collections { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 1.5fr; }
+.mega-collections .mega-all-end { grid-column: auto; align-self: start; }
+.mega-about { display: flex; flex-direction: column; gap: 18px; padding-top: 22px; padding-bottom: 24px; }
+.mega-about .mega-brands { padding-top: 0; border-top: 0; }
+
+/* Menu điện thoại: Sản phẩm / Theo phòng / Bộ sưu tập / Về chúng tôi xổ xuống (accordion 2 cấp) */
+.drawer-acc-btn, .drawer-group-btn { width: 100%; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.drawer-acc-btn svg, .drawer-group-btn svg { transition: transform .2s; flex-shrink: 0; }
+.drawer-acc-btn[aria-expanded='true'] svg, .drawer-group-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+.drawer-acc-btn[aria-expanded='true'] { background: var(--sand); }
+.drawer-acc-panel { display: flex; flex-direction: column; padding: 4px 0 8px 10px; }
+.drawer-acc-panel .drawer-rooms { padding: 4px 0 8px; scroll-padding-left: 0; }
+.drawer-acc-panel .drawer-brands { padding: 0 0 4px; }
+.drawer-acc-panel .drawer-label { padding: 0 10px; }
+.drawer-sublink { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 500; color: var(--ink); }
+.drawer-sublink:hover, .drawer-group-btn[aria-expanded='true'] { background: var(--cream); }
+.drawer-sublink-all { font-weight: 600; }
+.drawer-group-items { display: flex; flex-direction: column; margin: 2px 0 6px 18px; padding-left: 12px; border-left: 1px solid var(--line-2); }
+.drawer-cat { padding: 9px 8px; font-size: 14px; color: var(--ink-2); text-decoration: none; border-radius: 8px; }
+.drawer-cat:hover { background: var(--sand); color: var(--ink); }
+.drawer-cat-all { font-weight: 600; color: var(--wood-brown); }
 .drawer-brands { display: flex; flex-direction: column; gap: 8px; padding: 0 18px 4px; }
 .drawer-brand { justify-content: space-between; border-radius: 12px; padding: 12px 14px; }
 
@@ -1705,4 +1734,17 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .wiki-content h2 { font-size: 24px; margin-top: 40px; }
   .wiki-content h3 { font-size: 18px; }
   .wiki-anchor { display: none; }
+}
+
+/* ===== Bộ sưu tập (/bo-suu-tap) ===== */
+.bst-h { font-family: var(--display); font-size: 24px; font-weight: 500; margin: 36px 0 16px; }
+.bst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px 20px; }
+.bst-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); }
+.bst-card-img { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--sand); margin-bottom: 6px; }
+.bst-card-img img { object-fit: cover; transition: transform .4s ease; }
+.bst-card:hover .bst-card-img img { transform: scale(1.03); }
+.bst-card-title { font-weight: 600; font-size: 16px; }
+@media (max-width: 760px) {
+  .bst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .bst-h { font-size: 20px; margin-top: 28px; }
 }

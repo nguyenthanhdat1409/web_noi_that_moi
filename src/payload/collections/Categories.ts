@@ -38,7 +38,10 @@ export const Categories: CollectionConfig = {
       label: { vi: 'Danh mục cha', en: 'Parent category' },
       admin: {
         position: 'sidebar',
-        description: { vi: 'VD: "Sofa góc chữ L" thuộc "Phòng khách".', en: 'E.g. "L-shaped sofa" under "Living room".' },
+        description: {
+          vi: 'Danh mục theo LOẠI sản phẩm. VD: "Sofa góc chữ L" thuộc "Sofa & ghế". Để trống = nhóm cấp 1 trong menu Sản phẩm. Phòng (Theo phòng) cấu hình ở Menu điều hướng.',
+          en: 'Categories by product TYPE. E.g. "L-shaped sofas" under "Sofas & chairs". Empty = top-level group in the Products menu. Rooms are configured in Navigation.',
+        },
       },
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
     },
@@ -65,7 +68,7 @@ export const Categories: CollectionConfig = {
       name: 'showInMegaMenu',
       type: 'checkbox',
       defaultValue: true,
-      label: { vi: 'Hiện trong mega menu', en: 'Show in mega menu' },
+      label: { vi: 'Hiện trong menu Sản phẩm', en: 'Show in Products menu' },
       admin: { position: 'sidebar' },
     },
     seoGroup,

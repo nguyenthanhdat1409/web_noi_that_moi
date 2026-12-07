@@ -248,7 +248,7 @@ Mẹo: trong tiêu đề, bọc chữ bằng `*…*` để in nghiêng (ví dụ
 **Cấu hình web › Menu điều hướng**:
 
 - **Menu chính**: nhãn + đường dẫn.
-- **Mega menu sản phẩm**: các nhóm (tiêu đề, đường dẫn, **Ảnh nhóm** – bấm *Chọn từ thư viện* hoặc tải ảnh mới; để trống = khung trống), mục con.
+- **Menu "Theo phòng"**: mỗi phòng (tên, đường dẫn trang phòng, **Ảnh thẻ** – bấm *Chọn từ thư viện* hoặc tải ảnh mới; để trống = khung trống), mục con.
 - **Thương hiệu khác (link ngoài)**: tên, URL, mô tả ngắn, mở tab mới. Xoá hết = ẩn mục này.
 
 ![Menu điều hướng](/wiki/a-menu.webp)

@@ -14,6 +14,7 @@ import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 import SmoothScroll from '@/components/SmoothScroll';
 import { SITE } from '@/data/site';
 import { getFooterData, getNavigationData, getSiteData } from '@/lib/cms';
+import { getCollectionMenu, getProductMenu } from '@/lib/catalog';
 import { LOCALES, OG_LOCALE, isLocale, type Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { localeAlternates } from '@/lib/i18n/routing';
@@ -83,9 +84,11 @@ export default async function RootLayout({ children, params }: Props) {
   const t = getDict(locale);
   // Mỗi fetcher tự bắt lỗi → DB tắt / CMS trống vẫn render bằng dữ liệu mặc định.
   // Payload trả nội dung theo locale; field chưa dịch tự rơi về tiếng Việt (fallbackLocale).
-  const [{ site, hours, hoursText }, { nav, mega, brands }, footer, draft] = await Promise.all([
+  const [{ site, hours, hoursText }, { nav, mega, brands }, products, collections, footer, draft] = await Promise.all([
     getSiteData(locale),
     getNavigationData(locale),
+    getProductMenu(locale),
+    getCollectionMenu(locale),
     getFooterData(locale),
     draftMode().then((d) => d.isEnabled),
   ]);
@@ -104,7 +107,7 @@ export default async function RootLayout({ children, params }: Props) {
             <BookingProvider site={bookingSite} hours={hours}>
               {/* Giỏ hàng: localStorage, đồng bộ giữa các tab. Chuỗi giao diện + email xác nhận theo ngôn ngữ trang. */}
               <CartProvider locale={locale}>
-                <Header nav={nav} mega={mega} brands={brands} site={site} hours={hours} />
+                <Header nav={nav} mega={mega} products={products} collections={collections} brands={brands} site={site} hours={hours} />
                 <main id="main">{children}</main>
                 <Footer site={site} hoursText={hoursText} footer={footer} locale={locale} />
                 <ContactFab site={fabSite} />
