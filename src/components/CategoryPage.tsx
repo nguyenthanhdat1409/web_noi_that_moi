@@ -5,7 +5,8 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { categoryPath, legacySubPath } from '@/data/catalog';
 import { slug as toSlug } from '@/data/site';
 import { getCategoryBySlug } from '@/lib/catalog';
-import { getNavigationData, getSiteData } from '@/lib/cms';
+import { getSiteData } from '@/lib/cms';
+import { getHeaderMenu } from '@/lib/menu';
 import Link from '@/components/i18n/Link';
 import BookingButton from './BookingButton';
 import CmsImage, { CameraGlyph } from './CmsImage';
@@ -22,7 +23,7 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
 }
 
 /**
- * Trang phòng (dùng chung cho 5 phòng): ảnh hero toàn chiều ngang (ảnh phòng trong Menu "Theo phòng" – cùng nguồn
+ * Trang phòng (dùng chung cho 5 phòng): ảnh hero toàn chiều ngang (ảnh phòng trong src/data/menu.ts – cùng nguồn
  * với menu & trang chủ) + H1 + 1 câu mô tả → hàng chọn nhanh theo loại + lưới có bộ lọc / sắp xếp → Zalo + đặt lịch.
  * Sản phẩm của phòng = sản phẩm thuộc các danh mục loại của phòng (scope = slug phòng).
  * "Gợi ý phối cho phòng này": chưa có dữ liệu "trọn bộ" → không hiển thị khối.
@@ -30,9 +31,10 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
 export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Locale }) {
   const r = ROOMS[slug][locale];
   const t = getDict(locale);
-  const [{ mega }, { site }] = await Promise.all([getNavigationData(locale), getSiteData(locale)]);
-  const room = mega.find((g) => g.href === `/${slug}`);
-  const img = room?.imgLarge || room?.img || '';
+  const [menu, { site }] = await Promise.all([getHeaderMenu(locale), getSiteData(locale)]);
+  // Ảnh phòng: cùng nguồn với menu "Theo phòng" (src/data/menu.ts). Chưa có → ô trống, không thay ảnh khác.
+  const room = menu.rooms.rooms.find((g) => g.href === `/${slug}`);
+  const img = room?.imgLarge || '';
   return (
     <>
       <header className="room-hero">

@@ -39,12 +39,12 @@ export async function getStyles(locale: Locale = 'vi'): Promise<{ head: StylesDa
     const detail = base ? (locale === 'en' ? localizeStyleDetail(base) : base) : genericDetail(it, slug);
     // CMS chưa dịch tên (vẫn là tên tiếng Việt) → dùng tên từ bản dịch nội dung chi tiết.
     const name = locale === 'en' && base && it.name === base.name ? detail.name : it.name;
-    // Ảnh/alt/mô tả từ CMS; trống → ảnh đầu bộ sưu tập ảnh.
+    // Ảnh/alt/mô tả từ CMS; trống → ô trống (không lấy ảnh khác thay).
     return {
       ...it,
       name,
-      img: it.img || detail.gallery[0]?.src || '',
-      alt: it.alt || detail.gallery[0]?.alt || it.name,
+      img: it.img || '',
+      alt: it.alt || it.name,
       href: `/phong-cach/${detail.slug}`,
       slug: detail.slug,
       detail,

@@ -231,15 +231,11 @@ export function mapProductCard(p: Doc): CardProduct | null {
     material: s(p.material) || '',
     status: STATUS[availability],
     availability,
-    img: mediaUrl(p.featuredImage) || mediaUrl(arr(p.gallery)[0]),
+    // Chỉ dùng "Ảnh đại diện" admin đã chọn cho đúng sản phẩm này; trống → ô trống (không lấy ảnh khác thay).
+    img: mediaUrl(p.featuredImage),
     alt: mediaAlt(p.featuredImage) || name,
     ...(() => {
-      const first = mediaUrl(p.featuredImage) || mediaUrl(arr(p.gallery)[0]);
-      const second = arr(p.gallery).map((g) => mediaUrl(g)).find((u) => u && u !== first);
-      return second ? { img2: second } : {};
-    })(),
-    ...(() => {
-      const pos = mediaFocal(mediaUrl(p.featuredImage) ? p.featuredImage : arr(p.gallery)[0]);
+      const pos = mediaFocal(p.featuredImage);
       return pos ? { imgPos: pos } : {};
     })(),
     href: productHref(p),
@@ -302,20 +298,18 @@ export function mapNavigation(doc: Doc | null): NavigationData {
     .filter((i): i is NavItem => !!i.label && !!i.href);
 
   const mega = arr(doc?.megaMenu)
-    .map((g, idx): MegaGroup | null => {
+    .map((g): MegaGroup | null => {
       const title = s(g.title);
       const href = s(g.href);
       if (!title || !href) return null;
-      // Ảnh trống → dùng ảnh của nhóm mặc định cùng vị trí / cùng tên.
-      const fallback = MEGA.find((m) => m.title === title || m.href === href) ?? MEGA[idx];
       const items = arr(g.items)
         .map((it) => ({ label: s(it.label), href: s(it.href) }))
         .filter((it) => !!it.label)
         .map((it) => (it.href ? { label: it.label!, href: it.href } : it.label!));
-      const img = mediaUrl(g.image, 'thumbnail') || fallback?.img || '/images/hero.webp';
-      // Ảnh lớn cho "Chọn theo phòng" (trang chủ) và ảnh hero trang phòng.
-      const imgCard = mediaUrl(g.image, 'card') || fallback?.img || img;
-      const imgLarge = mediaUrl(g.image, 'large') || fallback?.img || img;
+      // Ảnh trống → để trống (không lấy ảnh khác thay). Menu / trang chủ / trang phòng dùng ảnh trong src/data/menu.ts.
+      const img = mediaUrl(g.image, 'thumbnail');
+      const imgCard = mediaUrl(g.image, 'card');
+      const imgLarge = mediaUrl(g.image, 'large');
       return { title, href, img, imgCard, imgLarge, note: roomNote(href), items };
     })
     .filter((g): g is MegaGroup => !!g);
@@ -401,7 +395,8 @@ function mapHero(b: Doc, site: Site): HeroData {
     ...base,
     slides: slides.length ? slides : HERO_DEFAULT.slides,
     buttons: buttons.length ? buttons : HERO_DEFAULT.buttons,
-    picks: picks.length ? picks : HERO_DEFAULT.picks,
+    // Không có sản phẩm admin chọn → không hiện (không tự lấy sản phẩm mẫu).
+    picks,
   };
 }
 
@@ -414,7 +409,7 @@ function mapCollectionItem(it: Doc | null, def: CollectionItem | undefined): Col
   return {
     name,
     kicker: s(it.kicker) || s(col?.kicker) || '',
-    img: mediaUrl(image) || def?.img || '',
+    img: mediaUrl(image),
     alt: s(it.alt) || mediaAlt(image) || name,
     href: s(it.href) || (s(col?.slug) ? `/bo-suu-tap/${col!.slug}` : def?.href || '#'),
     cutout: !!it.cutout,
@@ -445,7 +440,7 @@ function mapStyles(b: Doc): StylesData {
       return {
         name,
         desc: s(it.desc) || def?.desc || '',
-        img: mediaUrl(it.image) || def?.img || '',
+        img: mediaUrl(it.image),
         alt: s(it.alt) || mediaAlt(it.image) || def?.alt || name,
         href: s(it.href) || styleHref(name),
       };
@@ -466,7 +461,7 @@ function mapSpaces(b: Doc): SpacesData {
       return {
         name,
         href: s(it.href) || (s(cat?.slug) ? `/${cat!.slug}` : def?.href || '#'),
-        img: mediaUrl(image) || def?.img || '',
+        img: mediaUrl(image),
         alt: s(it.alt) || mediaAlt(image) || def?.alt || name,
         cutout: !!it.cutout,
       };
@@ -522,7 +517,7 @@ function mapBrandStory(b: Doc): BrandStoryData {
     .filter((f) => f.value);
   return {
     ...base,
-    img: mediaUrl(b.image, 'large') || BRAND_STORY_DEFAULT.img,
+    img: mediaUrl(b.image, 'large'),
     alt: s(b.alt) || mediaAlt(b.image) || BRAND_STORY_DEFAULT.alt,
     facts: facts.length ? facts : BRAND_STORY_DEFAULT.facts,
     link: linkOf(b.link, BRAND_STORY_DEFAULT.link)!,

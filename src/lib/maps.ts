@@ -1,7 +1,7 @@
 // Link Google Maps của showroom (thuần, dùng chung server/client).
 //
-// Không dựa vào toạ độ: toạ độ cũ lệch ~100m khỏi 67 Xuân Thủy và bản đồ nhúng viết tay (pb=… 0x0:0x0) không có ghim.
-// Tìm theo "Tên + Địa chỉ" thì Google ra đúng trang doanh nghiệp (Linh's Furniture, 67 Xuân Thủy, có đánh giá),
+// Không dựa vào toạ độ: toạ độ cũ lệch ~100m khỏi 67 Xuân Thuỷ và bản đồ nhúng viết tay (pb=… 0x0:0x0) không có ghim.
+// Tìm theo "Tên + Địa chỉ" thì Google ra đúng trang doanh nghiệp (Linh's Furniture, 67 Xuân Thuỷ, có đánh giá),
 // nên mọi link đều tạo từ hai trường này trong CMS (Cài đặt doanh nghiệp) → đổi địa chỉ là bản đồ đổi theo.
 
 /** Link mặc định cũ (theo toạ độ) – coi như "chưa đặt" để dùng link tự tạo. */

@@ -88,11 +88,11 @@ export type RoomDef = { slug: RoomSlug; title: string; en: string; img: string; 
 
 /** Theo phòng (đúng như sheet CR): phòng → các danh mục loại. */
 export const ROOM_GROUPS: RoomDef[] = [
-  { slug: 'phong-khach', title: 'Phòng khách', en: 'Living room', img: '/images/cafe727.webp', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ban-tra-ban-cafe', 'ke-tivi'] },
-  { slug: 'phong-an', title: 'Phòng ăn', en: 'Dining room', img: '/images/ban852.webp', cats: ['ban-an', 'ghe-an', 'tu-chen'] },
-  { slug: 'phong-ngu', title: 'Phòng ngủ', en: 'Bedroom', img: '/images/bed4.webp', cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'] },
-  { slug: 'phong-lam-viec', title: 'Phòng làm việc', en: 'Home office', img: '/images/desk.webp', cats: ['ban-lam-viec', 'ke-sach-tu-sach'] },
-  { slug: 'phong-tho', title: 'Thờ cúng', en: 'Altar', img: '/images/tho753f.webp', cats: ['ban-tho-dung', 'tu-tho'] },
+  { slug: 'phong-khach', title: 'Phòng khách', en: 'Living room', img: '', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ban-tra-ban-cafe', 'ke-tivi'] },
+  { slug: 'phong-an', title: 'Phòng ăn', en: 'Dining room', img: '', cats: ['ban-an', 'ghe-an', 'tu-chen'] },
+  { slug: 'phong-ngu', title: 'Phòng ngủ', en: 'Bedroom', img: '', cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'] },
+  { slug: 'phong-lam-viec', title: 'Phòng làm việc', en: 'Home office', img: '', cats: ['ban-lam-viec', 'ke-sach-tu-sach'] },
+  { slug: 'phong-tho', title: 'Phòng thờ', en: 'Altar room', img: '', cats: ['ban-tho-dung', 'tu-tho'] },
 ];
 
 /** Bộ sưu tập → Dòng thiết kế (slug = bộ sưu tập trong CMS, trang /bo-suu-tap/<slug>). */

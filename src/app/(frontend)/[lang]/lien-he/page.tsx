@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
-import { SITE } from '@/data/site';
 import { getSiteData } from '@/lib/cms';
 import { dayRangeLabel, fmtHour, groupHours } from '@/lib/hours';
 import { contactJsonLd } from '@/lib/jsonld';
@@ -10,30 +9,27 @@ export const revalidate = 60;
 
 const COPY = {
   vi: {
-    metaTitle: "Liên hệ & Showroom Nội thất Quận 2 | Linh's Furniture",
-    description: "Showroom nội thất gỗ Linh's Furniture tại 67 Xuân Thủy, Thảo Điền, Quận 2, TP.HCM. Mở cửa Thứ 2–Thứ 7: 9:00–19:00, Chủ nhật: 9:00–18:00. Gọi 0902 317 767 hoặc đặt lịch xem hàng online.",
-    ogTitle: "Showroom Nội thất Gỗ Thảo Điền Quận 2 | Linh's Furniture",
-    ogDescription: 'Ghé xem trực tiếp giường, tủ, bàn ăn gỗ tự nhiên tại 67 Xuân Thủy, Thảo Điền, Quận 2. Mở cửa cả tuần.',
-    topAddress: '67 Xuân Thủy, Thảo Điền, Quận 2',
+    metaTitle: "Liên hệ & Showroom Nội thất An Khánh, TP.HCM | Linh's Furniture",
+    description: "Showroom nội thất gỗ Linh's Furniture tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Mở cửa Thứ 2–Thứ 7: 9:00–19:00, Chủ nhật: 9:00–18:00. Gọi 0902 317 767 hoặc đặt lịch xem hàng online.",
+    ogTitle: "Showroom Nội thất Gỗ Phường An Khánh, TP.HCM | Linh's Furniture",
+    ogDescription: 'Ghé xem trực tiếp giường, tủ, bàn ăn gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Mở cửa cả tuần.',
     kicker: 'Liên hệ & Showroom',
     h1a: 'Ghé thăm chúng tôi',
-    h1b: 'tại Thảo Điền, Quận 2',
+    h1b: 'tại Phường An Khánh, TP.HCM',
     lead: 'Showroom trưng bày đầy đủ giường, tủ, bàn ăn, bàn thờ gỗ tự nhiên. Bạn có thể sờ chất gỗ, xem màu thật và hỏi về đặt làm theo kích thước.',
     address: 'Địa chỉ',
-    addr1: '67 Xuân Thủy, Phường An Khánh',
-    addr2: 'Thảo Điền, Quận 2, TP. Hồ Chí Minh',
     hours: 'Giờ mở cửa',
     phone: 'Điện thoại',
-    callZalo: ' (gọi & Zalo)',
+    callZalo: ' (Whatsapp/ Viber/ Zalo)',
     maps: 'Chỉ đường Google Maps',
     zalo: 'Nhắn Zalo',
     howTo: 'Đến bằng cách nào?',
     transport: [
       { icon: '🛵', label: 'Xe máy', desc: 'Có bãi đậu xe trong hẻm, miễn phí.' },
-      { icon: '🚗', label: 'Ô tô', desc: 'Đỗ xe dọc Xuân Thủy hoặc bãi xe gần showroom.' },
-      { icon: '🚌', label: 'Xe buýt', desc: 'Tuyến 150, 02, 19 – dừng Xuân Thủy.' },
+      { icon: '🚗', label: 'Ô tô', desc: 'Đỗ xe dọc Xuân Thuỷ hoặc bãi xe gần showroom.' },
+      { icon: '🚌', label: 'Xe buýt', desc: 'Tuyến 150, 02, 19 – dừng Xuân Thuỷ.' },
     ],
-    mapTitle: "Bản đồ showroom Linh's Furniture – 67 Xuân Thủy, Thảo Điền, Quận 2",
+    mapTitle: "Bản đồ showroom Linh's Furniture – 67 Xuân Thuỷ, Phường An Khánh, TP.HCM",
     faqTitle: 'Câu hỏi thường gặp',
     faqs: [
       { q: 'Có cần đặt lịch trước khi ghé showroom không?', a: 'Không cần – bạn có thể ghé bất kỳ lúc nào trong giờ mở cửa. Tuy nhiên nếu muốn tư vấn riêng về đặt làm theo kích thước, đặt lịch trước giúp chúng tôi chuẩn bị tốt hơn.' },
@@ -47,21 +43,18 @@ const COPY = {
     bandZalo: 'Đặt lịch qua Zalo',
   },
   en: {
-    metaTitle: "Contact & Furniture Showroom in District 2 | Linh's Furniture",
-    description: "Linh's Furniture solid-wood showroom at 67 Xuan Thuy, Thao Dien, District 2, Ho Chi Minh City. Open Mon–Sat 9:00–19:00, Sun 9:00–18:00. Call 0902 317 767 or book a visit online.",
-    ogTitle: "Solid-Wood Furniture Showroom in Thao Dien, District 2 | Linh's Furniture",
-    ogDescription: 'See our solid-wood beds, cabinets and dining tables in person at 67 Xuan Thuy, Thao Dien, District 2. Open every day.',
-    topAddress: '67 Xuan Thuy, Thao Dien, District 2',
+    metaTitle: "Contact & Furniture Showroom in An Khanh, Ho Chi Minh City | Linh's Furniture",
+    description: "Linh's Furniture solid-wood showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Open Mon–Sat 9:00–19:00, Sun 9:00–18:00. Call 0902 317 767 or book a visit online.",
+    ogTitle: "Solid-Wood Furniture Showroom in An Khanh Ward, Ho Chi Minh City | Linh's Furniture",
+    ogDescription: 'See our solid-wood beds, cabinets and dining tables in person at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Open every day.',
     kicker: 'Contact & Showroom',
     h1a: 'Come and visit us',
-    h1b: 'in Thao Dien, District 2',
+    h1b: 'in An Khanh Ward, Ho Chi Minh City',
     lead: 'Our showroom displays a full range of solid-wood beds, cabinets, dining tables and altars. Touch the wood, see the real colours and ask about made-to-measure pieces.',
     address: 'Address',
-    addr1: '67 Xuan Thuy, An Khanh Ward',
-    addr2: 'Thao Dien, District 2, Ho Chi Minh City',
     hours: 'Opening hours',
     phone: 'Phone',
-    callZalo: ' (call & Zalo)',
+    callZalo: ' (WhatsApp/ Viber/ Zalo)',
     maps: 'Google Maps directions',
     zalo: 'Message on Zalo',
     howTo: 'Getting here',
@@ -70,7 +63,7 @@ const COPY = {
       { icon: '🚗', label: 'Car', desc: 'Park along Xuan Thuy or in nearby car parks.' },
       { icon: '🚌', label: 'Bus', desc: 'Routes 150, 02, 19 – Xuan Thuy stop.' },
     ],
-    mapTitle: "Map of Linh's Furniture showroom – 67 Xuan Thuy, Thao Dien, District 2",
+    mapTitle: "Map of Linh's Furniture showroom – 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City",
     faqTitle: 'Frequently asked questions',
     faqs: [
       { q: 'Do I need to book before visiting?', a: 'No – drop by any time during opening hours. If you would like dedicated advice on made-to-measure pieces, booking ahead helps us prepare.' },
@@ -97,8 +90,6 @@ export default async function LienHePage({ params }: LangProps) {
   // Thông tin showroom từ CMS (Global "Thông tin showroom"); lỗi/trống → dữ liệu mặc định.
   const { site, hours, hoursText } = await getSiteData(locale);
   const jsonLd = contactJsonLd(site, hours);
-  // Địa chỉ trùng mặc định → giữ cách trình bày chi tiết cũ; khác → hiển thị chuỗi từ CMS.
-  const defaultAddress = site.address === SITE.address;
   const hourGroups = groupHours(hours);
   return (
     <>
@@ -112,7 +103,7 @@ export default async function LienHePage({ params }: LangProps) {
         <div className="wrap lienhe-topbar-in">
           <span className="lienhe-topbar-item">
             <span>📍</span>
-            <strong>{site.addressShort === SITE.addressShort ? c.topAddress : site.addressShort}</strong>
+            <strong>{site.address}</strong>
           </span>
           <span className="lienhe-topbar-item">
             <span>🕐</span>
@@ -145,14 +136,8 @@ export default async function LienHePage({ params }: LangProps) {
             <address className="lienhe-address">
               <div className="lienhe-row">
                 <span className="lienhe-label">{c.address}</span>
-                {defaultAddress ? (
-                  <span>
-                    <strong>{c.addr1}</strong><br />
-                    {c.addr2}
-                  </span>
-                ) : (
-                  <span><strong>{site.address}</strong></span>
-                )}
+                {/* Một địa chỉ duy nhất (CMS: Thông tin showroom → Địa chỉ), không ghép thêm tên phường / quận cũ. */}
+                <span><strong>{site.address}</strong></span>
               </div>
               <div className="lienhe-row">
                 <span className="lienhe-label">{c.hours}</span>

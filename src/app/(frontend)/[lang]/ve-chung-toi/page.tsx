@@ -16,14 +16,14 @@ function CameraIcon() {
 
 const COPY = {
   vi: {
-    metaTitle: "Về Linh's Furniture – Nội thất Gỗ Thảo Điền từ 2016",
-    description: "Linh's Furniture là showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Thảo Điền, Quận 2, TP.HCM từ năm 2016. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ có sẵn và đặt làm.",
-    ogTitle: "Về Linh's Furniture – Nội thất Gỗ Đông Dương Thảo Điền Quận 2",
-    ogDescription: 'Showroom nội thất gỗ tự nhiên tại Thảo Điền, Quận 2 từ năm 2016. Phong cách Đông Dương – có sẵn và đặt làm.',
+    metaTitle: "Về Linh's Furniture – Nội thất Gỗ An Khánh từ 2016",
+    description: "Linh's Furniture là showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Phường An Khánh, TP.HCM từ năm 2016. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ có sẵn và đặt làm.",
+    ogTitle: "Về Linh's Furniture – Nội thất Gỗ Đông Dương Phường An Khánh, TP.HCM",
+    ogDescription: 'Showroom nội thất gỗ tự nhiên tại Phường An Khánh, TP.HCM từ năm 2016. Phong cách Đông Dương – có sẵn và đặt làm.',
     kicker: 'Về chúng tôi',
     h1a: 'Giữ nét đẹp nhà Việt xưa,',
     h1b: 'vừa vặn căn hộ hôm nay',
-    lead: 'Từ năm 2016 ở Thảo Điền, Quận 2 – chúng tôi làm nội thất gỗ tự nhiên phong cách Đông Dương để sống cùng thời gian.',
+    lead: 'Từ năm 2016 ở Phường An Khánh, TP.HCM – chúng tôi làm nội thất gỗ tự nhiên phong cách Đông Dương để sống cùng thời gian.',
     stats: [
       { number: '2016', label: 'Năm thành lập' },
       { number: '8+', label: 'Năm kinh nghiệm' },
@@ -44,18 +44,18 @@ const COPY = {
     ],
     showroomPh: 'Ảnh showroom',
     showroomA: 'Ghé thăm chúng tôi tại',
-    showroomB: '67 Xuân Thủy, Thảo Điền, Quận 2',
+    showroomB: '67 Xuân Thuỷ, Phường An Khánh, TP.HCM',
     showroomBtn: 'Xem địa chỉ & giờ mở cửa',
   },
   en: {
-    metaTitle: "About Linh's Furniture – Solid-Wood Furniture in Thao Dien since 2016",
-    description: "Linh's Furniture is an Indochine-style solid-wood furniture showroom in Thao Dien, District 2, Ho Chi Minh City, since 2016. Beds, cabinets, dining tables and altars – in stock and made to order.",
-    ogTitle: "About Linh's Furniture – Indochine Solid-Wood Furniture, Thao Dien",
-    ogDescription: 'Solid-wood furniture showroom in Thao Dien, District 2 since 2016. Indochine style – in stock and made to order.',
+    metaTitle: "About Linh's Furniture – Solid-Wood Furniture in An Khanh Ward since 2016",
+    description: "Linh's Furniture is an Indochine-style solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City, since 2016. Beds, cabinets, dining tables and altars – in stock and made to order.",
+    ogTitle: "About Linh's Furniture – Indochine Solid-Wood Furniture, An Khanh",
+    ogDescription: 'Solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City since 2016. Indochine style – in stock and made to order.',
     kicker: 'About us',
     h1a: 'The charm of old Vietnamese homes,',
     h1b: 'sized for today’s apartments',
-    lead: 'Since 2016 in Thao Dien, District 2, we have made Indochine-style solid-wood furniture built to last a lifetime.',
+    lead: 'Since 2016 in An Khanh Ward, Ho Chi Minh City, we have made Indochine-style solid-wood furniture built to last a lifetime.',
     stats: [
       { number: '2016', label: 'Founded' },
       { number: '8+', label: 'Years of experience' },
@@ -76,7 +76,7 @@ const COPY = {
     ],
     showroomPh: 'Showroom photo',
     showroomA: 'Visit us at',
-    showroomB: '67 Xuan Thuy, Thao Dien, District 2',
+    showroomB: '67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City',
     showroomBtn: 'Address & opening hours',
   },
 };

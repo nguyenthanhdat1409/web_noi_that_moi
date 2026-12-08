@@ -1651,6 +1651,9 @@ a.mega-title:hover { color: var(--wood-brown); }
 /* Trang danh sách có bộ lọc */
 .pb { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 40px; margin-top: 32px; align-items: start; }
 .pb-side { position: sticky; top: 96px; max-height: calc(100vh - 112px); overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+/* Khung cuộn cắt mất viền trái ô tick → chừa 4px (bù margin để vẫn thẳng lề). */
+.pb-side { padding-left: 4px; }
+.pb-side { margin-left: -4px; }
 .pb-side-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .pf-title { margin: 0; font-weight: 600; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
 .pf-groups { display: flex; flex-direction: column; }
@@ -1841,9 +1844,6 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .cstrip-card { flex: 0 0 78%; scroll-snap-align: start; }
 }
 
-/* ---- Thẻ sản phẩm: hover đổi sang ảnh thứ hai (nếu có) ---- */
-.pcell-img .pcell-img2 { opacity: 0; transition: opacity .35s ease; }
-@media (hover: hover) { .pcell:hover .pcell-img .pcell-img2 { opacity: 1; } }
 
 /* ---- Trang phòng: hero toàn chiều ngang + chọn nhanh + CTA cuối trang ---- */
 .room-hero { position: relative; min-height: clamp(320px, 46vw, 560px); display: flex; align-items: flex-end; color: #fff; background: var(--wood); overflow: hidden; isolation: isolate; }

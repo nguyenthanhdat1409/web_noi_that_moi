@@ -36,7 +36,7 @@ const vi = {
     homeAria: "Linh's Furniture – về trang chủ",
     products: 'Sản phẩm',
     visitShowroom: 'Ghé showroom',
-    promoTitle: 'Xem tận tay giường, tủ, bàn ăn ở 67 Xuân Thủy',
+    promoTitle: 'Xem tận tay giường, tủ, bàn ăn ở 67 Xuân Thuỷ',
     promoLink: 'Xem trang showroom',
     shopByRoom: 'Mua theo phòng',
     byRoom: 'Theo phòng',
@@ -81,7 +81,7 @@ const vi = {
   },
   footer: {
     showroom: 'Showroom',
-    callZalo: '(gọi, Zalo)',
+    callZalo: '(Whatsapp/ Viber/ Zalo)',
     directions: 'Chỉ đường',
     taxId: 'MST',
     registered: 'Logo Đã thông báo Bộ Công Thương',
@@ -138,16 +138,16 @@ const vi = {
     clearRecent: 'Xoá lịch sử',
     notFound: 'Không tìm thấy sản phẩm',
     metaFallback: (name: string, code: string, material: string, status: string) =>
-      `${name} (mã ${code})${material ? ` – ${material}` : ''}. ${status} tại showroom Linh's Furniture, 67 Xuân Thủy, Thảo Điền, Quận 2.`,
+      `${name} (mã ${code})${material ? ` – ${material}` : ''}. ${status} tại showroom Linh's Furniture, 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.`,
     dimensions: 'Kích thước (D × R × C)',
   },
   listing: {
-    emptyCategory: 'Danh mục sản phẩm đang được cập nhật. Ghé showroom 67 Xuân Thủy, Thảo Điền, Quận 2 để xem trực tiếp.',
+    emptyCategory: 'Danh mục sản phẩm đang được cập nhật. Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để xem trực tiếp.',
     allProductsKicker: 'Sản phẩm',
     allProductsTitle: 'Tất cả sản phẩm',
-    allProductsIntro: 'Nội thất gỗ tự nhiên phong cách Đông Dương – có sẵn tại showroom Thảo Điền hoặc đặt làm theo kích thước nhà bạn.',
+    allProductsIntro: 'Nội thất gỗ tự nhiên phong cách Đông Dương – có sẵn tại showroom An Khánh hoặc đặt làm theo kích thước nhà bạn.',
     spaceKicker: 'Không gian',
-    subMetaFallback: (title: string) => `${title} gỗ tự nhiên phong cách Đông Dương – có sẵn và đặt làm tại showroom Thảo Điền, Quận 2.`,
+    subMetaFallback: (title: string) => `${title} gỗ tự nhiên phong cách Đông Dương – có sẵn và đặt làm tại showroom Phường An Khánh, TP.HCM.`,
   },
   filters: {
     title: 'Bộ lọc',
@@ -328,7 +328,7 @@ const en: Dict = {
   },
   footer: {
     showroom: 'Showroom',
-    callZalo: '(call, Zalo)',
+    callZalo: '(WhatsApp/ Viber/ Zalo)',
     directions: 'Directions',
     taxId: 'Tax ID',
     registered: 'Registered with the Ministry of Industry and Trade',
@@ -385,16 +385,16 @@ const en: Dict = {
     clearRecent: 'Clear history',
     notFound: 'Product not found',
     metaFallback: (name, code, material, status) =>
-      `${name} (code ${code})${material ? ` – ${material}` : ''}. ${status} at Linh's Furniture showroom, 67 Xuan Thuy, Thao Dien, District 2, Ho Chi Minh City.`,
+      `${name} (code ${code})${material ? ` – ${material}` : ''}. ${status} at Linh's Furniture showroom, 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.`,
     dimensions: 'Dimensions (L × W × H)',
   },
   listing: {
-    emptyCategory: 'This category is being updated. Visit our showroom at 67 Xuan Thuy, Thao Dien, District 2 to see the pieces in person.',
+    emptyCategory: 'This category is being updated. Visit our showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City to see the pieces in person.',
     allProductsKicker: 'Products',
     allProductsTitle: 'All products',
-    allProductsIntro: 'Indochine-style solid-wood furniture – in stock at our Thao Dien showroom or made to measure for your home.',
+    allProductsIntro: 'Indochine-style solid-wood furniture – in stock at our An Khanh showroom or made to measure for your home.',
     spaceKicker: 'Spaces',
-    subMetaFallback: (title) => `${title} in solid wood, Indochine style – in stock and made to order at our Thao Dien showroom, District 2.`,
+    subMetaFallback: (title) => `${title} in solid wood, Indochine style – in stock and made to order at our An Khanh showroom, Ho Chi Minh City.`,
   },
   filters: {
     title: 'Filters',

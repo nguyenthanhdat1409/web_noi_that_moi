@@ -1,14 +1,23 @@
 // Chỉ dùng ở server. Khối trang chủ từ CMS → khối hiển thị (CR trang chủ 12/2026):
 //   - "Sản phẩm nổi bật" chế độ "Mới về" → newArrivals (sản phẩm có nhãn "Mới về", mới nhất trước; không có → ẩn).
-//   - "Không gian" (spaces) → rooms: lưới "Chọn theo phòng", dữ liệu lấy từ CÙNG Menu "Theo phòng" với header.
-//   - "Bộ sưu tập nổi bật" + "Phong cách" đứng liền nhau → một dải collectionsStrip.
+//   - "Không gian" (spaces) → rooms: lưới "Chọn theo phòng", dữ liệu lấy từ CÙNG cấu hình menu "Theo phòng" (src/data/menu.ts).
+//   - Ẩn hẳn "Bộ sưu tập nổi bật" và "Về Linh's" (HIDDEN_ON_HOME bên dưới).
 // Thứ tự khối vẫn do admin sắp trong CMS (Trang chủ → Bố cục).
 import { NEW_ARRIVALS_DEFAULT, type HomeSection, type RoomCardData } from '@/data/home';
-import { getHomeSections, getNavigationData, type Locale } from './cms';
+import { getHomeSections, type Locale } from './cms';
+import { getHeaderMenu } from './menu';
 import { EMPTY_FILTERS } from './catalog/filters';
 import { searchProducts } from './catalog/search';
 
 const NEW_LIMIT = 8;
+
+/**
+ * Khối KHÔNG hiển thị trên trang chủ (yêu cầu 12/2026), dù vẫn còn trong CMS:
+ *   - "Bộ sưu tập nổi bật" (featuredCollections)
+ *   - "Về Linh's" – "Giữ nét đẹp nhà Việt xưa, vừa vặn căn hộ hôm nay" (brandStory)
+ * Muốn hiện lại: bỏ loại khối khỏi danh sách này.
+ */
+const HIDDEN_ON_HOME: ReadonlySet<HomeSection['type']> = new Set(['featuredCollections', 'brandStory']);
 
 export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}): Promise<HomeSection[]> {
   const sections = await getHomeSections({ draft, locale });
@@ -16,13 +25,15 @@ export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: bo
   const needsRooms = sections.some((s) => s.type === 'spaces');
   const [fresh, nav] = await Promise.all([
     needsNew ? searchProducts({ filters: { ...EMPTY_FILTERS, avail: ['new'], sort: 'newest' }, locale, pageSize: NEW_LIMIT }) : null,
-    needsRooms ? getNavigationData(locale) : null,
+    needsRooms ? getHeaderMenu(locale) : null,
   ]);
-  const rooms: RoomCardData[] = (nav?.mega ?? []).map((g) => ({ title: g.title, href: g.href, img: g.imgCard || g.img, note: g.note ?? '' }));
+  // Cùng nguồn với menu "Theo phòng" (src/data/menu.ts). Phòng chưa có ảnh → img rỗng → ô trống.
+  const rooms: RoomCardData[] = (nav?.rooms.rooms ?? []).map((r) => ({ title: r.title, href: r.href, img: r.imgCard || '', note: r.note }));
 
   const out: HomeSection[] = [];
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
+    if (HIDDEN_ON_HOME.has(s.type)) continue;
     if (s.type === 'featuredProducts' && s.data.source === 'new') {
       const items = fresh?.items ?? [];
       if (!items.length) continue; // chưa có hàng "Mới về" → ẩn cả khối, không để trống
@@ -31,9 +42,6 @@ export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: bo
     } else if (s.type === 'spaces') {
       if (!rooms.length) continue;
       out.push({ type: 'rooms', data: { kicker: s.data.kicker, heading: s.data.heading, viewAll: s.data.viewAll, rooms } });
-    } else if (s.type === 'featuredCollections' && sections[i + 1]?.type === 'styles') {
-      const next = sections[++i] as Extract<HomeSection, { type: 'styles' }>;
-      out.push({ type: 'collectionsStrip', data: { collections: s.data, styles: next.data } });
     } else {
       out.push(s);
     }
