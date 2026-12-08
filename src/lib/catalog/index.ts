@@ -3,8 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { cache } from 'react';
 import { JOURNAL, PRODUCTS } from '@/data/home';
-import { DESIGN_LINES, DESIGN_LINES_MIN, MENU_MIN_PRODUCTS, OCCASIONS, PRODUCT_GROUPS, PRODUCT_MENU_EXTRAS, STATUS_LINKS, STYLE_LINKS, categoryPath, statusHref } from '@/data/catalog';
-import { EMPTY_FILTERS, buildProductWhere } from './filters';
+import { categoryPath } from '@/data/catalog';
 import { slug as toSlug } from '@/data/site';
 import { arr, getPayloadClient, mapPost, mapProductCard, mediaAlt, mediaUrl, num, obj, str, warn, type Locale } from '../cms';
 import { STATUS_CODE, STATUS_LABEL, type CardProduct, type ProductDetailView, type ProductImage } from '../product';
@@ -58,108 +57,6 @@ export const getCategories = cache(async (locale: Locale = 'vi'): Promise<Map<st
   } catch (err) {
     warn('find(categories)', err);
     return null;
-  }
-});
-
-export type ProductMenuGroup = { title: string; href: string; items: { label: string; href: string }[] };
-
-/**
- * Menu "Sản phẩm" (mega menu máy tính + menu điện thoại): danh mục gốc theo loại → danh mục con,
- * theo "Thứ tự" và chỉ những danh mục bật "Hiện trong mega menu". CMS lỗi / trống → cấu trúc mặc định.
- */
-export const getProductMenu = cache(async (locale: Locale = 'vi'): Promise<ProductMenuGroup[]> => {
-  const cats = await getCategories(locale);
-  const all = cats ? [...cats.values()] : [];
-  const byOrder = (a: CategoryNode, b: CategoryNode) => a.order - b.order;
-  const label = (c: { title: string; en: string }) => (locale === 'en' ? c.en : c.title);
-  // Link phụ cuối nhóm (vd. "Tủ sơn màu" → dòng thiết kế), không phải danh mục.
-  const extras = (slug: string) => (PRODUCT_MENU_EXTRAS[slug] ?? []).map((x) => ({ label: label(x), href: x.href }));
-  const groups = all
-    .filter((c) => !c.parentId && c.inMenu)
-    .sort(byOrder)
-    .map((g) => ({
-      title: g.title,
-      href: categoryPath(g.slug),
-      items: [...all.filter((c) => c.parentId === g.id && c.inMenu).sort(byOrder).map((c) => ({ label: c.title, href: categoryPath(c.slug) })), ...extras(g.slug)],
-    }));
-  if (groups.length) return groups;
-  return PRODUCT_GROUPS.map((g) => ({
-    title: label(g),
-    href: categoryPath(g.slug),
-    items: [...g.items.map((c) => ({ label: label(c), href: categoryPath(c.slug) })), ...extras(g.slug)],
-  }));
-});
-
-export type MenuLink = { label: string; href: string };
-/** Menu "Bộ sưu tập": mỗi nhóm rỗng = ẩn nhóm. */
-export type CollectionMenu = { styles: MenuLink[]; status: MenuLink[]; occasions: MenuLink[]; lines: MenuLink[] };
-
-/**
- * Menu "Bộ sưu tập":
- *   - Phong cách: luôn hiện (trang /phong-cach/<slug>).
- *   - Theo tình trạng hàng: link /san-pham đã lọc; ẩn mục có < MENU_MIN_PRODUCTS sản phẩm.
- *   - Theo dịp / Dòng thiết kế: bộ sưu tập đã xuất bản trong CMS (slug cố định trong src/data/catalog.ts),
- *     ẩn mục có < MENU_MIN_PRODUCTS sản phẩm đã xuất bản; cả nhóm "Dòng thiết kế" ẩn khi còn < DESIGN_LINES_MIN dòng.
- *     → Chỉ cần thêm dữ liệu trong admin là menu tự hiện, không sửa code.
- * CMS lỗi → Phong cách + tình trạng hàng (không đếm được), ẩn Theo dịp / Dòng thiết kế.
- */
-export const getCollectionMenu = cache(async (locale: Locale = 'vi'): Promise<CollectionMenu> => {
-  const label = (c: { title: string; en: string }) => (locale === 'en' ? c.en : c.title);
-  const styles = STYLE_LINKS.map((c) => ({ label: label(c), href: `/phong-cach/${c.slug}` }));
-  const allStatus = STATUS_LINKS.map((c) => ({ label: label(c), href: statusHref(c.query) }));
-  try {
-    const payload = await getPayloadClient();
-    const statusCounts = await Promise.all(
-      STATUS_LINKS.map((c) =>
-        payload
-          .count({ collection: 'products' as any, overrideAccess: false, where: buildProductWhere({ ...EMPTY_FILTERS, avail: c.query.avail ? [c.query.avail] : [], sale: !!c.query.sale }) } as any)
-          .then((r: any) => Number(r.totalDocs) || 0),
-      ),
-    );
-    const status = allStatus.filter((_, i) => statusCounts[i] >= MENU_MIN_PRODUCTS);
-
-    const defs = [...OCCASIONS, ...DESIGN_LINES];
-    const res = await payload.find({
-      collection: 'product-collections' as any,
-      locale,
-      fallbackLocale: 'vi',
-      depth: 0,
-      limit: 50,
-      pagination: false,
-      overrideAccess: false,
-      where: { and: [{ slug: { in: defs.map((c) => c.slug) } }, { _status: { equals: 'published' } }] },
-      select: { slug: true, title: true, products: true },
-    } as any);
-    const docs = res.docs as Doc[];
-    // Chỉ đếm sản phẩm đã xuất bản.
-    const ids = [...new Set(docs.flatMap((d) => (Array.isArray(d.products) ? d.products : []).map(idOf).filter((x: string | null): x is string => !!x)))];
-    const live = new Set<string>();
-    if (ids.length) {
-      const pr = await payload.find({
-        collection: 'products' as any,
-        depth: 0,
-        limit: ids.length,
-        pagination: false,
-        overrideAccess: false,
-        where: { and: [{ id: { in: ids.map(Number) } }, { _status: { equals: 'published' } }] },
-        select: { id: true },
-      } as any);
-      for (const p of pr.docs as Doc[]) live.add(String(p.id));
-    }
-    const bySlug = new Map(docs.map((d) => [String(d.slug), d]));
-    const pick = (list: typeof defs) =>
-      list
-        .filter((c) => {
-          const d = bySlug.get(c.slug);
-          const n = d && Array.isArray(d.products) ? d.products.map(idOf).filter((x: string | null) => x && live.has(x)).length : 0;
-          return n >= MENU_MIN_PRODUCTS;
-        })
-        .map((c) => ({ label: str(bySlug.get(c.slug)?.title) || label(c), href: `/bo-suu-tap/${c.slug}` }));
-    const lines = pick(DESIGN_LINES);
-    return { styles, status, occasions: pick(OCCASIONS), lines: lines.length >= DESIGN_LINES_MIN ? lines : [] };
-  } catch (err) {
-    warn('collection menu', err);
-    return { styles, status: allStatus, occasions: [], lines: [] };
   }
 });
 

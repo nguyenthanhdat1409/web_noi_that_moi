@@ -1,6 +1,7 @@
 // Thông tin dùng chung toàn web. Sau này lấy từ admin (Payload CMS → Global "Cài đặt doanh nghiệp").
 import { mapsLinks } from '@/lib/maps';
 import { PRODUCT_GROUPS, ROOM_GROUPS, categoryPath } from './catalog';
+import { roomNote } from './menu';
 
 const catTitle = (slug: string) => PRODUCT_GROUPS.flatMap((g) => g.items).find((c) => c.slug === slug)?.title ?? slug;
 
@@ -59,7 +60,7 @@ export const NAV = [
 export const MEGA: MegaGroup[] = ROOM_GROUPS.map((r) => ({
   title: r.title,
   href: `/${r.slug}`,
-  note: r.note,
+  note: roomNote(`/${r.slug}`),
   img: r.img,
   items: r.cats.map((slug) => ({ label: catTitle(slug), href: categoryPath(slug) })),
 }));

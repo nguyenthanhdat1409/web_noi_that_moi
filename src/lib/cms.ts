@@ -7,7 +7,8 @@ import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { mapsLinks } from './maps';
-import { PRODUCT_GROUPS, roomNote } from '@/data/catalog';
+import { PRODUCT_GROUPS } from '@/data/catalog';
+import { roomNote } from '@/data/menu';
 import {
   BRAND_LINKS,
   FOOTER_ABOUT,
