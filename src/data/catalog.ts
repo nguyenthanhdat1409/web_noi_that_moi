@@ -83,16 +83,58 @@ export const ROOM_SLUGS = ['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-vi
 export type RoomSlug = (typeof ROOM_SLUGS)[number];
 export const isRoomSlug = (s: string | undefined): s is RoomSlug => !!s && (ROOM_SLUGS as readonly string[]).includes(s);
 
-export type RoomDef = { slug: RoomSlug; title: string; en: string; img: string; cats: string[] };
+/** note = dòng mô tả nhỏ dưới tên phòng (menu "Theo phòng", máy tính + điện thoại). */
+export type RoomDef = { slug: RoomSlug; title: string; en: string; note: string; noteEn: string; img: string; cats: string[] };
 
 /** Theo phòng (đúng như sheet CR): phòng → các danh mục loại. */
 export const ROOM_GROUPS: RoomDef[] = [
-  { slug: 'phong-khach', title: 'Phòng khách', en: 'Living room', img: '/images/cafe727.webp', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ban-tra-ban-cafe', 'ke-tivi'] },
-  { slug: 'phong-an', title: 'Phòng ăn', en: 'Dining room', img: '/images/ban851.webp', cats: ['ban-an', 'ghe-an', 'tu-chen'] },
-  { slug: 'phong-ngu', title: 'Phòng ngủ', en: 'Bedroom', img: '/images/bed.webp', cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'] },
-  { slug: 'phong-lam-viec', title: 'Phòng làm việc', en: 'Home office', img: '/images/desk.webp', cats: ['ban-lam-viec', 'ke-sach-tu-sach'] },
-  { slug: 'phong-tho', title: 'Phòng thờ', en: 'Altar room', img: '/images/tho753f.webp', cats: ['ban-tho-dung', 'tu-tho'] },
+  { slug: 'phong-khach', title: 'Phòng khách', en: 'Living room', note: 'sofa, bàn trà, kệ tivi', noteEn: 'sofas, coffee tables, TV consoles', img: '/images/cafe727.webp', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ban-tra-ban-cafe', 'ke-tivi'] },
+  { slug: 'phong-an', title: 'Phòng ăn', en: 'Dining room', note: 'bàn ăn, ghế ăn, tủ chén', noteEn: 'dining tables, chairs, sideboards', img: '/images/ban852.webp', cats: ['ban-an', 'ghe-an', 'tu-chen'] },
+  { slug: 'phong-ngu', title: 'Phòng ngủ', en: 'Bedroom', note: 'giường, tủ đầu giường', noteEn: 'beds, bedside tables', img: '/images/bed4.webp', cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'] },
+  { slug: 'phong-lam-viec', title: 'Phòng làm việc', en: 'Home office', note: 'bàn làm việc, kệ sách', noteEn: 'desks, bookcases', img: '/images/desk.webp', cats: ['ban-lam-viec', 'ke-sach-tu-sach'] },
+  { slug: 'phong-tho', title: 'Thờ cúng', en: 'Altar', note: 'bàn thờ, tủ thờ', noteEn: 'altars, altar cabinets', img: '/images/tho753f.webp', cats: ['ban-tho-dung', 'tu-tho'] },
 ];
+
+/** Mô tả nhỏ của phòng theo đường dẫn (/phong-khach…); menu CMS không có trường này. */
+export const roomNote = (href: string, locale: 'vi' | 'en' = 'vi') => {
+  const r = ROOM_GROUPS.find((g) => `/${g.slug}` === href);
+  return r ? (locale === 'en' ? r.noteEn : r.note) : '';
+};
+
+/**
+ * Menu "Sản phẩm": link thêm vào cuối một nhóm, không phải danh mục loại
+ * (Tủ sơn màu là DÒNG THIẾT KẾ – trỏ tới bộ sưu tập, không tạo danh mục riêng).
+ */
+export const PRODUCT_MENU_EXTRAS: Record<string, { title: string; en: string; href: string }[]> = {
+  'tu-ke': [{ title: 'Tủ sơn màu', en: 'Painted cabinets', href: '/bo-suu-tap/tu-son-mau' }],
+};
+
+/** Menu "Sản phẩm" → hàng lối tắt dưới cùng (trang /san-pham đã lọc / sắp xếp sẵn). */
+export const PRODUCT_SHORTCUTS: { title: string; en: string; href: string }[] = [
+  { title: 'Hàng mới', en: 'New arrivals', href: '/san-pham?sort=newest' },
+  { title: 'Bán chạy', en: 'Best sellers', href: '/san-pham?sort=popular' },
+  { title: 'Giảm giá', en: 'On sale', href: '/san-pham?sale=1' },
+];
+
+/** Bộ sưu tập → Theo tình trạng hàng (lọc /san-pham theo nhãn trên thẻ sản phẩm). */
+export const STATUS_LINKS: { key: string; title: string; en: string; query: { avail?: string; sale?: true } }[] = [
+  { key: 'in-stock', title: 'Có sẵn tại showroom', en: 'In stock at showroom', query: { avail: 'in-stock' } },
+  { key: 'made-to-order', title: 'Nhận đặt làm', en: 'Made to order', query: { avail: 'made-to-order' } },
+  { key: 'new', title: 'Mới về', en: 'New arrivals', query: { avail: 'new' } },
+  { key: 'sale', title: 'Đang giảm giá', en: 'On sale', query: { sale: true } },
+];
+export const statusHref = (q: { avail?: string; sale?: true }) => (q.sale ? '/san-pham?sale=1' : `/san-pham?avail=${q.avail}`);
+
+/** Bộ sưu tập → Theo dịp (bộ sưu tập trong CMS, slug cố định). Chưa tạo / chưa đủ sản phẩm → tự ẩn. */
+export const OCCASIONS: CatDef[] = [
+  { slug: 'don-tet', title: 'Đón Tết', en: 'Lunar New Year' },
+  { slug: 'qua-tang-tan-gia', title: 'Quà tặng tân gia', en: 'Housewarming gifts' },
+];
+
+/** Mục bộ sưu tập / tình trạng hàng có ít hơn số sản phẩm này → ẩn khỏi menu. */
+export const MENU_MIN_PRODUCTS = 3;
+/** Nhóm "Dòng thiết kế" chỉ hiện khi có từ chừng này dòng (đủ sản phẩm) trở lên. */
+export const DESIGN_LINES_MIN = 3;
 
 /** Bộ sưu tập → Dòng thiết kế (slug = bộ sưu tập trong CMS, trang /bo-suu-tap/<slug>). */
 export const DESIGN_LINES: CatDef[] = [

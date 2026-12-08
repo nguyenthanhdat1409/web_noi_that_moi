@@ -14,6 +14,8 @@ describe('parseFilters / serializeFilters', () => {
       priceMin: 5_000_000,
       priceMax: 20_000_000,
       inStock: true,
+      avail: [],
+      sale: false,
       sort: 'price-asc',
       page: 3,
     });
@@ -41,6 +43,14 @@ describe('parseFilters / serializeFilters', () => {
     expect(parseFilters(new URLSearchParams(qs))).toEqual(f);
     expect(serializeFilters(EMPTY_FILTERS)).toBe('');
     expect(isDefaultQuery({ ...EMPTY_FILTERS, page: 4 })).toBe(true);
+  });
+
+  it('tình trạng hàng + giảm giá (link từ menu)', () => {
+    const f = parseFilters(new URLSearchParams('avail=new,hack,made-to-order&sale=1'));
+    expect(f.avail).toEqual(['new', 'made-to-order']);
+    expect(f.sale).toBe(true);
+    expect(serializeFilters(f)).toBe('avail=new%2Cmade-to-order&sale=1');
+    expect(activeFilterCount(f)).toBe(3);
   });
 
   it('đếm bộ lọc đang bật', () => {
@@ -71,6 +81,14 @@ describe('buildProductWhere', () => {
       { priceMin: { less_than_equal: 5_000_000 } },
       { inStockAny: { equals: true } },
       { availability: { in: ['in-stock', 'new'] } },
+    ]);
+  });
+
+  it('lọc tình trạng hàng / giảm giá', () => {
+    const w = buildProductWhere({ ...EMPTY_FILTERS, avail: ['new'], sale: true }) as { and: unknown[] };
+    expect(w.and.slice(1)).toEqual([
+      { availability: { in: ['new'] } },
+      { or: [{ salePrice: { greater_than: 0 } }, { 'variants.salePrice': { greater_than: 0 } }] },
     ]);
   });
 

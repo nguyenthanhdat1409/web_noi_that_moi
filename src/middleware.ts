@@ -44,13 +44,13 @@ export function middleware(request: NextRequest) {
     url.search = search;
     return NextResponse.redirect(url, 308);
   }
-  // Link cũ (danh mục theo phòng trước CR 12/2026) → URL mới, giữ ngôn ngữ.
+  // Link cũ (danh mục theo phòng, trang tổng Phong cách / Không gian – CR 12/2026) → URL mới, giữ ngôn ngữ. 301 vĩnh viễn.
   const moved = legacyRedirect(resolved.viPath);
   if (moved) {
     const url = request.nextUrl.clone();
     url.pathname = localizePath(moved, resolved.locale);
     url.search = search;
-    return NextResponse.redirect(url, 308);
+    return NextResponse.redirect(url, 301);
   }
   const url = request.nextUrl.clone();
   url.pathname = resolved.internal;

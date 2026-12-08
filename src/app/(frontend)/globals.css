@@ -106,8 +106,12 @@ button { font: inherit; color: inherit; }
 .mega-col { display: flex; flex-direction: column; gap: 4px; }
 .mega-thumb { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--line); margin-bottom: 8px; }
 .mega-thumb img, .mega-promo img, .drawer-room-img img { object-fit: cover; }
-.mega-title { font-weight: 600; font-size: 14px; text-decoration: none; }
-.mega-item { font-size: 13.5px; color: #5A4D42; text-decoration: none; padding: 2px 0; }
+.mega-title { font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
+/* Mục con: cùng cỡ chữ với tiêu đề, xám đậm, không tô màu nhấn cho mục nào; hover đậm + gạch chân. */
+.mega-item { font-size: 14px; color: #4A4038; text-decoration: none; padding: 2px 0; }
+.mega-item:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mega-note { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.mega-shortcuts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 16px; border-top: 1px solid var(--line); }
 .mega-promo { position: relative; border-radius: 10px; overflow: hidden; min-height: 250px; display: flex; align-items: flex-end; background: var(--wood); }
 .mega-promo img { opacity: .6; }
 .mega-promo-text { position: relative; padding: 22px; color: #fff; display: flex; flex-direction: column; gap: 6px; }
@@ -128,10 +132,10 @@ button { font: inherit; color: inherit; }
 .mega-products { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); row-gap: 18px; }
 .mega-rooms { grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)) 1.5fr; }
 .mega-room { display: flex; flex-direction: column; text-decoration: none; }
+.mega-room .mega-thumb { aspect-ratio: 4 / 3; }
 .mega-room .mega-thumb { transition: transform .25s ease; }
 .mega-room:hover .mega-thumb { transform: translateY(-2px); }
-.mega-collections { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 1.5fr; }
-.mega-collections .mega-all-end { grid-column: auto; align-self: start; }
+.mega-collections { grid-template-columns: repeat(var(--cols, 3), minmax(0, 240px)); row-gap: 18px; }
 .mega-about { display: flex; flex-direction: column; gap: 18px; padding-top: 22px; padding-bottom: 24px; }
 .mega-about .mega-brands { padding-top: 0; border-top: 0; }
 
@@ -166,6 +170,9 @@ button { font: inherit; color: inherit; }
 .drawer-rooms { display: flex; gap: 12px; overflow-x: auto; padding: 0 18px 8px; scroll-snap-type: x mandatory; scroll-padding-left: 18px; }
 .drawer-room { flex: 0 0 148px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; }
 .drawer-room-img { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--line); }
+.drawer-room-text { display: flex; flex-direction: column; gap: 2px; }
+.drawer-room-note { font-size: 12px; font-weight: 400; color: var(--muted); }
+.drawer-shortcuts { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 .drawer-links { padding: 8px 10px; display: flex; flex-direction: column; }
 .drawer-link { display: flex; justify-content: space-between; align-items: center; padding: 14px 10px; border-radius: 12px; text-decoration: none; font-size: 16px; font-weight: 500; }
 .drawer-link:hover { background: var(--sand); color: var(--ink); }

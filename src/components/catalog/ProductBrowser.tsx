@@ -3,12 +3,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import Icon from '@/components/Icon';
 import ProductCell from '@/components/ProductCard';
+import { STATUS_LINKS } from '@/data/catalog';
 import { COLORS, MATERIALS, facetLabel } from '@/lib/catalog/facets';
 import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/catalog/filters';
 import type { Facets } from '@/lib/catalog/search';
 import type { CardProduct } from '@/lib/product';
 import PriceRange from './PriceRange';
 import { useProductQuery, type ProductPage } from './useProductQuery';
+
+const statusLabel = (key: string, locale: string) => {
+  const s = STATUS_LINKS.find((x) => x.key === key);
+  return s ? (locale === 'en' ? s.en : s.title) : key;
+};
 
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -69,8 +75,11 @@ export default function ProductBrowser({ scope, facets, initial, suggestions = [
       ? [{ key: 'price', label: `${filters.priceMin !== undefined ? fmt(filters.priceMin) : '0'} – ${filters.priceMax !== undefined ? fmt(filters.priceMax) : '∞'}₫`, patch: { priceMin: undefined, priceMax: undefined } }]
       : []),
     ...(filters.inStock ? [{ key: 'stock', label: tf.inStock, patch: { inStock: false } }] : []),
+    // Lọc từ menu "Bộ sưu tập → Theo tình trạng hàng" / lối tắt "Giảm giá".
+    ...filters.avail.map((a) => ({ key: `a-${a}`, label: statusLabel(a, locale), patch: { avail: filters.avail.filter((x) => x !== a) } })),
+    ...(filters.sale ? [{ key: 'sale', label: statusLabel('sale', locale), patch: { sale: false } }] : []),
   ];
-  const clearAll = () => update({ cats: [], materials: [], colors: [], sizes: [], priceMin: undefined, priceMax: undefined, inStock: false });
+  const clearAll = () => update({ cats: [], materials: [], colors: [], sizes: [], priceMin: undefined, priceMax: undefined, inStock: false, avail: [], sale: false });
 
   const panel = (
     <div className="pf-groups">

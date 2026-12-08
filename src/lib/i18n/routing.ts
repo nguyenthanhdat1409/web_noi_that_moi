@@ -74,6 +74,10 @@ const LEGACY_ROOMS = new Set(['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam
 const LEGACY_PAGES: Readonly<Record<string, string>> = {
   '/tu-son-mau': '/bo-suu-tap/tu-son-mau',
   '/phu-kien': categoryPath('den-trang-tri'),
+  // Bỏ khỏi menu (CR menu 5 mục): trang tổng Phong cách → Bộ sưu tập; trang tổng Không gian → tất cả sản phẩm.
+  // Trang con (/phong-cach/dong-duong, /phong-khach…) giữ nguyên URL.
+  '/phong-cach': '/bo-suu-tap',
+  '/khong-gian': '/san-pham',
 };
 
 /** Đường dẫn tiếng Việt cũ → đường dẫn mới (null = không đổi). */

@@ -8,6 +8,9 @@ export const DEFAULT_SORT: SortKey = 'recommended';
 export const PAGE_SIZE = 24;
 export const MAX_PAGE = 20;
 
+/** Tình trạng hàng (trường "availability" của sản phẩm = nhãn trên thẻ sản phẩm). */
+export const AVAILABILITY_VALUES = ['in-stock', 'new', 'made-to-order'] as const;
+
 export type Filters = {
   q: string;
   /** Slug danh mục (lọc trong phạm vi trang hiện tại). */
@@ -18,12 +21,16 @@ export type Filters = {
   priceMin?: number;
   priceMax?: number;
   inStock: boolean;
+  /** Tình trạng hàng: Có sẵn tại showroom / Mới về / Nhận đặt làm (?avail=new,in-stock). */
+  avail: string[];
+  /** Chỉ sản phẩm đang có giá khuyến mãi (?sale=1). */
+  sale: boolean;
   sort: SortKey;
   /** Số trang đã tải (nút "Xem thêm" tăng dần). */
   page: number;
 };
 
-export const EMPTY_FILTERS: Filters = { q: '', cats: [], materials: [], colors: [], sizes: [], inStock: false, sort: DEFAULT_SORT, page: 1 };
+export const EMPTY_FILTERS: Filters = { q: '', cats: [], materials: [], colors: [], sizes: [], inStock: false, avail: [], sale: false, sort: DEFAULT_SORT, page: 1 };
 
 type ParamSource = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -62,6 +69,8 @@ export function parseFilters(src: ParamSource): Filters {
     priceMin,
     priceMax,
     inStock: get(src, 'stock') === '1',
+    avail: list(get(src, 'avail'), AVAILABILITY_VALUES),
+    sale: get(src, 'sale') === '1',
     sort,
     page,
   };
@@ -78,6 +87,8 @@ export function serializeFilters(f: Filters): string {
   if (f.priceMin !== undefined) p.set('min', String(f.priceMin));
   if (f.priceMax !== undefined) p.set('max', String(f.priceMax));
   if (f.inStock) p.set('stock', '1');
+  if (f.avail.length) p.set('avail', f.avail.join(','));
+  if (f.sale) p.set('sale', '1');
   if (f.sort !== DEFAULT_SORT) p.set('sort', f.sort);
   if (f.page > 1) p.set('page', String(f.page));
   return p.toString();
@@ -85,7 +96,7 @@ export function serializeFilters(f: Filters): string {
 
 /** Số bộ lọc đang bật (không tính từ khoá, sắp xếp, trang). */
 export const activeFilterCount = (f: Filters) =>
-  f.cats.length + f.materials.length + f.colors.length + f.sizes.length + (f.priceMin !== undefined || f.priceMax !== undefined ? 1 : 0) + (f.inStock ? 1 : 0);
+  f.cats.length + f.materials.length + f.colors.length + f.sizes.length + (f.priceMin !== undefined || f.priceMax !== undefined ? 1 : 0) + (f.inStock ? 1 : 0) + f.avail.length + (f.sale ? 1 : 0);
 
 export const isDefaultQuery = (f: Filters) => serializeFilters({ ...f, page: 1 }) === '';
 
@@ -139,6 +150,8 @@ export function buildProductWhere(f: Filters, scope: QueryScope = {}): Where {
   if (f.priceMax !== undefined) and.push({ priceMin: { less_than_equal: f.priceMax } });
 
   if (f.inStock) and.push({ inStockAny: { equals: true } }, { availability: { in: ['in-stock', 'new'] } });
+  if (f.avail.length) and.push({ availability: { in: f.avail } });
+  if (f.sale) and.push({ or: [{ salePrice: { greater_than: 0 } }, { 'variants.salePrice': { greater_than: 0 } }] });
 
   return and.length === 1 ? and[0] : { and };
 }
