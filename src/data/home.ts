@@ -90,7 +90,18 @@ export type SpacesData = { kicker: string; heading: string; viewAll: LinkData | 
 
 export type ProductCard = Product & { price?: string };
 export type ProductTabData = { id: string; label: string; items: ProductCard[] };
-export type FeaturedProductsData = { heading: string; viewAll: LinkData | null; tabs: ProductTabData[] };
+/** source "new" = tự động lấy sản phẩm "Mới về" (src/lib/home.ts → khối newArrivals). */
+export type FeaturedProductsData = { heading: string; viewAll: LinkData | null; tabs: ProductTabData[]; source?: 'manual' | 'new' };
+
+/** "Sản phẩm mới": sản phẩm có nhãn "Mới về", mới nhất trước. */
+export type NewArrivalsData = { heading: string; viewAll: LinkData; items: ProductCard[] };
+
+/** Một ô "Chọn theo phòng" – cùng nguồn với menu "Theo phòng". */
+export type RoomCardData = { title: string; href: string; img: string; note: string };
+export type RoomsData = { kicker: string; heading: string; viewAll: LinkData | null; rooms: RoomCardData[] };
+
+/** "Bộ sưu tập nổi bật" + "Phong cách" gộp thành một dải. */
+export type CollectionsStripData = { collections: CollectionsData; styles: StylesData };
 
 export type JournalMain = { cat: string; title: string; desc: string; img: string; alt: string; href: string };
 export type JournalSide = { cat: string; title: string; img: string; alt: string; href: string; cutout: boolean };
@@ -106,7 +117,11 @@ export type HomeSection =
   | { type: 'spaces'; data: SpacesData }
   | { type: 'featuredProducts'; data: FeaturedProductsData }
   | { type: 'journal'; data: JournalData }
-  | { type: 'brandStory'; data: BrandStoryData };
+  | { type: 'brandStory'; data: BrandStoryData }
+  // Khối dựng lại ở src/lib/home.ts (không đến thẳng từ CMS):
+  | { type: 'newArrivals'; data: NewArrivalsData }
+  | { type: 'rooms'; data: RoomsData }
+  | { type: 'collectionsStrip'; data: CollectionsStripData };
 
 /** Đường dẫn mặc định của một phong cách (giữ đúng cách tạo slug của giao diện cũ). */
 export const styleHref = (name: string) =>
@@ -148,8 +163,8 @@ export const STYLES_DEFAULT: StylesData = {
 };
 
 export const SPACES_DEFAULT: SpacesData = {
-  kicker: 'Không gian',
-  heading: 'Khám phá không gian',
+  kicker: 'Theo phòng',
+  heading: 'Chọn theo phòng',
   viewAll: { label: 'Tất cả sản phẩm', href: '/san-pham' },
   items: SPACES,
 };
@@ -186,13 +201,33 @@ export const BRAND_STORY_DEFAULT: BrandStoryData = {
   link: { label: 'Câu chuyện của chúng tôi', href: '/ve-chung-toi' },
 };
 
-/** Thứ tự mặc định các khối trang chủ (khi CMS chưa có layout). */
+export const NEW_ARRIVALS_DEFAULT = {
+  heading: 'Sản phẩm mới',
+  viewAll: { label: 'Xem tất cả hàng mới', href: '/san-pham?avail=new' } as LinkData,
+};
+
+/**
+ * Thứ tự mặc định các khối trang chủ (khi CMS chưa có layout):
+ * Hero · Sản phẩm mới · Chọn theo phòng · Bộ sưu tập + Phong cách · Cảm hứng · Về Linh's.
+ */
 export const HOME_SECTIONS_DEFAULT: HomeSection[] = [
   { type: 'hero', data: HERO_DEFAULT },
+  { type: 'featuredProducts', data: { ...FEATURED_PRODUCTS_DEFAULT, heading: NEW_ARRIVALS_DEFAULT.heading, viewAll: NEW_ARRIVALS_DEFAULT.viewAll, source: 'new' } },
+  { type: 'spaces', data: SPACES_DEFAULT },
   { type: 'featuredCollections', data: COLLECTIONS_DEFAULT },
   { type: 'styles', data: STYLES_DEFAULT },
-  { type: 'spaces', data: SPACES_DEFAULT },
-  { type: 'featuredProducts', data: FEATURED_PRODUCTS_DEFAULT },
   { type: 'journal', data: JOURNAL_DEFAULT },
   { type: 'brandStory', data: BRAND_STORY_DEFAULT },
 ];
+
+/** Chia lưới "Chọn theo phòng" thành các hàng 2 hoặc 3 ô (lưới 6 cột) để không còn ô trống: 5 → 2 + 3, 4 → 2 + 2, 6 → 3 + 3, 7 → 2 + 2 + 3. */
+export function roomSpans(n: number): number[] {
+  if (n <= 0) return [];
+  if (n <= 3) return Array(n).fill(6 / n);
+  const rows: number[] = [];
+  let left = n;
+  if (left % 3 === 1) { rows.push(2, 2); left -= 4; }
+  else if (left % 3 === 2) { rows.push(2); left -= 2; }
+  while (left > 0) { rows.push(3); left -= 3; }
+  return rows.flatMap((k) => Array(k).fill(6 / k));
+}

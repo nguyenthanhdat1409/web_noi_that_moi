@@ -80,7 +80,7 @@ export type Hours = Record<number, DayHours>;
 export type NavItem = { label: string; href: string };
 export type MegaItem = string | { label: string; href?: string };
 /** note = dòng mô tả nhỏ dưới tên phòng (lấy từ src/data/catalog.ts theo đường dẫn). */
-export type MegaGroup = { title: string; href: string; img: string; note?: string; items: MegaItem[] };
+export type MegaGroup = { title: string; href: string; img: string; imgCard?: string; imgLarge?: string; note?: string; items: MegaItem[] };
 /** Link sang website thương hiệu khác (cấu hình trong CMS: Menu điều hướng → Thương hiệu khác). */
 export type BrandLink = { label: string; url: string; note?: string; newTab: boolean };
 

@@ -159,9 +159,12 @@ const vi = {
     size: 'Kích thước (chiều dài)',
     category: 'Danh mục',
     inStock: 'Chỉ hiện sản phẩm còn hàng',
+    availability: 'Tình trạng hàng',
+    quickAll: 'Tất cả',
+    quickLabel: 'Chọn nhanh theo loại',
     sort: 'Sắp xếp',
     sortOptions: { recommended: 'Đề xuất', newest: 'Mới nhất', 'price-asc': 'Giá tăng dần', 'price-desc': 'Giá giảm dần', popular: 'Phổ biến' } as Record<string, string>,
-    count: (n: number) => `${n} sản phẩm`,
+    count: (n: number) => `Có ${n} sản phẩm`,
     showing: (shown: number, total: number) => `Đang xem ${shown} / ${total} sản phẩm`,
     loadMore: 'Xem thêm sản phẩm',
     loading: 'Đang tải sản phẩm…',
@@ -227,10 +230,15 @@ const vi = {
   draft: { viewing: 'Đang xem bản nháp', exit: 'Thoát' },
   home: {
     filterProducts: 'Lọc sản phẩm',
+    view: 'Xem',
     prevSpace: 'Xem không gian trước',
     nextSpace: 'Xem không gian tiếp theo',
     chooseSlide: 'Chọn ảnh nền',
     slide: (n: number) => `Ảnh ${n}`,
+  },
+  room: {
+    ctaText: 'Cần tư vấn chọn đồ cho phòng này? Nhắn Zalo hoặc ghé showroom xem tận tay.',
+    zalo: 'Tư vấn qua Zalo',
   },
 };
 
@@ -393,6 +401,9 @@ const en: Dict = {
     size: 'Size (length)',
     category: 'Category',
     inStock: 'In stock only',
+    availability: 'Availability',
+    quickAll: 'All',
+    quickLabel: 'Quick filter by type',
     sort: 'Sort by',
     sortOptions: { recommended: 'Recommended', newest: 'Newest', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low', popular: 'Most popular' },
     count: (n) => `${n} product${n === 1 ? '' : 's'}`,
@@ -461,10 +472,15 @@ const en: Dict = {
   draft: { viewing: 'Viewing draft', exit: 'Exit' },
   home: {
     filterProducts: 'Filter products',
+    view: 'View',
     prevSpace: 'Previous space',
     nextSpace: 'Next space',
     chooseSlide: 'Choose background image',
     slide: (n) => `Image ${n}`,
+  },
+  room: {
+    ctaText: 'Need help choosing for this room? Message us on Zalo or visit the showroom.',
+    zalo: 'Chat on Zalo',
   },
 };
 

@@ -1,17 +1,22 @@
 import type { Block } from 'payload';
 import { linkGroup, sectionHeadFields } from './shared';
 
-// "Khám phá không gian" – carousel theo phòng (chọn danh mục hoặc nhập tay).
+// "Chọn theo phòng" – lưới ảnh các phòng. Danh sách phòng (tên, ảnh, mô tả, đường dẫn) lấy từ
+// Menu điều hướng → Menu "Theo phòng" để menu và trang chủ luôn khớp; "items" chỉ còn để tương thích dữ liệu cũ.
 export const SpacesBlock: Block = {
   slug: 'spaces',
   interfaceName: 'SpacesBlock',
-  labels: { singular: { vi: 'Không gian', en: 'Spaces' }, plural: { vi: 'Không gian', en: 'Spaces' } },
+  labels: {
+    singular: { vi: 'Chọn theo phòng (phòng lấy từ Menu "Theo phòng")', en: 'Shop by room (rooms from the "Rooms" menu)' },
+    plural: { vi: 'Chọn theo phòng', en: 'Shop by room' },
+  },
   fields: [
     ...sectionHeadFields,
     linkGroup('viewAll', { vi: 'Liên kết "Tất cả sản phẩm"', en: '"View all" link' }),
     {
       name: 'items',
       type: 'array',
+      admin: { hidden: true },
       label: { vi: 'Không gian', en: 'Spaces' },
       labels: { singular: { vi: 'Không gian', en: 'Space' }, plural: { vi: 'Không gian', en: 'Spaces' } },
       fields: [
