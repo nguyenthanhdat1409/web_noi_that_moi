@@ -194,7 +194,7 @@ export default function ProductBrowser({ scope, facets, initial, suggestions = [
         )}
         <div className="pb-bar">
           <button ref={openerRef} type="button" className="btn btn-ghost btn-sm narrow-only pb-open" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}>
-            <Icon name="menu" size={16} /> {tf.title}{nActive > 0 && <span className="chip-n">{nActive}</span>}
+            <Icon name="menu" size={16} /> {tf.openShort}{nActive > 0 && <span className="chip-n">{nActive}</span>}
           </button>
           <p className="muted small pb-count" aria-live="polite">{busy ? tf.loading : tf.count(total)}</p>
           <label className="pb-sort">

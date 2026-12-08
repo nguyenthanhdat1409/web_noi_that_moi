@@ -6,6 +6,7 @@ import { useLocale, useT } from './i18n/LocaleProvider';
 import WishlistHeart from './wishlist/WishlistHeart';
 import { useBooking } from './Booking';
 import AddToCart from './cart/AddToCart';
+import { maxOrderable } from '@/lib/cart/pricing';
 import CmsImage, { CameraGlyph } from './CmsImage';
 import Icon from './Icon';
 
@@ -37,6 +38,8 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
   const variant = vi >= 0 ? p.variants[vi] : undefined;
   const code = variant?.code || p.code;
   const { now, was } = variantPriceParts(p, variant);
+  // Thanh đáy điện thoại: mua ngay được → "Thêm vào giỏ"; còn lại (liên hệ giá, chưa chọn biến thể, hết hàng) → "Đặt lịch xem".
+  const canBuyNow = now !== undefined && (!p.variants.length || !!variant) && maxOrderable({ stock: p.stock }, variant ? { inStock: variant.inStock, stock: variant.stock } : null) > 0;
 
   const dims = DIMS.map((d) => ({ ...d, label: tp[d.key], values: [...new Set(p.variants.map((v) => v[d.key]).filter((x): x is string => !!x))] })).filter((d) => d.values.length > 0);
 
@@ -146,6 +149,16 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
             <a className="btn btn-ghost btn-sm" href={site.zalo} target="_blank" rel="noopener">{t.fab.zalo}</a>
             <a className="btn btn-ghost btn-sm" href={`tel:${site.phone}`}><Icon name="phone" size={16} /> {site.phoneDisplay}</a>
           </div>
+        </div>
+
+        {/* Điện thoại: "Thêm vào giỏ" (hoặc "Đặt lịch xem" khi liên hệ giá / hết hàng) + Zalo cố định ở đáy màn hình. */}
+        <div className="pd-mbar">
+          {canBuyNow ? (
+            <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} compact />
+          ) : (
+            <button type="button" className="btn btn-primary pd-mbar-add" onClick={() => open(`${p.name} – ${code}`)}>{tp.bookVisit}</button>
+          )}
+          <a className="btn btn-ghost pd-mbar-zalo" href={site.zalo} target="_blank" rel="noopener"><span className="mnav-zalo" aria-hidden="true">Z</span> {t.fab.zalo}</a>
         </div>
 
         <ul className="pd-perks small">

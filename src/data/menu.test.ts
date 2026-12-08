@@ -25,6 +25,10 @@ describe('cấu hình menu header', () => {
     expect(staticMenu().rooms.rooms.every((r) => r.img === null)).toBe(true);
   });
 
+  it('Về chúng tôi trên điện thoại: danh sách phẳng, Liên hệ cuối', () => {
+    expect(staticMenu().about.mobile.map((l) => l.label)).toEqual(['Câu chuyện', 'Showroom & chỉ đường', 'Giao hàng & lắp đặt', 'Thanh toán', 'Đổi trả', 'Bảo hành', 'Liên hệ']);
+  });
+
   it('tiếng Anh có đủ nhãn', () => {
     const en = staticMenu('en');
     expect(en.bar[0].label).toBe('Products');

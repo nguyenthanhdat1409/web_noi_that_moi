@@ -192,6 +192,8 @@ export const ABOUT_MENU = {
     img: '/images/hero.webp',
   },
   brandsLabel: t('Thương hiệu khác', 'Other brands'),
+  /** Điện thoại: 1 danh sách phẳng theo thứ tự này (cột.vị-trí của mục ở trên), không lặp dữ liệu. */
+  mobileOrder: ['about.0', 'about.1', 'support.0', 'support.1', 'support.2', 'support.3', 'about.2'],
 };
 
 // ---- Dữ liệu đã dựng (src/lib/menu.ts → Header). Thuần, serializable. ----
@@ -209,6 +211,8 @@ export type HeaderMenu = {
     columns: MenuColumn[];
     showroom: { kicker: string; title: string; link: string; href: string; img: string };
     brandsLabel: string;
+    /** Danh sách phẳng cho menu điện thoại (ABOUT_MENU.mobileOrder). */
+    mobile: MenuLink[];
   };
 };
 
@@ -252,6 +256,10 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
         img: ABOUT_MENU.showroom.img,
       },
       brandsLabel: pick(ABOUT_MENU.brandsLabel, locale),
+      mobile: ABOUT_MENU.mobileOrder.map((ref) => {
+        const [key, i] = ref.split('.');
+        return link(ABOUT_MENU.columns.find((c) => c.key === key)!.items[Number(i)], locale);
+      }),
     },
   };
 }

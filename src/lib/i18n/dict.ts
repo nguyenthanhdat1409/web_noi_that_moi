@@ -59,6 +59,9 @@ const vi = {
     switchLong: 'English',
     wishlist: 'Yêu thích',
     wishlistAria: (n: number) => (n ? `Danh sách yêu thích, ${n} sản phẩm` : 'Danh sách yêu thích'),
+    callShort: 'Gọi',
+    zalo: 'Zalo',
+    expandGroup: (title: string) => `Xem các mục trong ${title.toLocaleLowerCase('vi')}`,
   },
   search: {
     label: 'Tìm sản phẩm',
@@ -110,6 +113,7 @@ const vi = {
     open: 'Liên hệ nhanh: Zalo, gọi, đặt lịch',
     close: 'Đóng liên hệ nhanh',
     label: 'Liên hệ',
+    call: 'Gọi',
   },
   hours: {
     defaultText: 'Giờ mở cửa: 9:00 – 19:00',
@@ -147,6 +151,7 @@ const vi = {
   },
   filters: {
     title: 'Bộ lọc',
+    openShort: 'Lọc',
     open: 'Lọc sản phẩm',
     apply: (n: number) => `Xem ${n} sản phẩm`,
     clearAll: 'Xoá lọc',
@@ -301,6 +306,9 @@ const en: Dict = {
     switchLong: 'Tiếng Việt',
     wishlist: 'Wishlist',
     wishlistAria: (n) => (n ? `Wishlist, ${n} item${n === 1 ? '' : 's'}` : 'Wishlist'),
+    callShort: 'Call',
+    zalo: 'Zalo',
+    expandGroup: (title) => `Show items in ${title}`,
   },
   search: {
     label: 'Search products',
@@ -352,6 +360,7 @@ const en: Dict = {
     open: 'Quick contact: Zalo, call, book a visit',
     close: 'Close quick contact',
     label: 'Contact',
+    call: 'Call',
   },
   hours: {
     defaultText: 'Opening hours: 9:00 – 19:00',
@@ -389,6 +398,7 @@ const en: Dict = {
   },
   filters: {
     title: 'Filters',
+    openShort: 'Filter',
     open: 'Filter products',
     apply: (n) => `Show ${n} product${n === 1 ? '' : 's'}`,
     clearAll: 'Clear filters',

@@ -15,7 +15,7 @@ import SearchBox from './search/SearchBox';
 import { WishlistButton } from './wishlist/WishlistButton';
 import { BRAND_LINKS, SITE, type BrandLink, type Site } from '@/data/site';
 import { staticMenu, type HeaderMenu, type MenuColumn, type MenuLink, type RoomCard } from '@/data/menu';
-import { useBooking } from './Booking';
+import MobileMenu from './MobileMenu';
 import Icon from './Icon';
 import CmsImage, { CameraGlyph } from './CmsImage';
 import { CartButton } from './cart/MiniCart';
@@ -27,18 +27,6 @@ const isPanel = (k: string): k is Panel => PANELS.includes(k);
 const HOVER_DELAY = 150;
 
 type Props = { menu?: HeaderMenu; brands?: BrandLink[]; site?: Site };
-
-/** Mục xổ xuống trong menu điện thoại (accordion). */
-function DrawerSection({ id, label, open, onToggle, level = 1, children }: { id: string; label: string; open: boolean; onToggle: () => void; level?: 1 | 2; children: React.ReactNode }) {
-  return (
-    <div className={level === 1 ? 'drawer-acc' : 'drawer-group'}>
-      <button type="button" className={level === 1 ? 'drawer-link drawer-acc-btn' : 'drawer-sublink drawer-group-btn'} aria-expanded={open} aria-controls={id} onClick={onToggle}>
-        <span>{label}</span><Icon name="down" size={level === 1 ? 16 : 14} stroke={1.8} />
-      </button>
-      {open && <div id={id} className={level === 1 ? 'drawer-acc-panel' : 'drawer-group-items'}>{children}</div>}
-    </div>
-  );
-}
 
 /** Link sang website thương hiệu khác: thẻ <a> thường (không gắn tiền tố ngôn ngữ), có biểu tượng ↗. */
 function BrandAnchor({ b, className, newTabLabel, onClick }: { b: BrandLink; className: string; newTabLabel: string; onClick?: () => void }) {
@@ -64,14 +52,6 @@ function AllLink({ l, onClick }: { l: MenuLink; onClick: () => void }) {
   return <Link href={l.href} className="mega-all" onClick={onClick}>{l.label}<Icon name="right" size={14} stroke={1.8} /></Link>;
 }
 
-function DrawerAll({ l, onClick }: { l: MenuLink; onClick: () => void }) {
-  return (
-    <Link href={l.href} className="drawer-sublink drawer-sublink-all" onClick={onClick}>
-      <span>{l.label}</span><Icon name="right" size={14} stroke={1.8} />
-    </Link>
-  );
-}
-
 function MegaColumn({ c, onClick }: { c: MenuColumn; onClick: () => void }) {
   return (
     <div className="mega-col">
@@ -87,9 +67,6 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
   const [panel, setPanel] = useState<Panel | null>(null);
   const [drawer, setDrawer] = useState(false);
   // Menu điện thoại: mục cấp 1 đang mở + nhóm cấp 2 đang mở (chỉ mở 1 mục mỗi cấp cho danh sách ngắn).
-  const [acc, setAcc] = useState<string | null>(null);
-  const [sub, setSub] = useState<string | null>(null);
-  const booking = useBooking();
   const t = useT();
   const h = t.header;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -101,9 +78,23 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
   useEffect(() => { panelRef.current = panel; }, [panel]);
   const showByHover = (key: Panel) => { hoverOpenedAt.current = Date.now(); setPanel(key); };
 
-  const close = () => setDrawer(false);
-  const toggleAcc = (k: string) => { setAcc((o) => (o === k ? null : k)); setSub(null); };
-  const toggleSub = (k: string) => setSub((o) => (o === k ? null : k));
+  // Menu điện thoại: mở → thêm 1 mục lịch sử để nút Back của trình duyệt đóng menu (không rời trang).
+  const openDrawer = () => {
+    hidePanel();
+    window.history.pushState({ ...(window.history.state ?? {}), mnav: true }, '');
+    setDrawer(true);
+  };
+  /** Đóng bằng X / Esc / nền: lùi mục lịch sử đã thêm. Đóng vì bấm link: để điều hướng tự chạy. */
+  const closeDrawer = useCallback((viaLink?: boolean) => {
+    setDrawer(false);
+    if (!viaLink && window.history.state?.mnav) window.history.back();
+  }, []);
+  useEffect(() => {
+    if (!drawer) return;
+    const onPop = () => setDrawer(false);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [drawer]);
 
   const clearTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
   /** Rê chuột vào nút: đang mở menu khác → chuyển ngay; chưa mở → chờ HOVER_DELAY (lướt qua thì không mở). */
@@ -119,16 +110,15 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
   useEffect(() => clearTimer, []);
 
   useEffect(() => {
-    document.body.style.overflow = drawer ? 'hidden' : '';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
       const open = panelRef.current;
-      setDrawer(false);
-      if (open) { hidePanel(); triggers.current[open]?.focus(); }
+      if (e.key !== 'Escape' || !open) return;
+      hidePanel();
+      triggers.current[open]?.focus();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [drawer, hidePanel]);
+  }, [hidePanel]);
 
   // Bấm ra ngoài header (kể cả lớp nền tối) → đóng menu.
   useEffect(() => {
@@ -167,8 +157,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
 
       <header ref={headerRef} className="header" onMouseLeave={() => { if (panelRef.current) hoverClose(); else clearTimer(); }} onMouseEnter={() => { if (panelRef.current) clearTimer(); }}>
         <div className="wrap header-in">
-          <button className="icon-btn nav-narrow" aria-label={h.openMenu} aria-haspopup="dialog" aria-expanded={drawer} onClick={() => setDrawer(true)}><Icon name="menu" size={22} stroke={1.7} /></button>
-          <Link href="/" aria-label={h.homeAria} className="logo">
+                    <Link href="/" aria-label={h.homeAria} className="logo">
             <Image src="/images/logo.png" alt="Linh's Furniture" width={177} height={30} priority />
           </Link>
           <nav aria-label={h.mainMenu} className="nav nav-wide">
@@ -201,9 +190,10 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
           </nav>
           <div className="header-actions">
             <SearchBox />
-            <LanguageSwitcher className="icon-btn desk-only lang" />
+            <LanguageSwitcher className="icon-btn nav-wide lang" />
             <WishlistButton />
             <CartButton />
+            <button type="button" className="icon-btn nav-narrow" aria-label={h.openMenu} aria-haspopup="dialog" aria-expanded={drawer} onClick={openDrawer}><Icon name="menu" size={22} stroke={1.7} /></button>
           </div>
         </div>
 
@@ -273,90 +263,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
         </div>
       </header>
 
-      {drawer && (
-        <div className="drawer-wrap">
-          <button className="drawer-backdrop" aria-label={h.closeMenu} onClick={close} />
-          <nav className="drawer" aria-label={h.menu}>
-            <div className="drawer-head">
-              <Image src="/images/logo.png" alt="Linh's Furniture" width={141} height={24} />
-              <button className="icon-btn" aria-label={h.closeMenu} onClick={close}><Icon name="close" stroke={1.8} /></button>
-            </div>
-            <SearchBox variant="drawer" onNavigate={close} />
-            <div className="drawer-links">
-              {M.bar.map((b) => {
-                if (b.key === 'products') {
-                  return (
-                    <DrawerSection key={b.key} id="drawer-products" label={b.label} open={acc === b.key} onToggle={() => toggleAcc(b.key)}>
-                      <DrawerAll l={M.products.all} onClick={close} />
-                      {M.products.columns.map((g) => (
-                        <DrawerSection key={g.key} id={`drawer-group-${g.key}`} label={g.title} level={2} open={sub === g.key} onToggle={() => toggleSub(g.key)}>
-                          {g.href && <Link href={g.href} className="drawer-cat drawer-cat-all" onClick={close}>{h.allIn(g.title)}</Link>}
-                          {g.items.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
-                        </DrawerSection>
-                      ))}
-                      <div className="drawer-shortcuts">
-                        {M.products.shortcuts.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
-                      </div>
-                    </DrawerSection>
-                  );
-                }
-                if (b.key === 'rooms') {
-                  return (
-                    <DrawerSection key={b.key} id="drawer-rooms" label={b.label} open={acc === b.key} onToggle={() => toggleAcc(b.key)}>
-                      <DrawerAll l={M.rooms.all} onClick={close} />
-                      <div className="drawer-rooms">
-                        {M.rooms.rooms.map((r) => (
-                          <Link key={r.href} href={r.href} className="drawer-room" onClick={close}>
-                            <span className="drawer-room-img"><RoomImage r={r} sizes="148px" /></span>
-                            <span className="drawer-room-text">{r.title}{r.note && <span className="drawer-room-note">{r.note}</span>}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </DrawerSection>
-                  );
-                }
-                if (b.key === 'collections' || b.key === 'about') {
-                  const cols = b.key === 'collections' ? C.columns : A.columns;
-                  return (
-                    <DrawerSection key={b.key} id={`drawer-${b.key}`} label={b.label} open={acc === b.key} onToggle={() => toggleAcc(b.key)}>
-                      {b.key === 'collections' && <DrawerAll l={C.all} onClick={close} />}
-                      {cols.map((g) => (
-                        <DrawerSection key={g.key} id={`drawer-col-${g.key}`} label={g.title} level={2} open={sub === g.key} onToggle={() => toggleSub(g.key)}>
-                          {g.items.map((it) => <Link key={it.href + it.label} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
-                        </DrawerSection>
-                      ))}
-                      {b.key === 'about' && brands.length > 0 && (
-                        <>
-                          <p className="drawer-label drawer-label-brands">{A.brandsLabel}</p>
-                          <div className="drawer-brands">
-                            {brands.map((br) => <BrandAnchor key={br.url} b={br} className="drawer-brand" newTabLabel={h.newTab} onClick={close} />)}
-                          </div>
-                        </>
-                      )}
-                    </DrawerSection>
-                  );
-                }
-                return (
-                  <Link key={b.key} href={b.href} className="drawer-link" onClick={close}>
-                    <span>{b.label}</span><Icon name="right" size={16} stroke={1.8} />
-                  </Link>
-                );
-              })}
-            </div>
-            <div className="drawer-foot">
-              <div className="drawer-actions">
-                <button className="btn btn-primary btn-sm" onClick={() => { close(); booking.open(); }}>{h.bookVisit}</button>
-                <a className="icon-btn bordered" href={SITE_INFO.directions} target="_blank" rel="noopener" aria-label={h.directions}><Icon name="pin" size={18} /></a>
-                <a className="icon-btn bordered" href={`tel:${SITE_INFO.phone}`} aria-label={h.call(SITE_INFO.phoneDisplay)}><Icon name="phone" size={18} /></a>
-              </div>
-              <div className="drawer-foot-links">
-                <Link href="/yeu-thich" className="drawer-en" onClick={close}>{h.wishlist}</Link>
-                <LanguageSwitcher className="drawer-en" long onSwitch={close} />
-              </div>
-            </div>
-          </nav>
-        </div>
-      )}
+      {drawer && <MobileMenu menu={M} brands={brands} site={SITE_INFO} onClose={closeDrawer} />}
     </>
   );
 }
