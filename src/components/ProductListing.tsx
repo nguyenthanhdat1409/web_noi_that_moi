@@ -17,6 +17,8 @@ export default async function ProductListing({
   intro,
   scope,
   crumbs = [],
+  headless = false,
+  quickCats = false,
 }: {
   locale: Locale;
   kicker: string;
@@ -26,6 +28,10 @@ export default async function ProductListing({
   /** Slug danh mục phạm vi trang; trống = tất cả sản phẩm. */
   scope?: string;
   crumbs?: { label: string; href: string }[];
+  /** Trang tự vẽ tiêu đề (vd. ảnh hero trang phòng) → không lặp kicker / H1. */
+  headless?: boolean;
+  /** Hàng chọn nhanh theo loại (danh mục trong phạm vi) phía trên lưới. */
+  quickCats?: boolean;
 }) {
   const t = getDict(locale);
   const [initial, facets] = await Promise.all([
@@ -35,7 +41,7 @@ export default async function ProductListing({
   const empty = initial !== null && initial.total === 0;
 
   return (
-    <section className="wrap section plist" style={{ minHeight: '60vh' }}>
+    <section id="san-pham" className={`wrap section plist${headless ? ' plist-headless' : ''}`} style={{ minHeight: '60vh' }}>
       {crumbs.length > 0 && (
         <nav className="crumbs small" aria-label={t.common.breadcrumb}>
           <Link href="/">{t.common.home}</Link>
@@ -44,9 +50,13 @@ export default async function ProductListing({
           ))}
         </nav>
       )}
-      <p className={`kicker ${kickerClass}`}>{kicker}</p>
-      <h1 className="h2">{title}</h1>
-      {intro && <p className="muted plist-intro">{intro}</p>}
+      {!headless && (
+        <>
+          <p className={`kicker ${kickerClass}`}>{kicker}</p>
+          <h1 className="h2">{title}</h1>
+          {intro && <p className="muted plist-intro">{intro}</p>}
+        </>
+      )}
       {empty ? (
         <p className="muted" style={{ marginTop: 12 }}>{t.listing.emptyCategory}</p>
       ) : (
@@ -58,7 +68,7 @@ export default async function ProductListing({
             </div>
           }
         >
-          <ProductBrowser scope={scope} facets={facets} initial={initial} suggestions={initial?.items.slice(0, 4)} />
+          <ProductBrowser scope={scope} facets={facets} initial={initial} suggestions={initial?.items.slice(0, 4)} quickCats={quickCats} />
         </Suspense>
       )}
     </section>

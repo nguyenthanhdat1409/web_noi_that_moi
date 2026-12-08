@@ -1,6 +1,6 @@
 import type { HomeSection } from '@/data/home';
 import FeaturedProducts from './FeaturedProducts';
-import { BrandStory, FeaturedCollections, Hero, Journal, ShopBySpace, StyleExplorer } from './HomeSections';
+import { BrandStory, CollectionsStrip, FeaturedCollections, Hero, Journal, NewArrivals, RoomsGrid, ShopBySpace, StyleExplorer } from './HomeSections';
 
 /** Một khối trang (trang chủ / trang tĩnh) đã map sang dữ liệu component. */
 export default function SectionRenderer({ section }: { section: HomeSection }) {
@@ -12,6 +12,9 @@ export default function SectionRenderer({ section }: { section: HomeSection }) {
     case 'featuredProducts': return <FeaturedProducts data={section.data} />;
     case 'journal': return <Journal data={section.data} />;
     case 'brandStory': return <BrandStory data={section.data} />;
+    case 'newArrivals': return <NewArrivals data={section.data} />;
+    case 'rooms': return <RoomsGrid data={section.data} />;
+    case 'collectionsStrip': return <CollectionsStrip data={section.data} />;
     default: return null;
   }
 }

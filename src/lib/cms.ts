@@ -233,6 +233,11 @@ export function mapProductCard(p: Doc): CardProduct | null {
     img: mediaUrl(p.featuredImage) || mediaUrl(arr(p.gallery)[0]),
     alt: mediaAlt(p.featuredImage) || name,
     ...(() => {
+      const first = mediaUrl(p.featuredImage) || mediaUrl(arr(p.gallery)[0]);
+      const second = arr(p.gallery).map((g) => mediaUrl(g)).find((u) => u && u !== first);
+      return second ? { img2: second } : {};
+    })(),
+    ...(() => {
       const pos = mediaFocal(mediaUrl(p.featuredImage) ? p.featuredImage : arr(p.gallery)[0]);
       return pos ? { imgPos: pos } : {};
     })(),
@@ -306,7 +311,11 @@ export function mapNavigation(doc: Doc | null): NavigationData {
         .map((it) => ({ label: s(it.label), href: s(it.href) }))
         .filter((it) => !!it.label)
         .map((it) => (it.href ? { label: it.label!, href: it.href } : it.label!));
-      return { title, href, img: mediaUrl(g.image, 'thumbnail') || fallback?.img || '/images/hero.webp', note: roomNote(href), items };
+      const img = mediaUrl(g.image, 'thumbnail') || fallback?.img || '/images/hero.webp';
+      // Ảnh lớn cho "Chọn theo phòng" (trang chủ) và ảnh hero trang phòng.
+      const imgCard = mediaUrl(g.image, 'card') || fallback?.img || img;
+      const imgLarge = mediaUrl(g.image, 'large') || fallback?.img || img;
+      return { title, href, img, imgCard, imgLarge, note: roomNote(href), items };
     })
     .filter((g): g is MegaGroup => !!g);
 
@@ -474,7 +483,8 @@ function mapFeaturedProducts(b: Doc): FeaturedProductsData {
       items: populated(t.products).map(mapProductCard).filter((x): x is ProductCard => !!x),
     }))
     .filter((t) => t.label && t.items.length);
-  return { heading, viewAll: linkOf(b.viewAll, FEATURED_PRODUCTS_DEFAULT.viewAll), tabs: tabs.length ? tabs : FEATURED_PRODUCTS_DEFAULT.tabs };
+  const source = b.source === 'new' ? 'new' : 'manual';
+  return { heading, viewAll: linkOf(b.viewAll, FEATURED_PRODUCTS_DEFAULT.viewAll), tabs: tabs.length ? tabs : FEATURED_PRODUCTS_DEFAULT.tabs, source };
 }
 
 export function mapPost(p: Doc) {

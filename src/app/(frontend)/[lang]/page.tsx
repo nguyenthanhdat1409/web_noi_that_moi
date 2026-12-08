@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import SectionRenderer from '@/components/SectionRenderer';
 import RecentlyViewed from '@/components/recent/RecentlyViewed';
-import { getHomeSections, getHomepage, mediaUrl } from '@/lib/cms';
+import { getHomepage, mediaUrl } from '@/lib/cms';
+import { getHomeView } from '@/lib/home';
 import type { Locale } from '@/lib/i18n/config';
 import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
 
@@ -49,8 +50,8 @@ const faqSchema = (locale: Locale) => ({
 export default async function HomePage({ params }: LangProps) {
   const locale = await localeOf(params);
   const { isEnabled: draft } = await draftMode();
-  // CMS trống / lỗi → HOME_SECTIONS_DEFAULT (đúng thứ tự & nội dung cũ).
-  const sections = await getHomeSections({ draft, locale });
+  // CMS trống / lỗi → HOME_SECTIONS_DEFAULT. "Sản phẩm mới", "Chọn theo phòng", dải Bộ sưu tập + Phong cách: src/lib/home.ts.
+  const sections = await getHomeView({ draft, locale });
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(locale)) }} />

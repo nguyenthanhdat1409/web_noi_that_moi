@@ -27,10 +27,15 @@ type Props = {
   initial: ProductPage | null;
   /** Gợi ý khi không có kết quả. */
   suggestions?: CardProduct[];
+  /** Hàng chọn nhanh theo loại (trang phòng): bấm → lọc theo danh mục + cuộn tới lưới. */
+  quickCats?: boolean;
 };
 
+/** Lọc theo tình trạng hàng trong bảng lọc (Mới về / Sale vào từ menu, vẫn hiện chip để bỏ). */
+const AVAIL_FILTERS = ['in-stock', 'made-to-order', 'new'] as const;
+
 /** Danh sách sản phẩm có bộ lọc (sidebar trên desktop, drawer trên mobile), sắp xếp, "Xem thêm". */
-export default function ProductBrowser({ scope, facets, initial, suggestions = [] }: Props) {
+export default function ProductBrowser({ scope, facets, initial, suggestions = [], quickCats = false }: Props) {
   const t = useT();
   const tf = t.filters;
   const locale = useLocale();
@@ -39,6 +44,13 @@ export default function ProductBrowser({ scope, facets, initial, suggestions = [
   const drawerRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
   const nActive = activeFilterCount(filters);
+  const mainRef = useRef<HTMLDivElement>(null);
+  /** Chọn nhanh một loại (null = tất cả) rồi cuộn tới đầu lưới nếu đang ở xa. */
+  const pickQuick = (slug: string | null) => {
+    update({ cats: slug ? [slug] : [] });
+    const el = mainRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const busy = status === 'loading';
   const total = data?.total ?? 0;
 
@@ -140,6 +152,15 @@ export default function ProductBrowser({ scope, facets, initial, suggestions = [
         </fieldset>
       )}
       <fieldset className="pf-group">
+        <legend>{tf.availability}</legend>
+        {AVAIL_FILTERS.map((a) => (
+          <label key={a} className="pf-check">
+            <input type="checkbox" checked={filters.avail.includes(a)} onChange={() => update({ avail: toggle(filters.avail, a) })} />
+            <span>{statusLabel(a, locale)}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="pf-group">
         <legend className="sr-only">{tf.inStock}</legend>
         <label className="pf-check pf-switch">
           <input type="checkbox" role="switch" checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
@@ -161,7 +182,16 @@ export default function ProductBrowser({ scope, facets, initial, suggestions = [
         {panel}
       </aside>
 
-      <div className="pb-main">
+      <div className="pb-main" ref={mainRef}>
+        {quickCats && facets.categories.length > 1 && (
+          <div className="pb-quick" role="group" aria-label={tf.quickLabel}>
+            <button type="button" className={`chip${filters.cats.length === 0 ? ' is-on' : ''}`} aria-pressed={filters.cats.length === 0} onClick={() => pickQuick(null)}>{tf.quickAll}</button>
+            {facets.categories.map((c) => {
+              const on = filters.cats.length === 1 && filters.cats[0] === c.slug;
+              return <button key={c.slug} type="button" className={`chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => pickQuick(c.slug)}>{c.title}</button>;
+            })}
+          </div>
+        )}
         <div className="pb-bar">
           <button ref={openerRef} type="button" className="btn btn-ghost btn-sm narrow-only pb-open" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}>
             <Icon name="menu" size={16} /> {tf.title}{nActive > 0 && <span className="chip-n">{nActive}</span>}

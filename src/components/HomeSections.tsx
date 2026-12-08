@@ -7,8 +7,12 @@ import {
   JOURNAL_DEFAULT,
   SPACES_DEFAULT,
   STYLES_DEFAULT,
+  roomSpans,
   type BrandStoryData,
   type CollectionsData,
+  type CollectionsStripData,
+  type NewArrivalsData,
+  type RoomsData,
   type JournalData,
   type SpacesData,
   type StylesData,
@@ -25,6 +29,8 @@ import {
   StaggerReveal,
 } from './AnimatedSection';
 import SpacesCarousel from './SpacesCarousel';
+import ProductCell from './ProductCard';
+import Icon from './Icon';
 
 // Hero được tách ra HeroAnimated (client component)
 // File này export các section còn lại
@@ -159,6 +165,101 @@ export function ShopBySpace({ data = SPACES_DEFAULT }: { data?: SpacesData }) {
         </div>
       </RevealSection>
       <SpacesCarousel items={data.items} />
+    </section>
+  );
+}
+
+/** "Sản phẩm mới": 4 thẻ/hàng trên máy tính, cuộn ngang (scroll-snap) trên điện thoại. */
+export function NewArrivals({ data }: { data: NewArrivalsData }) {
+  return (
+    <section className="wrap section">
+      <RevealSection>
+        <div className="section-head split">
+          <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
+          <Link href={data.viewAll.href} className="link-more">{data.viewAll.label}</Link>
+        </div>
+      </RevealSection>
+      <div className="pgrid new-rail">
+        {data.items.map((p) => <ProductCell key={p.id} p={p} />)}
+      </div>
+      <div className="new-more">
+        <Link href={data.viewAll.href} className="btn btn-ghost">{data.viewAll.label}</Link>
+      </div>
+    </section>
+  );
+}
+
+/** "Chọn theo phòng": cùng dữ liệu với menu "Theo phòng"; hàng 2 ô lớn + hàng 3 ô (tự chia khi số phòng khác 5). */
+export function RoomsGrid({ data }: { data: RoomsData }) {
+  const spans = roomSpans(data.rooms.length);
+  return (
+    <section className="wrap section">
+      <RevealSection>
+        <div className="section-head split">
+          <div>
+            {data.kicker && <p className="kicker accent">{data.kicker}</p>}
+            <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
+          </div>
+          {data.viewAll && <Link href={data.viewAll.href} className="link-more" {...(data.viewAll.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{data.viewAll.label}</Link>}
+        </div>
+      </RevealSection>
+      <div className="room-grid">
+        {data.rooms.map((r, i) => (
+          <Link key={r.href} href={r.href} className={`room-tile${spans[i] === 3 ? ' room-tile-lg' : ''}`} style={{ '--span': spans[i] } as React.CSSProperties}>
+            <span className="room-tile-img">
+              {r.img ? <CmsImage src={r.img} alt="" sizes={spans[i] === 3 ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 100vw, 33vw'} /> : <CameraGlyph />}
+            </span>
+            <span className="room-tile-text">
+              <span className="room-tile-name">{r.title}</span>
+              {r.note && <span className="room-tile-note">{r.note}</span>}
+              <span className="room-tile-cta"><Tr k="home.view" /> {r.title.toLocaleLowerCase()} <Icon name="right" size={14} stroke={1.8} /></span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** "Bộ sưu tập nổi bật" + "Phong cách" trong một dải gọn: thẻ bộ sưu tập + hàng phong cách. */
+export function CollectionsStrip({ data }: { data: CollectionsStripData }) {
+  const { collections: c, styles } = data;
+  const cards = [c.main, ...c.small].filter((x) => x?.name);
+  return (
+    <section id={c.anchor || undefined} className="band section-band">
+      <div className="wrap">
+        <RevealSection>
+          <div className="section-head split">
+            <div>
+              <p className="kicker accent">{c.kicker}</p>
+              <RevealHeading as="h2" className="h2">{withEm(c.heading)}</RevealHeading>
+            </div>
+            <Link href="/bo-suu-tap" className="link-more"><Tr k="header.allCollections" /></Link>
+          </div>
+        </RevealSection>
+        <div className="cstrip">
+          {cards.map((x, i) => (
+            <Link key={`${x.href}-${i}`} href={x.href} className="cstrip-card card">
+              <span className="cstrip-img">
+                {x.img ? <CmsImage src={x.img} alt={x.alt} sizes="(max-width: 760px) 80vw, 33vw" position={x.pos} /> : <CameraGlyph />}
+              </span>
+              <span className="kicker accent">{x.kicker}</span>
+              <span className="cstrip-name card-title">{x.name}</span>
+            </Link>
+          ))}
+        </div>
+        {styles.items.length > 0 && (
+          <div className="cstrip-styles">
+            <span className="cstrip-styles-label">{styles.kicker}</span>
+            {styles.items.map((st) => (
+              <Link key={st.href} href={st.href} className="cstrip-style">
+                <span className="cstrip-style-img">{st.img ? <CmsImage src={st.img} alt="" sizes="48px" /> : null}</span>
+                {st.name}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

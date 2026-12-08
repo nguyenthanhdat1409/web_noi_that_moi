@@ -5,6 +5,10 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { categoryPath, legacySubPath } from '@/data/catalog';
 import { slug as toSlug } from '@/data/site';
 import { getCategoryBySlug } from '@/lib/catalog';
+import { getNavigationData, getSiteData } from '@/lib/cms';
+import Link from '@/components/i18n/Link';
+import BookingButton from './BookingButton';
+import CmsImage, { CameraGlyph } from './CmsImage';
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { pageMetadata } from '@/lib/i18n/page';
@@ -17,10 +21,40 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
   return pageMetadata(locale, `/${slug}`, { title: r.metaTitle, description: r.description, ogTitle: r.ogTitle, ogDescription: r.ogDescription });
 }
 
-/** Trang phòng: sản phẩm thuộc các danh mục loại của phòng; bộ lọc danh mục = các danh mục đó. */
+/**
+ * Trang phòng (dùng chung cho 5 phòng): ảnh hero toàn chiều ngang (ảnh phòng trong Menu "Theo phòng" – cùng nguồn
+ * với menu & trang chủ) + H1 + 1 câu mô tả → hàng chọn nhanh theo loại + lưới có bộ lọc / sắp xếp → Zalo + đặt lịch.
+ * Sản phẩm của phòng = sản phẩm thuộc các danh mục loại của phòng (scope = slug phòng).
+ * "Gợi ý phối cho phòng này": chưa có dữ liệu "trọn bộ" → không hiển thị khối.
+ */
 export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Locale }) {
   const r = ROOMS[slug][locale];
-  return <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} scope={slug} />;
+  const t = getDict(locale);
+  const [{ mega }, { site }] = await Promise.all([getNavigationData(locale), getSiteData(locale)]);
+  const room = mega.find((g) => g.href === `/${slug}`);
+  const img = room?.imgLarge || room?.img || '';
+  return (
+    <>
+      <header className="room-hero">
+        {img ? <CmsImage src={img} alt="" sizes="100vw" priority /> : <span className="room-hero-ph"><CameraGlyph size={40} /></span>}
+        <div className="wrap room-hero-text">
+          <nav className="crumbs small" aria-label={t.common.breadcrumb}>
+            <Link href="/">{t.common.home}</Link> / <span aria-current="page">{room?.title ?? r.title}</span>
+          </nav>
+          <h1 className="display room-hero-title">{r.title}</h1>
+          <p className="room-hero-lead">{r.lead}</p>
+        </div>
+      </header>
+      <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} scope={slug} headless quickCats />
+      <section className="wrap room-cta">
+        <p className="room-cta-text">{t.room.ctaText}</p>
+        <div className="room-cta-actions">
+          <a href={site.zalo} target="_blank" rel="noopener" className="btn btn-primary">{t.room.zalo}</a>
+          <BookingButton className="btn btn-ghost" />
+        </div>
+      </section>
+    </>
+  );
 }
 
 /** Link cũ /<phòng>/<danh mục con> (trước CR danh mục) → trang danh mục loại mới. */

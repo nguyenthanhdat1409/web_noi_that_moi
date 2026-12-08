@@ -1755,3 +1755,75 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .bst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .bst-h { font-size: 20px; margin-top: 28px; }
 }
+
+/* ---- Trang chủ: Sản phẩm mới (4 thẻ/hàng; điện thoại cuộn ngang ~2.3 thẻ) ---- */
+.new-more { display: flex; justify-content: center; margin-top: 28px; }
+@media (max-width: 760px) {
+  .new-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-left: 0; -webkit-overflow-scrolling: touch; }
+  .new-rail > .pcell { flex: 0 0 43%; scroll-snap-align: start; border-left: 1px solid var(--line); margin-left: -1px; }
+}
+
+/* ---- Trang chủ: Chọn theo phòng (lưới 6 cột: --span = 3 → 2 ô/hàng, 2 → 3 ô/hàng) ---- */
+.room-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.room-tile { grid-column: span var(--span, 2); position: relative; display: block; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--sand-2); color: #fff; text-decoration: none; isolation: isolate; }
+.room-tile-lg { aspect-ratio: 16 / 10; }
+.room-tile-img { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--line-2); }
+.room-tile-img img { object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.room-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,14,10,.62) 0%, rgba(20,14,10,.18) 45%, rgba(20,14,10,0) 70%); z-index: 1; }
+.room-tile-text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px; }
+.room-tile-name { font-family: var(--display); font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; }
+.room-tile-note { font-size: 14px; opacity: .88; }
+.room-tile-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-top: 6px; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+.room-tile:hover .room-tile-img img, .room-tile:focus-visible .room-tile-img img { transform: scale(1.05); }
+.room-tile:hover .room-tile-cta, .room-tile:focus-visible .room-tile-cta { opacity: 1; transform: none; }
+@media (max-width: 760px) {
+  .room-grid { grid-template-columns: 1fr; gap: 12px; }
+  .room-tile, .room-tile-lg { grid-column: auto; aspect-ratio: 16 / 10; }
+  .room-tile-cta { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .room-tile-img img, .room-tile-cta { transition: none; } }
+
+/* ---- Trang chủ: dải Bộ sưu tập + Phong cách ---- */
+.cstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.cstrip-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
+.cstrip-img { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--sand-2); display: flex; align-items: center; justify-content: center; color: var(--line-2); margin-bottom: 8px; }
+.cstrip-img img { object-fit: cover; transition: transform .5s ease; }
+.cstrip-card:hover .cstrip-img img { transform: scale(1.04); }
+.cstrip-name { font-family: var(--display); font-size: 24px; line-height: 1.2; }
+.cstrip-styles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line-2); }
+.cstrip-styles-label { font-size: 12px; letter-spacing: 1.5px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.cstrip-style { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-size: 15px; transition: border-color .15s; }
+.cstrip-style:hover { border-color: var(--wood-brown); }
+.cstrip-style-img { position: relative; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--sand-2); flex-shrink: 0; }
+.cstrip-style-img img { object-fit: cover; }
+@media (max-width: 760px) {
+  .cstrip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; }
+  .cstrip-card { flex: 0 0 78%; scroll-snap-align: start; }
+}
+
+/* ---- Thẻ sản phẩm: hover đổi sang ảnh thứ hai (nếu có) ---- */
+.pcell-img .pcell-img2 { opacity: 0; transition: opacity .35s ease; }
+@media (hover: hover) { .pcell:hover .pcell-img .pcell-img2 { opacity: 1; } }
+
+/* ---- Trang phòng: hero toàn chiều ngang + chọn nhanh + CTA cuối trang ---- */
+.room-hero { position: relative; min-height: clamp(320px, 46vw, 560px); display: flex; align-items: flex-end; color: #fff; background: var(--wood); overflow: hidden; isolation: isolate; }
+.room-hero img { object-fit: cover; z-index: -2; }
+.room-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(20,14,10,.7) 0%, rgba(20,14,10,.25) 50%, rgba(20,14,10,.05) 100%); }
+.room-hero-ph { position: absolute; inset: 0; z-index: -2; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.35); }
+.room-hero-text { width: 100%; padding-top: 48px; padding-bottom: 44px; }
+.room-hero .crumbs, .room-hero .crumbs a { color: rgba(255,255,255,.85); }
+.room-hero-title { color: #fff; margin: 10px 0 10px; }
+.room-hero-lead { font-size: 18px; max-width: 46ch; margin: 0; opacity: .92; }
+.plist-headless { padding-top: 36px; }
+.pb-quick { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+.pb-quick::-webkit-scrollbar { display: none; }
+.pb-quick .chip { flex-shrink: 0; }
+.pb-main { scroll-margin-top: 96px; }
+.room-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 72px; padding: 28px 32px; border-radius: 16px; background: var(--sand); }
+.room-cta-text { margin: 0; font-size: 17px; max-width: 52ch; }
+.room-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) {
+  .room-hero-lead { font-size: 16px; }
+  .room-cta { padding: 22px 18px; margin-bottom: 48px; }
+  .room-cta-actions, .room-cta-actions .btn { width: 100%; }
+}
