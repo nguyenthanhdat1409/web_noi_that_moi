@@ -166,7 +166,7 @@ export const getFacets = cache(async (scope: string | undefined, locale: Locale)
       depth: 0,
       limit: 2000,
       pagination: false,
-      where: buildProductWhere({ q: '', cats: [], materials: [], colors: [], sizes: [], inStock: false, sort: 'recommended', page: 1 }, { scopeCategoryIds: s.scopeCategoryIds }),
+      where: buildProductWhere({ q: '', cats: [], materials: [], colors: [], sizes: [], inStock: false, avail: [], sale: false, sort: 'recommended', page: 1 }, { scopeCategoryIds: s.scopeCategoryIds }),
       overrideAccess: false,
       select: { materials: true, colors: true, lengthCm: true, variants: true, priceMin: true, priceMax: true, categories: true },
     } as any);
@@ -227,7 +227,7 @@ export async function suggest(q: string, locale: Locale): Promise<Suggestion | n
   const norm = normalizeSearch(q);
   if (norm.length < 1) return { products: [], categories: [] };
   const [res, cats] = await Promise.all([
-    searchProducts({ filters: { q, cats: [], materials: [], colors: [], sizes: [], inStock: false, sort: 'popular', page: 1 }, locale, pageSize: 6 }),
+    searchProducts({ filters: { q, cats: [], materials: [], colors: [], sizes: [], inStock: false, avail: [], sale: false, sort: 'popular', page: 1 }, locale, pageSize: 6 }),
     getCategories(locale),
   ]);
   if (!res) return null;

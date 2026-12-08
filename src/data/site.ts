@@ -46,17 +46,20 @@ export const HOURS: Record<number, { open: number; close: number } | null> = {
 };
 export const HOURS_TEXT = 'Thứ 2 – Thứ 7: 9:00 – 19:00 · Chủ nhật: 9:00 – 18:00';
 
-/** Menu chính (sau 3 menu xổ xuống cố định: Sản phẩm · Theo phòng · Bộ sưu tập). */
+/**
+ * Menu chính (sau 3 menu xổ xuống cố định: Sản phẩm · Theo phòng · Bộ sưu tập).
+ * "Về chúng tôi" tự xổ xuống (Câu chuyện · Liên hệ · Thương hiệu khác) → "Liên hệ" không nằm trên thanh menu.
+ */
 export const NAV = [
   { label: 'Cảm hứng', href: '/cam-hung' },
   { label: 'Về chúng tôi', href: '/ve-chung-toi' },
-  { label: 'Liên hệ', href: '/lien-he' },
 ];
 
 /** Menu "Theo phòng" mặc định (CMS: Menu điều hướng → Menu "Theo phòng"). Mục con = danh mục loại thuộc phòng. */
 export const MEGA: MegaGroup[] = ROOM_GROUPS.map((r) => ({
   title: r.title,
   href: `/${r.slug}`,
+  note: r.note,
   img: r.img,
   items: r.cats.map((slug) => ({ label: catTitle(slug), href: categoryPath(slug) })),
 }));
@@ -76,7 +79,8 @@ export type DayHours = { open: number; close: number } | null;
 export type Hours = Record<number, DayHours>;
 export type NavItem = { label: string; href: string };
 export type MegaItem = string | { label: string; href?: string };
-export type MegaGroup = { title: string; href: string; img: string; items: MegaItem[] };
+/** note = dòng mô tả nhỏ dưới tên phòng (lấy từ src/data/catalog.ts theo đường dẫn). */
+export type MegaGroup = { title: string; href: string; img: string; note?: string; items: MegaItem[] };
 /** Link sang website thương hiệu khác (cấu hình trong CMS: Menu điều hướng → Thương hiệu khác). */
 export type BrandLink = { label: string; url: string; note?: string; newTab: boolean };
 

@@ -3,11 +3,11 @@ import Image from 'next/image';
 import Link from '@/components/i18n/Link';
 import { useEffect, useState } from 'react';
 import LanguageSwitcher from './i18n/LanguageSwitcher';
-import { useT } from './i18n/LocaleProvider';
+import { useLocale, useT } from './i18n/LocaleProvider';
 import SearchBox from './search/SearchBox';
 import { WishlistButton } from './wishlist/WishlistButton';
 import { BRAND_LINKS, HOURS, MEGA, NAV, SITE, type BrandLink, type Hours, type MegaGroup, type NavItem, type Site } from '@/data/site';
-import { DESIGN_LINES, PRODUCT_GROUPS, STYLE_LINKS, categoryPath } from '@/data/catalog';
+import { PRODUCT_GROUPS, PRODUCT_SHORTCUTS, STATUS_LINKS, STYLE_LINKS, categoryPath, statusHref } from '@/data/catalog';
 import { useBooking } from './Booking';
 import Icon from './Icon';
 import { CartButton } from './cart/MiniCart';
@@ -18,15 +18,20 @@ const isRemote = (src: string) => /^https?:\/\//.test(src);
 
 type MenuLink = { label: string; href: string };
 export type ProductMenuGroup = { title: string; href: string; items: MenuLink[] };
-export type CollectionMenu = { lines: MenuLink[]; styles: MenuLink[] };
+/** Nhóm rỗng = ẩn (xem getCollectionMenu: quy tắc < 3 sản phẩm, Dòng thiết kế < 3 dòng). */
+export type CollectionMenu = { styles: MenuLink[]; status: MenuLink[]; occasions: MenuLink[]; lines: MenuLink[] };
 type Panel = 'products' | 'rooms' | 'collections' | 'about';
 
 const DEFAULT_PRODUCTS: ProductMenuGroup[] = PRODUCT_GROUPS.map((g) => ({ title: g.title, href: categoryPath(g.slug), items: g.items.map((c) => ({ label: c.title, href: categoryPath(c.slug) })) }));
 const DEFAULT_COLLECTIONS: CollectionMenu = {
-  lines: DESIGN_LINES.map((c) => ({ label: c.title, href: `/bo-suu-tap/${c.slug}` })),
   styles: STYLE_LINKS.map((c) => ({ label: c.title, href: `/phong-cach/${c.slug}` })),
+  status: STATUS_LINKS.map((c) => ({ label: c.title, href: statusHref(c.query) })),
+  occasions: [],
+  lines: [],
 };
 const ABOUT_HREF = '/ve-chung-toi';
+/** "Liên hệ" nằm trong menu "Về chúng tôi", không đứng riêng trên thanh menu. */
+const CONTACT_HREF = '/lien-he';
 
 /**
  * nav = menu chính (CMS), mega = menu "Theo phòng" (CMS), products = cây danh mục loại (CMS),
@@ -80,7 +85,17 @@ export default function Header({
   const close = () => setDrawer(false);
   const toggleAcc = (k: string) => { setAcc((o) => (o === k ? null : k)); setSub(null); };
   const toggleSub = (k: string) => setSub((o) => (o === k ? null : k));
-  const hasAboutMenu = brands.length > 0;
+  const locale = useLocale();
+  const shortcuts = PRODUCT_SHORTCUTS.map((c) => ({ label: locale === 'en' ? c.en : c.title, href: c.href }));
+  const barItems = NAV_ITEMS.filter((n) => n.href !== CONTACT_HREF);
+  const aboutLinks: MenuLink[] = [{ label: h.story, href: ABOUT_HREF }, { label: h.contact, href: CONTACT_HREF }];
+  // Bộ sưu tập: Phong cách · Theo tình trạng hàng · Theo dịp · Dòng thiết kế (nhóm rỗng tự ẩn).
+  const collectionGroups = [
+    { key: 'styles', title: h.styles, items: collections.styles },
+    { key: 'status', title: h.byStatus, items: collections.status },
+    { key: 'occasions', title: h.occasions, items: collections.occasions },
+    { key: 'lines', title: h.designLines, items: collections.lines },
+  ].filter((g) => g.items.length > 0);
 
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : '';
@@ -131,8 +146,8 @@ export default function Header({
             {trigger('products', h.products)}
             {ROOMS.length > 0 && trigger('rooms', h.byRoom)}
             {trigger('collections', h.collections)}
-            {NAV_ITEMS.map((n) =>
-              hasAboutMenu && n.href === ABOUT_HREF
+            {barItems.map((n) =>
+              n.href === ABOUT_HREF
                 ? trigger('about', n.label)
                 : <Link key={n.label} href={n.href} className="nav-link" onMouseEnter={hidePanel}>{n.label}</Link>,
             )}
@@ -155,6 +170,9 @@ export default function Header({
                   {g.items.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
                 </div>
               ))}
+              <div className="mega-shortcuts">
+                {shortcuts.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
+              </div>
             </div>
           </div>
         )}
@@ -166,6 +184,7 @@ export default function Header({
                 <Link key={c.href} href={c.href} className="mega-room" onClick={hidePanel}>
                   <span className="mega-thumb card"><Image src={c.img} alt="" fill sizes="200px" unoptimized={isRemote(c.img)} /></span>
                   <span className="mega-title">{c.title}</span>
+                  {c.note && <span className="mega-note">{c.note}</span>}
                 </Link>
               ))}
               {showroomPromo}
@@ -175,19 +194,14 @@ export default function Header({
 
         {panel === 'collections' && (
           <div id="mega-collections" className="mega wide-only">
-            <div className="wrap mega-in mega-collections">
-              {collections.lines.length > 0 && (
-                <div className="mega-col">
-                  <Link href="/bo-suu-tap" className="mega-title" onClick={hidePanel}>{h.designLines}</Link>
-                  {collections.lines.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
+            <div className="wrap mega-in mega-collections" style={{ '--cols': Math.max(collectionGroups.length, 1) } as React.CSSProperties}>
+              <Link href="/bo-suu-tap" className="mega-all" onClick={hidePanel}>{h.allCollections}<Icon name="right" size={14} stroke={1.8} /></Link>
+              {collectionGroups.map((g) => (
+                <div key={g.key} className="mega-col">
+                  <span className="mega-title">{g.title}</span>
+                  {g.items.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
                 </div>
-              )}
-              <div className="mega-col">
-                <Link href="/phong-cach" className="mega-title" onClick={hidePanel}>{h.styles}</Link>
-                {collections.styles.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
-              </div>
-              <Link href="/bo-suu-tap" className="mega-all mega-all-end" onClick={hidePanel}>{h.allCollections}<Icon name="right" size={14} stroke={1.8} /></Link>
-              {showroomPromo}
+              ))}
             </div>
           </div>
         )}
@@ -195,11 +209,15 @@ export default function Header({
         {panel === 'about' && (
           <div id="mega-about" className="mega wide-only">
             <div className="wrap mega-in mega-about">
-              <Link href={ABOUT_HREF} className="mega-all" onClick={hidePanel}>{NAV_ITEMS.find((n) => n.href === ABOUT_HREF)?.label}<Icon name="right" size={14} stroke={1.8} /></Link>
-              <div className="mega-brands">
-                <span className="mega-brands-label">{h.otherBrands}</span>
-                {brands.map((b) => <BrandAnchor key={b.url} b={b} className="mega-brand" newTabLabel={h.newTab} />)}
+              <div className="mega-col">
+                {aboutLinks.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
               </div>
+              {brands.length > 0 && (
+                <div className="mega-brands">
+                  <span className="mega-brands-label">{h.otherBrands}</span>
+                  {brands.map((b) => <BrandAnchor key={b.url} b={b} className="mega-brand" newTabLabel={h.newTab} />)}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -225,6 +243,9 @@ export default function Header({
                     {g.items.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
                   </DrawerSection>
                 ))}
+                <div className="drawer-shortcuts">
+                  {shortcuts.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
+                </div>
               </DrawerSection>
 
               {ROOMS.length > 0 && (
@@ -232,7 +253,8 @@ export default function Header({
                   <div className="drawer-rooms">
                     {ROOMS.map((c) => (
                       <Link key={c.href} href={c.href} className="drawer-room card" onClick={close}>
-                        <span className="drawer-room-img"><Image src={c.img} alt="" fill sizes="148px" unoptimized={isRemote(c.img)} /></span>{c.title}
+                        <span className="drawer-room-img"><Image src={c.img} alt="" fill sizes="148px" unoptimized={isRemote(c.img)} /></span>
+                        <span className="drawer-room-text">{c.title}{c.note && <span className="drawer-room-note">{c.note}</span>}</span>
                       </Link>
                     ))}
                   </div>
@@ -243,27 +265,29 @@ export default function Header({
                 <Link href="/bo-suu-tap" className="drawer-sublink drawer-sublink-all" onClick={close}>
                   <span>{h.allCollections}</span><Icon name="right" size={14} stroke={1.8} />
                 </Link>
-                {collections.lines.length > 0 && (
-                  <DrawerSection id="drawer-lines" label={h.designLines} level={2} open={sub === 'lines'} onToggle={() => toggleSub('lines')}>
-                    {collections.lines.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
+                {collectionGroups.map((g) => (
+                  <DrawerSection key={g.key} id={`drawer-col-${g.key}`} label={g.title} level={2} open={sub === g.key} onToggle={() => toggleSub(g.key)}>
+                    {g.items.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
                   </DrawerSection>
-                )}
-                <DrawerSection id="drawer-styles" label={h.styles} level={2} open={sub === 'styles'} onToggle={() => toggleSub('styles')}>
-                  <Link href="/phong-cach" className="drawer-cat drawer-cat-all" onClick={close}>{h.allIn(h.styles)}</Link>
-                  {collections.styles.map((it) => <Link key={it.href} href={it.href} className="drawer-cat" onClick={close}>{it.label}</Link>)}
-                </DrawerSection>
+                ))}
               </DrawerSection>
 
-              {NAV_ITEMS.map((n) =>
-                hasAboutMenu && n.href === ABOUT_HREF ? (
+              {barItems.map((n) =>
+                n.href === ABOUT_HREF ? (
                   <DrawerSection key={n.label} id="drawer-about" label={n.label} open={acc === 'about'} onToggle={() => toggleAcc('about')}>
-                    <Link href={ABOUT_HREF} className="drawer-sublink drawer-sublink-all" onClick={close}>
-                      <span>{n.label}</span><Icon name="right" size={14} stroke={1.8} />
-                    </Link>
-                    <p className="drawer-label drawer-label-brands">{h.otherBrands}</p>
-                    <div className="drawer-brands">
-                      {brands.map((b) => <BrandAnchor key={b.url} b={b} className="drawer-brand" newTabLabel={h.newTab} onClick={close} />)}
-                    </div>
+                    {aboutLinks.map((it) => (
+                      <Link key={it.href} href={it.href} className="drawer-sublink" onClick={close}>
+                        <span>{it.label}</span><Icon name="right" size={14} stroke={1.8} />
+                      </Link>
+                    ))}
+                    {brands.length > 0 && (
+                      <>
+                        <p className="drawer-label drawer-label-brands">{h.otherBrands}</p>
+                        <div className="drawer-brands">
+                          {brands.map((b) => <BrandAnchor key={b.url} b={b} className="drawer-brand" newTabLabel={h.newTab} onClick={close} />)}
+                        </div>
+                      </>
+                    )}
                   </DrawerSection>
                 ) : (
                   <Link key={n.label} href={n.href} className="drawer-link" onClick={close}>

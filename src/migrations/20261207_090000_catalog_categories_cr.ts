@@ -178,18 +178,20 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   INSERT INTO "navigation" ("id") SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "navigation");
 
   -- Menu chính: Bộ sưu tập thành menu xổ xuống cố định; Phong cách nằm trong Bộ sưu tập; Không gian bỏ khỏi menu.
-  DELETE FROM navigation_main_nav WHERE href IN ('/#bo-suu-tap', '/bo-suu-tap', '/phong-cach', '/khong-gian');
+  DELETE FROM navigation_main_nav WHERE href IN ('/#bo-suu-tap', '/bo-suu-tap', '/phong-cach', '/khong-gian', '/lien-he');
   UPDATE navigation_main_nav n SET _order = s.rn
   FROM (SELECT id, row_number() OVER (PARTITION BY _parent_id ORDER BY _order) rn FROM navigation_main_nav) s WHERE s.id = n.id;
 
   -- Menu "Theo phòng": 5 phòng, mục con = danh mục loại.
-  CREATE TEMP TABLE cr_nav_room (href varchar PRIMARY KEY, ord int, vi varchar, en varchar, img_from varchar[]);
+  -- img = ảnh đúng phòng trong thư viện media (ảnh cũ bị lệch: Phòng khách là ảnh bàn ăn bày gốm, Phòng ăn là sofa,
+  -- Phòng ngủ là vải + chén bát). Không có file đó → giữ ảnh đang chọn của phòng.
+  CREATE TEMP TABLE cr_nav_room (href varchar PRIMARY KEY, ord int, vi varchar, en varchar, img_from varchar[], img varchar);
   INSERT INTO cr_nav_room VALUES
-    ('/phong-khach', 1, 'Phòng khách', 'Living room', ARRAY['/phong-khach']),
-    ('/phong-an', 2, 'Phòng ăn', 'Dining room', ARRAY['/phong-an']),
-    ('/phong-ngu', 3, 'Phòng ngủ', 'Bedroom', ARRAY['/phong-ngu']),
-    ('/phong-lam-viec', 4, 'Phòng làm việc', 'Home office', ARRAY['/phong-lam-viec']),
-    ('/phong-tho', 5, 'Phòng thờ', 'Altar room', ARRAY['/phong-tho', '/tu-son-mau']);
+    ('/phong-khach', 1, 'Phòng khách', 'Living room', ARRAY['/phong-khach'], '1796197770866_9185921277832284005_9185921277832284005_23d4c4051b32209c8740803b131d8a9f.jpg'),
+    ('/phong-an', 2, 'Phòng ăn', 'Dining room', ARRAY['/phong-an'], 'ban852-1.webp'),
+    ('/phong-ngu', 3, 'Phòng ngủ', 'Bedroom', ARRAY['/phong-ngu'], 'bed4-1.webp'),
+    ('/phong-lam-viec', 4, 'Phòng làm việc', 'Home office', ARRAY['/phong-lam-viec'], 'desk-1.webp'),
+    ('/phong-tho', 5, 'Thờ cúng', 'Altar', ARRAY['/phong-tho', '/tu-son-mau'], 'tho753f-1.webp');
   CREATE TEMP TABLE cr_nav_item (room varchar, ord int, slug varchar);
   INSERT INTO cr_nav_item VALUES
     ('/phong-khach', 1, 'sofa-2-3-cho'), ('/phong-khach', 2, 'sofa-goc-chu-l'), ('/phong-khach', 3, 'sofa-go-daybed'),
@@ -199,11 +201,13 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     ('/phong-lam-viec', 1, 'ban-lam-viec'), ('/phong-lam-viec', 2, 'ke-sach-tu-sach'),
     ('/phong-tho', 1, 'ban-tho-dung'), ('/phong-tho', 2, 'tu-tho');
 
-  -- Ảnh: giữ ảnh admin đã chọn (Phòng thờ lấy ảnh của nhóm "Tủ sơn màu & bàn thờ" cũ).
   CREATE TEMP TABLE cr_nav_new AS
   SELECT r.*, substr(md5(random()::text || r.href), 1, 24) AS rid,
-         (SELECT m.image_id FROM navigation_mega_menu m WHERE m.href = ANY (r.img_from) AND m.image_id IS NOT NULL
-          ORDER BY array_position(r.img_from, m.href::varchar) LIMIT 1) AS image_id
+         COALESCE(
+           (SELECT md.id FROM media md WHERE md.filename = r.img ORDER BY md.id LIMIT 1),
+           (SELECT m.image_id FROM navigation_mega_menu m WHERE m.href = ANY (r.img_from) AND m.image_id IS NOT NULL
+            ORDER BY array_position(r.img_from, m.href::varchar) LIMIT 1)
+         ) AS image_id
   FROM cr_nav_room r;
 
   DELETE FROM navigation_mega_menu;

@@ -90,4 +90,9 @@ describe('legacyRedirect (CR danh mục 12/2026)', () => {
     expect(legacyRedirect('/san-pham/ban-an-c852')).toBeNull();
     expect(legacyRedirect('/danh-muc/ban-an')).toBeNull();
   });
+  it('trang tổng Phong cách / Không gian → Bộ sưu tập / Sản phẩm, giữ trang con', () => {
+    expect(legacyRedirect('/phong-cach')).toBe('/bo-suu-tap');
+    expect(legacyRedirect('/khong-gian')).toBe('/san-pham');
+    expect(legacyRedirect('/phong-cach/dong-duong')).toBeNull();
+  });
 });

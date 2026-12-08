@@ -93,7 +93,7 @@ export default async function StyleDetailPage({ params }: Props) {
         <div className="sd-hero-veil" />
         <div className="wrap sd-hero-in">
           <nav className="crumbs small sd-crumbs rise" aria-label="Breadcrumb" style={{ '--d': '0s' } as React.CSSProperties}>
-            <Link href="/">{c.home}</Link> / <Link href="/phong-cach">{c.styles}</Link> / <span aria-current="page">{style.name}</span>
+            <Link href="/">{c.home}</Link> / <Link href="/bo-suu-tap">{c.styles}</Link> / <span aria-current="page">{style.name}</span>
           </nav>
           <p className="kicker gold rise" style={{ '--d': '.06s' } as React.CSSProperties}>{c.style}</p>
           <h1 className="display sd-title rise" style={{ '--d': '.12s' } as React.CSSProperties}>{style.name}</h1>

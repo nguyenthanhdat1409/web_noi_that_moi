@@ -7,7 +7,7 @@ import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { mapsLinks } from './maps';
-import { PRODUCT_GROUPS } from '@/data/catalog';
+import { PRODUCT_GROUPS, roomNote } from '@/data/catalog';
 import {
   BRAND_LINKS,
   FOOTER_ABOUT,
@@ -306,7 +306,7 @@ export function mapNavigation(doc: Doc | null): NavigationData {
         .map((it) => ({ label: s(it.label), href: s(it.href) }))
         .filter((it) => !!it.label)
         .map((it) => (it.href ? { label: it.label!, href: it.href } : it.label!));
-      return { title, href, img: mediaUrl(g.image, 'thumbnail') || fallback?.img || '/images/hero.webp', items };
+      return { title, href, img: mediaUrl(g.image, 'thumbnail') || fallback?.img || '/images/hero.webp', note: roomNote(href), items };
     })
     .filter((g): g is MegaGroup => !!g);
 
@@ -557,7 +557,7 @@ const NAV_EN: Record<string, string> = {
   'Sản phẩm': 'Products', 'Bộ sưu tập': 'Collections', 'Phong cách': 'Styles', 'Không gian': 'Spaces',
   'Cảm hứng': 'Inspiration', 'Về chúng tôi': 'About us', 'Liên hệ': 'Contact', 'Phòng khách': 'Living room',
   'Phòng ăn': 'Dining room', 'Phòng ngủ': 'Bedroom', 'Phòng làm việc': 'Home office', 'Tủ sơn màu & bàn thờ': 'Painted cabinets & altars',
-  'Phụ kiện trang trí': 'Decor & accessories', 'Phụ kiện': 'Decor', 'Phòng thờ': 'Altar room',
+  'Phụ kiện trang trí': 'Decor & accessories', 'Phụ kiện': 'Decor', 'Phòng thờ': 'Altar room', 'Thờ cúng': 'Altar',
   ...Object.fromEntries([...PRODUCT_GROUPS, ...PRODUCT_GROUPS.flatMap((g) => g.items)].map((c) => [c.title, c.en])),
 };
 const navEn = (label: string) => NAV_EN[label] ?? label;
@@ -566,7 +566,7 @@ export const getNavigationData = cache(async (locale: Locale = 'vi'): Promise<Na
   if (locale !== 'en') return data;
   return {
     nav: data.nav.map((i) => ({ ...i, label: navEn(i.label) })),
-    mega: data.mega.map((g) => ({ ...g, title: navEn(g.title), items: g.items.map((it) => (typeof it === 'string' ? navEn(it) : { ...it, label: navEn(it.label) })) })),
+    mega: data.mega.map((g) => ({ ...g, title: navEn(g.title), note: roomNote(g.href, 'en'), items: g.items.map((it) => (typeof it === 'string' ? navEn(it) : { ...it, label: navEn(it.label) })) })),
     brands: data.brands,
   };
 });
