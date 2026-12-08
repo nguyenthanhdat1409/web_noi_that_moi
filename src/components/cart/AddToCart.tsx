@@ -8,8 +8,12 @@ import Icon from '../Icon';
 import { useCart } from './CartProvider';
 import QtyStepper from './QtyStepper';
 
-/** Chọn số lượng + "Thêm vào giỏ" / "Mua ngay" ở trang chi tiết (biến thể chọn ở ProductDetail). */
-export default function AddToCart({ p, variant, image }: { p: ProductDetailView; variant?: ProductVariantView; image?: string }) {
+/**
+ * Chọn số lượng + "Thêm vào giỏ" / "Mua ngay" ở trang chi tiết (biến thể chọn ở ProductDetail).
+ * compact = chỉ nút "Thêm vào giỏ" (số lượng 1) cho thanh cố định ở đáy màn hình điện thoại;
+ * trả null khi không mua được ngay (liên hệ giá / chưa chọn biến thể / hết hàng) để thanh dùng nút khác.
+ */
+export default function AddToCart({ p, variant, image, compact = false }: { p: ProductDetailView; variant?: ProductVariantView; image?: string; compact?: boolean }) {
   const { add, cart, t, hydrated } = useCart();
   const router = useRouter();
   const href = useLocalizedHref();
@@ -25,8 +29,8 @@ export default function AddToCart({ p, variant, image }: { p: ProductDetailView;
   }
 
   const { now, was } = variantPriceParts(p, variant);
-  if (now === undefined) return <p className="small pd-note">{t.contactPrice}</p>;
-  if (p.variants.length > 0 && !variant) return <p className="small pd-note">{t.chooseVariant}</p>;
+  if (now === undefined) return compact ? null : <p className="small pd-note">{t.contactPrice}</p>;
+  if (p.variants.length > 0 && !variant) return compact ? null : <p className="small pd-note">{t.chooseVariant}</p>;
 
   const max = maxOrderable({ stock: p.stock }, variant ? { inStock: variant.inStock, stock: variant.stock } : null);
   const inCart = hydrated ? cart.lines.find((l) => l.key === lineKey(p.id, variant?.code))?.qty ?? 0 : 0;
@@ -58,6 +62,15 @@ export default function AddToCart({ p, variant, image }: { p: ProductDetailView;
     setQty(1);
     if (goCheckout && (res.added > 0 || inCart > 0)) router.push(href('/thanh-toan'));
   };
+
+  if (compact) {
+    if (out) return null;
+    return (
+      <button type="button" className="btn btn-wood pd-mbar-add" onClick={() => doAdd(false)} disabled={available <= 0}>
+        <Icon name="bag" size={18} /> {t.addToCart}
+      </button>
+    );
+  }
 
   if (out) {
     return (
