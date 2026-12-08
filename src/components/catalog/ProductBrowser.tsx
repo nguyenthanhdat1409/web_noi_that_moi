@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import Icon from '@/components/Icon';
 import ProductCell from '@/components/ProductCard';
-import { STATUS_LINKS } from '@/data/catalog';
+import { STATUS_LINKS } from '@/data/menu';
 import { COLORS, MATERIALS, facetLabel } from '@/lib/catalog/facets';
 import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/catalog/filters';
 import type { Facets } from '@/lib/catalog/search';

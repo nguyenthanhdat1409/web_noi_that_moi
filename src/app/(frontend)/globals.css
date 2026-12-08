@@ -89,35 +89,73 @@ button { font: inherit; color: inherit; }
 
 /* ===== Top bar & header ===== */
 .topbar { background: var(--sand); color: var(--ink-2); font-size: 13px; border-bottom: 1px solid var(--line); }
-.topbar-in { height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.topbar-right { display: flex; gap: 20px; align-items: center; white-space: nowrap; }
+.topbar-in { min-height: 36px; display: flex; align-items: center; justify-content: center; }
+/* Thanh thông tin: đúng 1 dòng (giờ mở cửa / địa chỉ chỉ ở footer + trang liên hệ). */
+.topbar-line { margin: 0; padding: 8px 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-phone { color: var(--ink); font-weight: 600; text-decoration: none; }
+.topbar-phone:hover { text-decoration: underline; text-underline-offset: 3px; }
 .header { position: sticky; top: 0; z-index: 30; background: rgba(251,248,243,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .header-in { height: 72px; display: flex; align-items: center; gap: 20px; }
-.logo { display: flex; flex-shrink: 0; }
+.logo { display: flex; flex-shrink: 0; border-radius: 4px; }
+/* Viền khung logo chỉ khi dùng bàn phím (Tab), không hiện khi bấm chuột. */
+.logo:focus { outline: none; }
+.logo:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
 .logo img { height: 30px; width: auto; }
 .nav { display: flex; flex: 1; justify-content: center; gap: 2px; white-space: nowrap; }
-.nav-link { position: relative; background: none; border: 0; cursor: pointer; text-decoration: none; font-size: 15px; font-weight: 500; padding: 10px 12px; display: inline-flex; gap: 4px; align-items: center; }
+.nav-link { position: relative; background: none; border: 0; cursor: pointer; text-decoration: none; font-size: 15px; font-weight: 500; padding: 10px 12px; display: inline-flex; gap: 4px; align-items: center; color: var(--ink); }
 .nav-link::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 1.5px; background: var(--terra); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
-.nav-link:hover::after { transform: scaleX(1); }
+.nav-link:hover::after, .nav-link[aria-expanded='true']::after { transform: scaleX(1); }
+.nav-link svg { transition: transform .15s; }
+.nav-link[aria-expanded='true'] svg { transform: rotate(180deg); }
 .header-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .lang { font-size: 13px; font-weight: 600; }
-.mega { position: absolute; left: 0; right: 0; top: 72px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px rgba(35,28,23,.1); animation: fade .18s ease; }
-.mega-in { padding-top: 28px; padding-bottom: 32px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 1.5fr; gap: 24px; }
-.mega-col { display: flex; flex-direction: column; gap: 4px; }
-.mega-thumb { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--line); margin-bottom: 8px; }
+
+/* ===== Menu xổ ra (máy tính) – khung chung =====
+   Nội dung trong .wrap → thẳng lề với logo (trái) và giỏ hàng (phải).
+   Một màu nhấn (nâu) duy nhất: link "Tất cả … >" + hover. Mở / đóng: fade 150ms. */
+.mega { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px rgba(35,28,23,.1); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease, visibility 0s linear .15s; }
+.mega.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .15s ease, visibility 0s; }
+.mega-overlay { position: fixed; inset: 0; z-index: 29; background: rgba(35,28,23,.28); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease, visibility 0s linear .15s; }
+.mega-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .15s ease, visibility 0s; }
+.mega-in { padding-top: 24px; padding-bottom: 32px; display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+.mega-all { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--wood-brown); text-decoration: none; }
+.mega-all:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mega-grid { display: grid; gap: 24px; }
+.mega-col { display: flex; flex-direction: column; min-width: 0; }
+.mega-title { font-weight: 600; font-size: 15px; line-height: 31px; color: var(--ink); text-decoration: none; }
+a.mega-title:hover { color: var(--wood-brown); }
+.mega-list { list-style: none; margin: 0; padding: 0; }
+/* Mục con: 15px, xám đậm, dòng ~31px, không tô màu riêng mục nào; hover đậm hơn + gạch chân 1px + màu nhấn. */
+.mega-item { display: inline-block; font-size: 15px; line-height: 31px; color: #4A4038; text-decoration: none; }
+.mega-item:hover { color: var(--wood-brown); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.mega-note { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.mega-thumb { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--sand-2); margin-bottom: 10px; }
 .mega-thumb img, .mega-promo img, .drawer-room-img img { object-fit: cover; }
-.mega-title { font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
-/* Mục con: cùng cỡ chữ với tiêu đề, xám đậm, không tô màu nhấn cho mục nào; hover đậm + gạch chân. */
-.mega-item { font-size: 14px; color: #4A4038; text-decoration: none; padding: 2px 0; }
-.mega-item:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.mega-note { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-.mega-shortcuts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 16px; border-top: 1px solid var(--line); }
-.mega-promo { position: relative; border-radius: 10px; overflow: hidden; min-height: 250px; display: flex; align-items: flex-end; background: var(--wood); }
-.mega-promo img { opacity: .6; }
+.mega-room-name { font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Ô ảnh chưa có (placeholder) – menu Theo phòng, máy tính + điện thoại. */
+.room-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--sand-2); border: 1.5px dashed var(--line-2); border-radius: inherit; color: var(--line-2); }
+
+/* 1. Sản phẩm: 6 cột chữ + hàng lối tắt */
+.mega-products { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); }
+.mega-shortcuts { display: flex; flex-wrap: wrap; gap: 0 32px; padding-top: 12px; border-top: 1px solid var(--line); }
+/* 2. Theo phòng: đúng 5 thẻ chia đều, không banner */
+.mega-rooms { grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); }
+.mega-room, .mega-feature { display: flex; flex-direction: column; gap: 2px; text-decoration: none; min-width: 0; }
+.mega-room .mega-thumb img, .mega-feature .mega-thumb img { transition: transform .3s ease; }
+.mega-room:hover .mega-thumb img, .mega-feature:hover .mega-thumb img { transform: scale(1.04); }
+.mega-room:hover .mega-room-name, .mega-feature:hover .mega-room-name { color: var(--wood-brown); }
+/* 3. Bộ sưu tập: 3 cột chữ + 1 ảnh bên phải */
+.mega-collections { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr); }
+.mega-feature { grid-column: -2 / -1; }
+/* 5. Về chúng tôi: 2 cột chữ + banner showroom + hàng thương hiệu */
+.mega-about { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr); }
+.mega-promo { grid-column: -2 / -1; position: relative; border-radius: 10px; overflow: hidden; min-height: 200px; display: flex; align-items: flex-end; background: var(--wood); text-decoration: none; }
+.mega-promo img { opacity: .6; transition: transform .3s ease; }
+.mega-promo:hover img { transform: scale(1.03); }
 .mega-promo-text { position: relative; padding: 22px; color: #fff; display: flex; flex-direction: column; gap: 6px; }
 .mega-promo-title { font-family: var(--display); font-size: 22px; line-height: 1.25; }
 /* Thương hiệu khác (link ngoài, cấu hình trong CMS) */
-.mega-brands { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.mega-brands { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 16px; border-top: 1px solid var(--line); }
 .mega-brands-label { font-size: 12px; letter-spacing: 1.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-right: 6px; }
 .mega-brand, .drawer-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 16px; background: #fff; transition: border-color .15s, background-color .15s; }
 .mega-brand:hover, .drawer-brand:hover { border-color: var(--wood-brown); background: var(--cream); color: var(--ink); }
@@ -126,18 +164,20 @@ button { font: inherit; color: inherit; }
 .brand-link-note { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mega-brand svg, .drawer-brand svg { flex-shrink: 0; color: var(--muted); }
 .drawer-label-brands { margin-top: 14px; }
-/* Mega menu theo CR danh mục: Sản phẩm (chỉ chữ) · Theo phòng (thẻ ảnh) · Bộ sưu tập · Về chúng tôi */
-.mega-all { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-weight: 600; font-size: 14px; color: var(--wood-brown); text-decoration: none; }
-.mega-all:hover { color: var(--terra); }
-.mega-products { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); row-gap: 18px; }
-.mega-rooms { grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)) 1.5fr; }
-.mega-room { display: flex; flex-direction: column; text-decoration: none; }
-.mega-room .mega-thumb { aspect-ratio: 4 / 3; }
-.mega-room .mega-thumb { transition: transform .25s ease; }
-.mega-room:hover .mega-thumb { transform: translateY(-2px); }
-.mega-collections { grid-template-columns: repeat(var(--cols, 3), minmax(0, 240px)); row-gap: 18px; }
-.mega-about { display: flex; flex-direction: column; gap: 18px; padding-top: 22px; padding-bottom: 24px; }
-.mega-about .mega-brands { padding-top: 0; border-top: 0; }
+/* Menu máy tính ≥ 1024px; nhỏ hơn → nút ba gạch + ngăn kéo (accordion). */
+.nav-narrow { display: none; }
+@media (max-width: 1023px) {
+  .nav-wide { display: none !important; }
+  .nav-narrow { display: inline-flex; margin-left: -10px; }
+}
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .header-in { gap: 12px; }
+  .nav-link { padding: 10px 8px; font-size: 14.5px; }
+  .nav-link::after { left: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mega, .mega.is-open, .mega-overlay, .mega-overlay.is-open { transition: none; }
+}
 
 /* Menu điện thoại: Sản phẩm / Theo phòng / Bộ sưu tập / Về chúng tôi xổ xuống (accordion 2 cấp) */
 .drawer-acc-btn, .drawer-group-btn { width: 100%; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
@@ -168,8 +208,8 @@ button { font: inherit; color: inherit; }
 .drawer-label { padding: 0 18px; margin: 4px 0 10px; font-size: 12px; letter-spacing: 1.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 .drawer > * { flex-shrink: 0; } /* drawer là flex dọc có cuộn: không để các khối (dải ảnh phòng) bị ép thấp */
 .drawer-rooms { display: flex; gap: 12px; overflow-x: auto; padding: 0 18px 8px; scroll-snap-type: x mandatory; scroll-padding-left: 18px; }
-.drawer-room { flex: 0 0 148px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; }
-.drawer-room-img { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--line); }
+.drawer-room { text-decoration: none; color: var(--ink); flex: 0 0 148px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.drawer-room-img { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--line); }
 .drawer-room-text { display: flex; flex-direction: column; gap: 2px; }
 .drawer-room-note { font-size: 12px; font-weight: 400; color: var(--muted); }
 .drawer-shortcuts { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
