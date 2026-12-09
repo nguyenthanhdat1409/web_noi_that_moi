@@ -1,7 +1,7 @@
 // CẤU HÌNH MENU HEADER – nguồn duy nhất cho thanh thông tin + 5 mục menu (máy tính & điện thoại).
 //   Sản phẩm ▾ · Theo phòng ▾ · Bộ sưu tập ▾ · Cảm hứng · Về chúng tôi ▾
 // Sửa chữ / link / thứ tự menu: chỉ sửa file này. Phần lấy từ CMS lúc chạy:
-//   - ảnh "Theo phòng": tìm trong Media theo tên file khai báo ở đây (img = null → ô placeholder);
+//   - ảnh phòng: admin đặt trong CMS (Menu điều hướng → "Phòng: ảnh & danh mục"), trống → ô trống;
 //   - đếm sản phẩm để ẩn mục Bộ sưu tập có < MENU_MIN_PRODUCTS sản phẩm (src/lib/menu.ts);
 //   - "Thương hiệu khác" (CMS: Menu điều hướng → Thương hiệu khác) và số điện thoại (Cài đặt doanh nghiệp).
 
@@ -82,29 +82,29 @@ export const PRODUCT_MENU = {
       ],
     },
   ] as MenuColumnDef[],
-  /** Hàng dưới cùng: /san-pham đã sắp xếp / lọc sẵn. */
+  /** Hàng dưới cùng: /san-pham sắp xếp sẵn – nhóm tương ứng hiện ĐẦU TIÊN, các sản phẩm khác vẫn hiện phía sau. */
   shortcuts: [
     { label: t('Hàng mới', 'New arrivals'), href: '/san-pham?sort=newest' },
     { label: t('Bán chạy', 'Best sellers'), href: '/san-pham?sort=popular' },
-    { label: t('Giảm giá', 'On sale'), href: '/san-pham?sale=1' },
+    { label: t('Giảm giá', 'On sale'), href: '/san-pham?sort=sale' },
   ] as MenuLinkDef[],
 };
 
 /**
  * 2. THEO PHÒNG – đúng 5 thẻ ảnh 4:3, không banner.
- * img = tên file trong Media (CMS). null = chưa có ảnh chụp trong không gian thật → ô trống (chèn ảnh sau).
- * Nguồn ảnh phòng DUY NHẤT: menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng.
+ * Ảnh phòng: admin thay trong CMS (Menu điều hướng → "Phòng: ảnh & danh mục"), nhận theo đường dẫn phòng.
+ * Dùng chung cho menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng. Trống → ô trống.
  * Phòng ↔ danh mục loại: ROOM_GROUPS trong src/data/catalog.ts.
  */
 export const ROOM_MENU = {
   all: { label: t('Tất cả sản phẩm', 'All products'), href: '/san-pham' } as MenuLinkDef,
   rooms: [
-    { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, kệ tivi', 'sofas, coffee tables, TV consoles'), img: '1796197770866_9185921277832284005_9185921277832284005_23d4c4051b32209c8740803b131d8a9f.jpg' },
-    { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards'), img: null },
-    { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables'), img: 'bed4-1.webp' },
-    { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases'), img: null },
-    { slug: 'phong-tho', title: t('Phòng thờ', 'Altar room'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets'), img: null },
-  ] as { slug: string; title: Text; note: Text; img: string | null }[],
+    { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, kệ tivi', 'sofas, coffee tables, TV consoles') },
+    { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards') },
+    { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
+    { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
+    { slug: 'phong-tho', title: t('Phòng thờ', 'Altar room'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets') },
+  ] as { slug: string; title: Text; note: Text }[],
 };
 
 /** Mục Bộ sưu tập có ít hơn số sản phẩm này → ẩn. */

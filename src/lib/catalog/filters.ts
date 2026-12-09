@@ -2,7 +2,7 @@
 // Thuần TypeScript (không import Payload) để test được và dùng chung client / server.
 import { COLOR_VALUES, MATERIAL_VALUES, SIZE_GROUPS, SIZE_VALUES, normalizeSearch } from './facets';
 
-export const SORTS = ['recommended', 'newest', 'price-asc', 'price-desc', 'popular'] as const;
+export const SORTS = ['recommended', 'newest', 'price-asc', 'price-desc', 'popular', 'sale'] as const;
 export type SortKey = (typeof SORTS)[number];
 export const DEFAULT_SORT: SortKey = 'recommended';
 export const PAGE_SIZE = 24;
@@ -159,12 +159,17 @@ export function buildProductWhere(f: Filters, scope: QueryScope = {}): Where {
 /** Sắp xếp Payload (nhiều cột). Sản phẩm "Liên hệ" (chưa có giá) luôn đứng sau khi sắp theo giá. */
 export function productSort(sort: SortKey): string[] {
   switch (sort) {
+    // "Hàng mới": sản phẩm có nhãn "Mới về" lên đầu, sau đó mới nhất trước.
     case 'newest':
-      return ['-createdAt'];
+      return ['-isNew', '-createdAt'];
+    // "Giảm giá": sản phẩm đang giảm giá lên đầu, phần còn lại theo thứ tự đề xuất.
+    case 'sale':
+      return ['-onSale', 'sortOrder', '-createdAt'];
     case 'price-asc':
       return ['-hasPrice', 'priceMin', 'sortOrder'];
     case 'price-desc':
       return ['-hasPrice', '-priceMin', 'sortOrder'];
+    // "Bán chạy": bán nhiều nhất (cộng dồn theo đơn web) lên đầu.
     case 'popular':
       return ['-popularity', '-featured', 'sortOrder'];
     default:
