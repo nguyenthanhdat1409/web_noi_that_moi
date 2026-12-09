@@ -26,7 +26,7 @@ describe('cấu hình menu header', () => {
   });
 
   it('Về chúng tôi trên điện thoại: danh sách phẳng, Liên hệ cuối', () => {
-    expect(staticMenu().about.mobile.map((l) => l.label)).toEqual(['Câu chuyện', 'Showroom & chỉ đường', 'Giao hàng & lắp đặt', 'Thanh toán', 'Đổi trả', 'Bảo hành', 'Liên hệ']);
+    expect(staticMenu().about.mobile.map((l) => l.label)).toEqual(["Về Linh's", 'Giao hàng & lắp đặt', 'Thanh toán', 'Đổi trả', 'Bảo hành', 'Liên hệ']);
   });
 
   it('tiếng Anh có đủ nhãn', () => {

@@ -55,13 +55,8 @@ export const STYLE_DETAILS: StyleDetail[] = [
       'Thêm một mảng màu son hoặc xanh ngọc bằng tủ sơn màu, gối nhung – một điểm là đủ.',
       'Đèn vàng 2700K, chao vải hoặc gốm giúp gỗ trầm lên màu đẹp nhất vào buổi tối.',
     ],
-    gallery: [
-      { src: '/images/bed4.webp', alt: 'Giường bốn cột màn voan phong cách Đông Dương' },
-      { src: '/images/tu815.webp', alt: 'Tủ gỗ ba cánh tay nắm đồng tròn' },
-      { src: '/images/tu819.webp', alt: 'Tủ sơn màu cam đỏ tay nắm đồng' },
-      { src: '/images/den42.webp', alt: 'Đèn gốm men lam trên nền tường đỏ son' },
-      { src: '/images/tho753f.webp', alt: 'Bàn thờ đứng đầu cuốn gỗ hương' },
-    ],
+    // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
+    gallery: [],
     codes: ['C812', 'C815C', 'C819', 'C788', 'C862', 'C753F', 'C478', 'C042', 'C753H', 'C905'],
     keywords: ['tay nam dong', 'go huong', 'go do', 'son mau', 'man voan'],
   },
@@ -94,13 +89,8 @@ export const STYLE_DETAILS: StyleDetail[] = [
       'Tường xám ấm hoặc trắng ngà làm nền cho tranh khổ lớn – chỉ một bức mỗi phòng.',
       'Dùng vải bọc kem, linen cho đầu giường, ghế để căn phòng mềm lại.',
     ],
-    gallery: [
-      { src: '/images/c836b.webp', alt: 'Phòng ngủ đương đại với giường gỗ đầu vuông và tranh trừu tượng' },
-      { src: '/images/c780b.webp', alt: 'Giường phản nan đầu bọc nệm kem' },
-      { src: '/images/cafe727.webp', alt: 'Bộ bàn cafe mặt đá chân gỗ trong phòng khách' },
-      { src: '/images/ban852.webp', alt: 'Bàn ăn chân xéo đường nét gọn' },
-      { src: '/images/hero.webp', alt: 'Phòng khách đương đại với sofa gỗ và tranh lớn' },
-    ],
+    // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
+    gallery: [],
     codes: ['C836', 'C780B', 'C445', 'C462', 'C852', 'C806', 'C851', 'C905'],
     keywords: ['oc cho', 'marble', 'mat da', 'boc', 'duong dai'],
   },
@@ -133,13 +123,8 @@ export const STYLE_DETAILS: StyleDetail[] = [
       'Thêm cây xanh lá to và một tấm thảm cói để kết nối gỗ với thiên nhiên.',
       'Gối, chăn màu đất (vàng nghệ, đỏ gạch) giúp phòng ấm mà không rối mắt.',
     ],
-    gallery: [
-      { src: '/images/g1.webp', alt: 'Phòng ngủ mộc mạc ngập nắng với giường gỗ thấp' },
-      { src: '/images/g2.webp', alt: 'Gối vàng nghệ và đỏ trên giường gỗ' },
-      { src: '/images/g4.webp', alt: 'Giường phản nan gỗ tự nhiên dưới bóng nắng' },
-      { src: '/images/g5.webp', alt: 'Giường gỗ thấp ngoài sân vườn' },
-      { src: '/images/g3.webp', alt: 'Giường đầu nan sọc gỗ sồi' },
-    ],
+    // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
+    gallery: [],
     codes: ['C816', 'C780', 'C855', 'C808', 'C440', 'C780B', 'C905', 'C042'],
     keywords: ['go soi', 'may', 'nan', 'linen', 'can xe'],
   },
@@ -172,13 +157,8 @@ export const STYLE_DETAILS: StyleDetail[] = [
       'Dùng một tông gỗ và tối đa hai màu phụ cho toàn bộ căn hộ.',
       'Ưu tiên chân đồ cao, thanh mảnh để sàn lộ ra nhiều nhất có thể.',
     ],
-    gallery: [
-      { src: '/images/c485.webp', alt: 'Giường gỗ đầu liền tấm tối giản' },
-      { src: '/images/desk.webp', alt: 'Bàn làm việc gỗ chân thanh mảnh' },
-      { src: '/images/ban851.webp', alt: 'Bàn ăn tròn chân xéo gỗ tự nhiên' },
-      { src: '/images/c780.webp', alt: 'Phòng ngủ với giường phản nan thấp' },
-      { src: '/images/cafe440.webp', alt: 'Bàn cafe vuông có kệ dưới' },
-    ],
+    // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
+    gallery: [],
     codes: ['C485', 'C806', 'C851', 'C852', 'C780', 'C808', 'C440', 'C462'],
     keywords: ['thanh manh', 'lien tam', 'chan xeo', 'oc cho'],
   },

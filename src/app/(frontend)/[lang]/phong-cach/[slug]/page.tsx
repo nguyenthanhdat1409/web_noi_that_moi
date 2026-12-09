@@ -23,22 +23,22 @@ type Props = { params: Promise<{ lang: string; slug: string }> };
 const COPY = {
   vi: {
     metaTitle: (n: string) => `Phong cách ${n} – Nội thất gỗ tự nhiên`,
-    metaDesc: (intro: string, n: string) => `${intro} Xem bảng màu, chất liệu, gợi ý phối trong căn hộ và sản phẩm phong cách ${n} tại showroom Thảo Điền, Quận 2.`,
+    metaDesc: (intro: string, n: string) => `${intro} Xem bảng màu, chất liệu, gợi ý phối trong căn hộ và sản phẩm phong cách ${n} tại showroom Phường An Khánh, TP.HCM.`,
     home: 'Trang chủ', styles: 'Phong cách', style: 'Phong cách', spirit: 'Tinh thần', asideLabel: 'Bảng màu và chất liệu', palette: 'Bảng màu', materials: 'Chất liệu',
     images: (n: string) => `Hình ảnh phong cách ${n}`, traitsKicker: 'Đặc trưng', traitsA: 'Nhận ra ', traitsB: ' qua bốn điều',
     tipsKicker: 'Gợi ý phối', tipsA: 'Đưa ', tipsB: ' vào căn hộ của bạn', productsKicker: 'Sản phẩm', productsA: 'Món đồ mang tinh thần ', allProducts: 'Tất cả sản phẩm',
-    byRoom: 'Lọc theo loại', noProducts: 'Các mẫu cho phong cách này đang được cập nhật. Ghé showroom 67 Xuân Thủy, Thảo Điền để xem trực tiếp.',
-    ctaLabel: 'Đặt lịch xem showroom', ctaKicker: 'Showroom Thảo Điền', ctaA: 'Xem tận nơi góc ', ctaText: 'Đặt lịch để chúng tôi chuẩn bị sẵn những món hợp phong cách và mẫu gỗ, màu sơn, vải cho bạn chọn.', hours: 'Địa chỉ & giờ mở cửa',
+    byRoom: 'Lọc theo loại', noProducts: 'Các mẫu cho phong cách này đang được cập nhật. Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để xem trực tiếp.',
+    ctaLabel: 'Đặt lịch xem showroom', ctaKicker: 'Showroom An Khánh', ctaA: 'Xem tận nơi góc ', ctaText: 'Đặt lịch để chúng tôi chuẩn bị sẵn những món hợp phong cách và mẫu gỗ, màu sơn, vải cho bạn chọn.', hours: 'Địa chỉ & giờ mở cửa',
     moreKicker: 'Khám phá thêm', moreA: 'Những ', moreEm: 'phong cách', moreB: ' khác',
   },
   en: {
     metaTitle: (n: string) => `${n} Style – Solid Wood Furniture`,
-    metaDesc: (intro: string, n: string) => `${intro} See the palette, materials, styling tips and ${n} pieces at our Thao Dien showroom, District 2.`,
+    metaDesc: (intro: string, n: string) => `${intro} See the palette, materials, styling tips and ${n} pieces at our An Khanh showroom, Ho Chi Minh City.`,
     home: 'Home', styles: 'Styles', style: 'Style', spirit: 'The spirit', asideLabel: 'Palette and materials', palette: 'Palette', materials: 'Materials',
     images: (n: string) => `${n} style images`, traitsKicker: 'Key traits', traitsA: 'Recognise ', traitsB: ' by four things',
     tipsKicker: 'Styling tips', tipsA: 'Bring ', tipsB: ' into your home', productsKicker: 'Products', productsA: 'Pieces with the spirit of ', allProducts: 'All products',
-    byRoom: 'Filter by type', noProducts: 'Pieces for this style are being updated. Visit our showroom at 67 Xuan Thuy, Thao Dien to see them in person.',
-    ctaLabel: 'Book a showroom visit', ctaKicker: 'Thao Dien showroom', ctaA: 'See the ', ctaText: 'Book a visit and we will prepare matching pieces plus wood, paint and fabric samples for you to choose from.', hours: 'Address & opening hours',
+    byRoom: 'Filter by type', noProducts: 'Pieces for this style are being updated. Visit our showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City to see them in person.',
+    ctaLabel: 'Book a showroom visit', ctaKicker: 'An Khanh showroom', ctaA: 'See the ', ctaText: 'Book a visit and we will prepare matching pieces plus wood, paint and fabric samples for you to choose from.', hours: 'Address & opening hours',
     moreKicker: 'Explore more', moreA: 'Other ', moreEm: 'styles', moreB: '',
   },
 } satisfies Record<Locale, unknown>;

@@ -18,8 +18,8 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
 const COPY = {
-  vi: { home: 'Trang chủ', collections: 'Bộ sưu tập', empty: 'Các mẫu của bộ sưu tập đang được cập nhật. Ghé showroom 67 Xuân Thủy, Thảo Điền để xem trực tiếp.' },
-  en: { home: 'Home', collections: 'Collections', empty: 'Pieces in this collection are being updated. Visit our showroom at 67 Xuan Thuy, Thao Dien to see them in person.' },
+  vi: { home: 'Trang chủ', collections: 'Bộ sưu tập', empty: 'Các mẫu của bộ sưu tập đang được cập nhật. Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để xem trực tiếp.' },
+  en: { home: 'Home', collections: 'Collections', empty: 'Pieces in this collection are being updated. Visit our showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City to see them in person.' },
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

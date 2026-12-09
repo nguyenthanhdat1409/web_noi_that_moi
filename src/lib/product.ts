@@ -37,8 +37,6 @@ export type CardProduct = ProductCard & {
   priceFrom?: boolean;
   /** Mã tình trạng: in-stock | new | made-to-order. */
   availability?: string;
-  /** Ảnh thứ hai (hover trên thẻ); không có = giữ ảnh chính. */
-  img2?: string;
   /** object-position theo tiêu điểm ảnh (Thư viện media), vd "50% 30%"; không có = giữa. */
   imgPos?: string;
   /** Hết hàng: không còn phiên bản nào bán được (vẫn hiển thị, chỉ tắt nút mua). */

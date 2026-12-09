@@ -192,6 +192,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             )}
           </div>
         </div>
+        {data.picks.length > 0 && (
         <div ref={picksRef} className="hero-picks desk-only">
           <p className="kicker small">{data.picksHeading}</p>
           <div className="hero-picks-row">
@@ -216,6 +217,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             ))}
           </div>
         </div>
+        )}
       </div>
     </section>
   );

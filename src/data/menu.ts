@@ -92,7 +92,8 @@ export const PRODUCT_MENU = {
 
 /**
  * 2. THEO PHÒNG – đúng 5 thẻ ảnh 4:3, không banner.
- * img = tên file trong Media (CMS). null = chưa có ảnh chụp trong không gian thật → ô placeholder.
+ * img = tên file trong Media (CMS). null = chưa có ảnh chụp trong không gian thật → ô trống (chèn ảnh sau).
+ * Nguồn ảnh phòng DUY NHẤT: menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng.
  * Phòng ↔ danh mục loại: ROOM_GROUPS trong src/data/catalog.ts.
  */
 export const ROOM_MENU = {
@@ -102,7 +103,7 @@ export const ROOM_MENU = {
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards'), img: null },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables'), img: 'bed4-1.webp' },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases'), img: null },
-    { slug: 'phong-tho', title: t('Thờ cúng', 'Altar'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets'), img: null },
+    { slug: 'phong-tho', title: t('Phòng thờ', 'Altar room'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets'), img: null },
   ] as { slug: string; title: Text; note: Text; img: string | null }[],
 };
 
@@ -167,10 +168,11 @@ export const COLLECTION_MENU = {
 export const ABOUT_MENU = {
   columns: [
     {
-      key: 'about', title: t("Về Linh's", "About Linh's"),
+      key: 'about', title: t("Linh's Furniture", "Linh's Furniture"),
       items: [
-        { label: t('Câu chuyện', 'Our story'), href: '/ve-chung-toi' },
-        { label: t('Showroom & chỉ đường', 'Showroom & directions'), href: '/lien-he' },
+        // Trang /ve-chung-toi: tên mục khớp nội dung trang (trước là "Câu chuyện").
+        { label: t("Về Linh's", "About Linh's"), href: '/ve-chung-toi' },
+        // "Showroom & chỉ đường" trùng trang /lien-he → chỉ giữ "Liên hệ".
         { label: t('Liên hệ', 'Contact'), href: '/lien-he' },
       ],
     },
@@ -186,20 +188,21 @@ export const ABOUT_MENU = {
   ] as MenuColumnDef[],
   showroom: {
     kicker: t('Showroom', 'Showroom'),
-    title: t('Ghé showroom 67 Xuân Thủy', 'Visit us at 67 Xuan Thuy'),
+    title: t('Ghé showroom 67 Xuân Thuỷ', 'Visit us at 67 Xuan Thuy'),
     link: t('Xem đường đi', 'Get directions'),
     href: '/lien-he',
     img: '/images/hero.webp',
   },
   brandsLabel: t('Thương hiệu khác', 'Other brands'),
   /** Điện thoại: 1 danh sách phẳng theo thứ tự này (cột.vị-trí của mục ở trên), không lặp dữ liệu. */
-  mobileOrder: ['about.0', 'about.1', 'support.0', 'support.1', 'support.2', 'support.3', 'about.2'],
+  mobileOrder: ['about.0', 'support.0', 'support.1', 'support.2', 'support.3', 'about.1'],
 };
 
 // ---- Dữ liệu đã dựng (src/lib/menu.ts → Header). Thuần, serializable. ----
 export type MenuLink = { label: string; href: string };
 export type MenuColumn = { key: string; title: string; href?: string; items: MenuLink[] };
-export type RoomCard = { href: string; title: string; note: string; img: string | null };
+/** img = ảnh thẻ menu, imgCard = ô "Chọn theo phòng" (trang chủ), imgLarge = hero trang phòng. null = chưa có ảnh → ô trống. */
+export type RoomCard = { href: string; title: string; note: string; img: string | null; imgCard: string | null; imgLarge: string | null };
 export type MenuFeature = { kicker: string; title: string; href: string; img: string } | null;
 export type HeaderMenu = {
   topbar: string;
@@ -238,7 +241,7 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
     },
     rooms: {
       all: link(ROOM_MENU.all, locale),
-      rooms: ROOM_MENU.rooms.map((r) => ({ href: `/${r.slug}`, title: pick(r.title, locale), note: pick(r.note, locale), img: null })),
+      rooms: ROOM_MENU.rooms.map((r) => ({ href: `/${r.slug}`, title: pick(r.title, locale), note: pick(r.note, locale), img: null, imgCard: null, imgLarge: null })),
     },
     collections: {
       all: link(COLLECTION_MENU.all, locale),

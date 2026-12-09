@@ -10,6 +10,7 @@ import * as migration_20261203_034433_footer_moit_logo from './20261203_034433_f
 import * as migration_20261207_090000_catalog_categories_cr from './20261207_090000_catalog_categories_cr';
 import * as migration_20261208_044114_home_rooms_cr from './20261208_044114_home_rooms_cr';
 import * as migration_20261208_071541_menu_header_cr from './20261208_071541_menu_header_cr';
+import * as migration_20261208_160230_content_fixes from './20261208_160230_content_fixes';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261208_071541_menu_header_cr.up,
     down: migration_20261208_071541_menu_header_cr.down,
-    name: '20261208_071541_menu_header_cr'
+    name: '20261208_071541_menu_header_cr',
+  },
+  {
+    up: migration_20261208_160230_content_fixes.up,
+    down: migration_20261208_160230_content_fixes.down,
+    name: '20261208_160230_content_fixes'
   },
 ];

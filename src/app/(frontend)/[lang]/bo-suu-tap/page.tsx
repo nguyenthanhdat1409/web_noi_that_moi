@@ -13,7 +13,7 @@ const COPY = {
   vi: {
     title: 'Bộ sưu tập',
     metaTitle: "Bộ sưu tập Nội thất Gỗ – Dòng thiết kế & Phong cách | Linh's Furniture",
-    description: 'Dòng thiết kế Phản Nan, Chân Xéo, Tay Nắm Đồng, Tủ sơn màu và các phong cách Đông Dương, Đương đại, Mộc mạc, Tối giản – nội thất gỗ tự nhiên tại Thảo Điền, Quận 2.',
+    description: 'Dòng thiết kế Phản Nan, Chân Xéo, Tay Nắm Đồng, Tủ sơn màu và các phong cách Đông Dương, Đương đại, Mộc mạc, Tối giản – nội thất gỗ tự nhiên tại Phường An Khánh, TP.HCM.',
     intro: 'Những món đồ cùng một tinh thần thiết kế, dễ phối đồng bộ cho cả căn nhà.',
     lines: 'Dòng thiết kế',
     styles: 'Phong cách',
@@ -24,7 +24,7 @@ const COPY = {
   en: {
     title: 'Collections',
     metaTitle: "Solid-Wood Furniture Collections – Design Lines & Styles | Linh's Furniture",
-    description: 'Slatted, splayed-leg, brass-handle and painted-cabinet design lines plus Indochine, contemporary, rustic and minimalist styles – solid-wood furniture in Thao Dien, District 2.',
+    description: 'Slatted, splayed-leg, brass-handle and painted-cabinet design lines plus Indochine, contemporary, rustic and minimalist styles – solid-wood furniture in An Khanh Ward, Ho Chi Minh City.',
     intro: 'Pieces that share one design spirit, easy to pair across your whole home.',
     lines: 'Design lines',
     styles: 'Styles',

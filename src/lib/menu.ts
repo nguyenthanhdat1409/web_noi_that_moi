@@ -93,12 +93,13 @@ export function visibleCollectionColumns(counts: Map<string, number>, locale: Lo
     .filter((c): c is MenuColumn => !!c && c.items.length > 0);
 }
 
-async function roomImages(payload: any): Promise<Map<string, string>> {
+type RoomImgs = { img: string; imgCard: string; imgLarge: string };
+async function roomImages(payload: any): Promise<Map<string, RoomImgs>> {
   const files = ROOM_MENU.rooms.map((r) => r.img).filter((f): f is string => !!f);
-  const out = new Map<string, string>();
+  const out = new Map<string, RoomImgs>();
   if (!files.length) return out;
   const res = await payload.find({ collection: 'media', depth: 0, limit: files.length, pagination: false, where: { filename: { in: files } } });
-  for (const m of res.docs as Doc[]) out.set(String(m.filename), mediaUrl(m, 'thumbnail'));
+  for (const m of res.docs as Doc[]) out.set(String(m.filename), { img: mediaUrl(m, 'thumbnail'), imgCard: mediaUrl(m, 'card'), imgLarge: mediaUrl(m, 'large') });
   return out;
 }
 
@@ -120,7 +121,9 @@ export const getHeaderMenu = cache(async (locale: Locale = 'vi'): Promise<Header
         ...base.rooms,
         rooms: base.rooms.rooms.map((r, i) => {
           const file = ROOM_MENU.rooms[i].img;
-          return { ...r, img: (file && imgs.get(file)) || null };
+          const m = file ? imgs.get(file) : undefined;
+          // Không tìm thấy file trong Media → để trống, không thay bằng ảnh khác.
+          return { ...r, img: m?.img || null, imgCard: m?.imgCard || null, imgLarge: m?.imgLarge || null };
         }),
       },
       collections: { ...base.collections, columns: visibleCollectionColumns(counts, locale), feature },
