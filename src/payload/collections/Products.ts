@@ -1,6 +1,6 @@
 import { moneyComponents } from '../fields/money';
 import type { CollectionConfig, Field } from 'payload';
-import { adminFieldOnly, isAdmin, publishedOrLoggedIn } from '../access';
+import { adminFieldOnly, isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access';
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
 import { seoGroup, slugField } from '../fields/slug';
 import { productDerivedBeforeChange } from '../hooks/productDerived';
@@ -42,6 +42,9 @@ const derivedFields: Field[] = [
   { name: 'priceMax', type: 'number', index: true, admin: { hidden: true } },
   { name: 'hasPrice', type: 'checkbox', index: true, admin: { hidden: true } },
   { name: 'inStockAny', type: 'checkbox', index: true, admin: { hidden: true } },
+  // Sắp xếp "Hàng mới" (nhãn Mới về lên đầu) / "Giảm giá" (đang giảm giá lên đầu).
+  { name: 'isNew', type: 'checkbox', index: true, admin: { hidden: true } },
+  { name: 'onSale', type: 'checkbox', index: true, admin: { hidden: true } },
   { name: 'searchText', type: 'text', admin: { hidden: true } },
 ];
 
@@ -96,10 +99,12 @@ export const Products: CollectionConfig = {
     maxPerDoc: 30,
   },
   trash: true,
+  // Sửa nội dung sản phẩm (ảnh, mô tả, danh mục…): mọi tài khoản đăng nhập (Quản trị + Nhân viên bán hàng).
+  // Giá / giá KM / tồn kho vẫn chỉ Quản trị (priceAccess ở cấp field); tạo mới + xoá: chỉ Quản trị.
   access: {
     read: publishedOrLoggedIn,
     create: isAdmin,
-    update: isAdmin,
+    update: isLoggedIn,
     delete: isAdmin,
   },
   fields: [

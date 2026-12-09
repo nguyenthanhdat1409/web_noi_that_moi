@@ -1956,3 +1956,12 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .new-rail > .pcell { flex-basis: 43%; }
 }
 @media (max-width: 374px) { .topbar { font-size: 11.5px; } .topbar-line { padding: 9px 0; } }
+
+/* ===== Thẻ sản phẩm đồng đều (bug sheet STT 17): nội dung dài / ngắn vẫn thẳng hàng ===== */
+.pcell-name .card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.pcell-name { min-height: calc(2 * 1.35em); }
+.pcell .pcell-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Giá: khung cố định 2 dòng (giá gốc gạch ngang + "Giá từ" xuống dòng nếu cần), canh đáy. */
+.pcell-foot .price, .pcell-foot .price-contact { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-end; column-gap: 8px; min-height: 2.9em; }
+.pcell-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+.pcell-cart-space { display: block; height: 52px; }

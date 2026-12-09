@@ -1,5 +1,5 @@
 // Chỉ dùng ở server. Dựng menu header từ cấu hình src/data/menu.ts + vài số liệu lúc chạy:
-//   - ảnh thẻ "Theo phòng" (Media theo tên file),
+//   - ảnh phòng (CMS: Menu điều hướng → "Phòng: ảnh & danh mục"),
 //   - ẩn mục Bộ sưu tập có < MENU_MIN_PRODUCTS sản phẩm; nhóm "Dòng thiết kế" ẩn khi < DESIGN_LINES_MIN dòng,
 //   - ảnh "Mới về" mới nhất cho cột ảnh của Bộ sưu tập.
 // Lỗi CMS / DB → staticMenu() (không ảnh, chỉ Phong cách trong Bộ sưu tập).
@@ -9,7 +9,6 @@ import {
   COLLECTION_MENU,
   DESIGN_LINES_MIN,
   MENU_MIN_PRODUCTS,
-  ROOM_MENU,
   STATUS_LINKS,
   column,
   pick,
@@ -19,7 +18,7 @@ import {
   type MenuColumn,
   type MenuFeature,
 } from '@/data/menu';
-import { getPayloadClient, mediaUrl, warn, type Locale } from './cms';
+import { getNavigationData, getPayloadClient, warn, type Locale } from './cms';
 import { EMPTY_FILTERS, buildProductWhere } from './catalog/filters';
 import { searchProducts } from './catalog/search';
 
@@ -94,13 +93,10 @@ export function visibleCollectionColumns(counts: Map<string, number>, locale: Lo
 }
 
 type RoomImgs = { img: string; imgCard: string; imgLarge: string };
-async function roomImages(payload: any): Promise<Map<string, RoomImgs>> {
-  const files = ROOM_MENU.rooms.map((r) => r.img).filter((f): f is string => !!f);
-  const out = new Map<string, RoomImgs>();
-  if (!files.length) return out;
-  const res = await payload.find({ collection: 'media', depth: 0, limit: files.length, pagination: false, where: { filename: { in: files } } });
-  for (const m of res.docs as Doc[]) out.set(String(m.filename), { img: mediaUrl(m, 'thumbnail'), imgCard: mediaUrl(m, 'card'), imgLarge: mediaUrl(m, 'large') });
-  return out;
+/** Ảnh phòng do admin đặt (Menu điều hướng → "Phòng: ảnh & danh mục"), theo đường dẫn phòng. */
+async function roomImages(locale: Locale): Promise<Map<string, RoomImgs>> {
+  const { mega } = await getNavigationData(locale);
+  return new Map(mega.map((g) => [g.href.replace(/\/$/, ''), { img: g.img, imgCard: g.imgCard || '', imgLarge: g.imgLarge || '' }]));
 }
 
 async function newArrivalFeature(locale: Locale): Promise<MenuFeature> {
@@ -114,15 +110,14 @@ export const getHeaderMenu = cache(async (locale: Locale = 'vi'): Promise<Header
   const base = staticMenu(locale);
   try {
     const payload = await getPayloadClient();
-    const [counts, imgs, feature] = await Promise.all([collectionCounts(payload, locale), roomImages(payload), newArrivalFeature(locale)]);
+    const [counts, imgs, feature] = await Promise.all([collectionCounts(payload, locale), roomImages(locale), newArrivalFeature(locale)]);
     return {
       ...base,
       rooms: {
         ...base.rooms,
-        rooms: base.rooms.rooms.map((r, i) => {
-          const file = ROOM_MENU.rooms[i].img;
-          const m = file ? imgs.get(file) : undefined;
-          // Không tìm thấy file trong Media → để trống, không thay bằng ảnh khác.
+        rooms: base.rooms.rooms.map((r) => {
+          const m = imgs.get(r.href);
+          // Admin chưa đặt ảnh → để trống, không thay bằng ảnh khác.
           return { ...r, img: m?.img || null, imgCard: m?.imgCard || null, imgLarge: m?.imgLarge || null };
         }),
       },

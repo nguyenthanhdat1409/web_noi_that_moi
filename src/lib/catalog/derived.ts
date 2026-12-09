@@ -6,13 +6,14 @@ import { variantPriceParts } from '../product';
 
 type Num = number | null | undefined;
 export type DerivedInput = {
+  availability?: string | null;
   price?: Num;
   salePrice?: Num;
   stock?: Num;
   variants?: { price?: Num; salePrice?: Num; inStock?: boolean | null; stock?: Num }[] | null;
 };
 
-export type Derived = { priceMin: number | null; priceMax: number | null; hasPrice: boolean; inStockAny: boolean };
+export type Derived = { priceMin: number | null; priceMax: number | null; hasPrice: boolean; inStockAny: boolean; isNew: boolean; onSale: boolean };
 
 const sellable = (inStock: boolean | null | undefined, stock: Num) => inStock !== false && (typeof stock !== 'number' || stock > 0);
 
@@ -30,6 +31,10 @@ export function computeDerived(doc: DerivedInput): Derived {
     priceMax: valid.length ? Math.max(...valid) : null,
     hasPrice: valid.length > 0,
     inStockAny: variants.length ? variants.some((v) => sellable(v.inStock, v.stock)) : sellable(true, doc.stock),
+    // Nhãn "Mới về" trên thẻ sản phẩm.
+    isNew: doc.availability === 'new',
+    // Cùng điều kiện với bộ lọc "Đang giảm giá" (src/lib/catalog/filters.ts): có giá KM ở sản phẩm hoặc biến thể.
+    onSale: (typeof doc.salePrice === 'number' && doc.salePrice > 0) || variants.some((v) => typeof v.salePrice === 'number' && v.salePrice > 0),
   };
 }
 

@@ -3,7 +3,7 @@ import { buildSearchText, computeDerived } from './derived';
 
 describe('computeDerived', () => {
   it('sản phẩm không biến thể: giá KM, tồn kho', () => {
-    expect(computeDerived({ price: 10_000_000, salePrice: 8_000_000, stock: 2 })).toEqual({ priceMin: 8_000_000, priceMax: 8_000_000, hasPrice: true, inStockAny: true });
+    expect(computeDerived({ price: 10_000_000, salePrice: 8_000_000, stock: 2 })).toEqual({ priceMin: 8_000_000, priceMax: 8_000_000, hasPrice: true, inStockAny: true, isNew: false, onSale: true });
     expect(computeDerived({ price: 10_000_000, stock: 0 }).inStockAny).toBe(false);
     expect(computeDerived({}).hasPrice).toBe(false);
     expect(computeDerived({}).inStockAny).toBe(true); // không theo dõi tồn kho = còn bán
@@ -18,7 +18,9 @@ describe('computeDerived', () => {
         { stock: 3 },
       ],
     });
-    expect(d).toEqual({ priceMin: 15_000_000, priceMax: 20_000_000, hasPrice: true, inStockAny: true });
+    expect(d).toEqual({ priceMin: 15_000_000, priceMax: 20_000_000, hasPrice: true, inStockAny: true, isNew: false, onSale: true });
+    // Nhãn "Mới về" / không có giá KM.
+    expect(computeDerived({ availability: 'new', price: 1 })).toMatchObject({ isNew: true, onSale: false });
     expect(computeDerived({ variants: [{ inStock: false }, { stock: 0 }] }).inStockAny).toBe(false);
   });
 });

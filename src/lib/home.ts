@@ -1,7 +1,7 @@
 // Chỉ dùng ở server. Khối trang chủ từ CMS → khối hiển thị (CR trang chủ 12/2026):
 //   - "Sản phẩm nổi bật" chế độ "Mới về" → newArrivals (sản phẩm có nhãn "Mới về", mới nhất trước; không có → ẩn).
 //   - "Không gian" (spaces) → rooms: lưới "Chọn theo phòng", dữ liệu lấy từ CÙNG cấu hình menu "Theo phòng" (src/data/menu.ts).
-//   - Ẩn hẳn "Bộ sưu tập nổi bật" và "Về Linh's" (HIDDEN_ON_HOME bên dưới).
+//   - Ẩn hẳn một số khối (HIDDEN_ON_HOME bên dưới).
 // Thứ tự khối vẫn do admin sắp trong CMS (Trang chủ → Bố cục).
 import { NEW_ARRIVALS_DEFAULT, type HomeSection, type RoomCardData } from '@/data/home';
 import { getHomeSections, type Locale } from './cms';
@@ -15,9 +15,11 @@ const NEW_LIMIT = 8;
  * Khối KHÔNG hiển thị trên trang chủ (yêu cầu 12/2026), dù vẫn còn trong CMS:
  *   - "Bộ sưu tập nổi bật" (featuredCollections)
  *   - "Về Linh's" – "Giữ nét đẹp nhà Việt xưa, vừa vặn căn hộ hôm nay" (brandStory)
+ *   - "Phong cách nội thất" (styles) – bug sheet STT 19
+ *   - "Cảm hứng – Không gian sống" (journal) – bug sheet STT 19
  * Muốn hiện lại: bỏ loại khối khỏi danh sách này.
  */
-const HIDDEN_ON_HOME: ReadonlySet<HomeSection['type']> = new Set(['featuredCollections', 'brandStory']);
+const HIDDEN_ON_HOME: ReadonlySet<HomeSection['type']> = new Set(['featuredCollections', 'brandStory', 'styles', 'journal']);
 
 export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}): Promise<HomeSection[]> {
   const sections = await getHomeSections({ draft, locale });

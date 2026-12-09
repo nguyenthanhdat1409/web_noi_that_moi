@@ -46,10 +46,11 @@ export default function ProductCell({ p, priority }: { p: CardProduct | BaseCard
           <CameraGlyph />
         </Link>
       )}
-      <h3 className="pcell-name">
+      {/* Tên tối đa 2 dòng, mã · chất liệu 1 dòng (dài thì "…", rê chuột xem đủ) → các thẻ cùng hàng thẳng hàng. */}
+      <h3 className="pcell-name" title={p.name}>
         <Link href={p.href} className="card-title">{p.name}</Link>
       </h3>
-      <p className="muted small">{[p.code, p.material].filter(Boolean).join(' · ')}</p>
+      <p className="muted small pcell-meta" title={[p.code, p.material].filter(Boolean).join(' · ')}>{[p.code, p.material].filter(Boolean).join(' · ')}</p>
       <div className="pcell-foot">
         <CardPrice p={p} />
         <Link href={p.href} className="link-more small">{t.common.viewDetails}</Link>
@@ -61,6 +62,8 @@ export default function ProductCell({ p, priority }: { p: CardProduct | BaseCard
           <span>{t.common.soldOutNote}</span>
         </button>
       )}
+      {/* Thẻ không có nút giỏ hàng (giá "Liên hệ"): giữ chỗ để "Xem chi tiết →" thẳng hàng với thẻ bên cạnh. */}
+      {fromCms && !((p.price && !soldOut) || soldOut) && <span className="pcell-cart-space" aria-hidden="true" />}
     </article>
   );
 }
