@@ -105,7 +105,7 @@ describe('productSort', () => {
     // "Hàng mới": nhãn Mới về lên đầu, rồi mới nhất; "Giảm giá": đang giảm giá lên đầu.
     expect(productSort('newest')).toEqual(['-isNew', '-createdAt']);
     expect(productSort('sale')[0]).toBe('-onSale');
-    expect(productSort('popular')[0]).toBe('-popularity');
+    expect(productSort('popular').slice(0, 2)).toEqual(['-bestSeller', '-popularity']);
     expect(productSort('recommended')[0]).toBe('sortOrder');
   });
 });

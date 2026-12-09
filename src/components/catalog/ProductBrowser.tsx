@@ -9,7 +9,7 @@ import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/cata
 import type { Facets } from '@/lib/catalog/search';
 import type { CardProduct } from '@/lib/product';
 import PriceRange from './PriceRange';
-import { useProductQuery, type ProductPage } from './useProductQuery';
+import { useProductQuery, type ProductPage, type ProductPresets } from './useProductQuery';
 
 const statusLabel = (key: string, locale: string) => {
   const s = STATUS_LINKS.find((x) => x.key === key);
@@ -25,6 +25,8 @@ type Props = {
   facets: Facets;
   /** Kết quả mặc định (không lọc) render sẵn ở server → hiện ngay, tốt cho SEO. */
   initial: ProductPage | null;
+  /** Trang 1 tính sẵn cho các lối tắt sắp xếp (Hàng mới / Bán chạy / Giảm giá). */
+  presets?: ProductPresets;
   /** Gợi ý khi không có kết quả. */
   suggestions?: CardProduct[];
   /** Hàng chọn nhanh theo loại (trang phòng): bấm → lọc theo danh mục + cuộn tới lưới. */
@@ -35,11 +37,11 @@ type Props = {
 const AVAIL_FILTERS = ['in-stock', 'made-to-order', 'new'] as const;
 
 /** Danh sách sản phẩm có bộ lọc (sidebar trên desktop, drawer trên mobile), sắp xếp, "Xem thêm". */
-export default function ProductBrowser({ scope, facets, initial, suggestions = [], quickCats = false }: Props) {
+export default function ProductBrowser({ scope, facets, initial, presets, suggestions = [], quickCats = false }: Props) {
   const t = useT();
   const tf = t.filters;
   const locale = useLocale();
-  const { filters, data, status, update, loadMore, retry } = useProductQuery({ scope, initial });
+  const { filters, data, status, update, loadMore, retry } = useProductQuery({ scope, initial, presets });
   const [drawer, setDrawer] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
