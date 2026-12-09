@@ -9,17 +9,23 @@ import type { CardProduct } from '@/lib/product';
 export type ProductPage = { items: CardProduct[]; total: number; page: number; hasMore: boolean };
 type Status = 'idle' | 'loading' | 'loading-more' | 'error';
 
-export function useProductQuery({ scope, initial }: { scope?: string; initial: ProductPage | null }) {
+/** Kết quả trang 1 tính sẵn ở server, theo query string (vd. "sort=newest"); "" = mặc định. */
+export type ProductPresets = Record<string, ProductPage>;
+
+export function useProductQuery({ scope, initial, presets }: { scope?: string; initial: ProductPage | null; presets?: ProductPresets }) {
   const locale = useLocale();
   const pathname = usePathname();
   const sp = useSearchParams();
   const qs = sp?.toString() ?? '';
   const filters = useMemo(() => parseFilters(new URLSearchParams(qs)), [qs]);
+  // Trang 1 đã có sẵn từ server (mặc định hoặc lối tắt Hàng mới / Bán chạy / Giảm giá) → hiện ngay, không chờ tải.
+  const seedOf = (f: Filters): ProductPage | null =>
+    f.page !== 1 ? null : isDefaultQuery(f) ? initial : (presets?.[serializeFilters(f)] ?? null);
 
-  const [data, setData] = useState<ProductPage | null>(() => (isDefaultQuery(filters) && filters.page === 1 ? initial : null));
-  const [status, setStatus] = useState<Status>(() => (isDefaultQuery(filters) && filters.page === 1 && initial ? 'idle' : 'loading'));
+  const [data, setData] = useState<ProductPage | null>(() => seedOf(filters));
+  const [status, setStatus] = useState<Status>(() => (seedOf(filters) ? 'idle' : 'loading'));
   const [nonce, setNonce] = useState(0);
-  const skipFetchFor = useRef<string | null>(isDefaultQuery(filters) && filters.page === 1 && initial ? serializeFilters(filters) : null);
+  const skipFetchFor = useRef<string | null>(seedOf(filters) ? serializeFilters(filters) : null);
 
   const apiUrl = useCallback(
     (f: Filters, mode: 'upto' | 'only') => {
@@ -39,8 +45,9 @@ export function useProductQuery({ scope, initial }: { scope?: string; initial: P
       skipFetchFor.current = null;
       return;
     }
-    if (isDefaultQuery(filters) && filters.page === 1 && initial && nonce === 0) {
-      setData(initial);
+    const seed = nonce === 0 ? seedOf(filters) : null;
+    if (seed) {
+      setData(seed);
       setStatus('idle');
       return;
     }

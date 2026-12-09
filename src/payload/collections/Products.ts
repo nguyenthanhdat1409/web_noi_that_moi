@@ -139,6 +139,17 @@ export const Products: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'bestSeller',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      label: { vi: 'Bán chạy', en: 'Best seller' },
+      admin: {
+        position: 'sidebar',
+        description: { vi: 'Đánh dấu để sản phẩm đứng đầu khi khách chọn "Bán chạy" (menu Sản phẩm / sắp xếp).', en: 'Shown first when customers pick "Best sellers".' },
+      },
+    },
+    {
       name: 'sortOrder',
       type: 'number',
       defaultValue: 0,

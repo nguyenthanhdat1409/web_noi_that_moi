@@ -6,6 +6,8 @@ export const SORTS = ['recommended', 'newest', 'price-asc', 'price-desc', 'popul
 export type SortKey = (typeof SORTS)[number];
 export const DEFAULT_SORT: SortKey = 'recommended';
 export const PAGE_SIZE = 24;
+/** Lối tắt trong menu Sản phẩm (Hàng mới · Bán chạy · Giảm giá): trang /san-pham tính sẵn kết quả ở server để hiện đúng thứ tự ngay. */
+export const SHORTCUT_SORTS: SortKey[] = ['newest', 'popular', 'sale'];
 export const MAX_PAGE = 20;
 
 /** Tình trạng hàng (trường "availability" của sản phẩm = nhãn trên thẻ sản phẩm). */
@@ -169,9 +171,9 @@ export function productSort(sort: SortKey): string[] {
       return ['-hasPrice', 'priceMin', 'sortOrder'];
     case 'price-desc':
       return ['-hasPrice', '-priceMin', 'sortOrder'];
-    // "Bán chạy": bán nhiều nhất (cộng dồn theo đơn web) lên đầu.
+    // "Bán chạy": sản phẩm admin đánh dấu "Bán chạy" lên đầu, rồi bán nhiều nhất (cộng dồn theo đơn web).
     case 'popular':
-      return ['-popularity', '-featured', 'sortOrder'];
+      return ['-bestSeller', '-popularity', '-featured', 'sortOrder', '-createdAt'];
     default:
       return ['sortOrder', '-createdAt'];
   }
