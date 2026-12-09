@@ -28,6 +28,7 @@ import { VnDateCell as VnDateCell_a36985dde724612df89abac878415e93 } from '../..
 import { ProductImportBar as ProductImportBar_d4b7fa36d3e377601789d08cacbdbb97 } from '../../../payload/components/ProductImportHelp'
 import { ProductsListView as ProductsListView_3a223b2f2362bf15ca30d41e8db3ce5a } from '../../../payload/components/products/ProductsListView'
 import { ProductImportHelp as ProductImportHelp_d4b7fa36d3e377601789d08cacbdbb97 } from '../../../payload/components/ProductImportHelp'
+import { ParentCategoryCell as ParentCategoryCell_a8a4a291207cd68e6c87569c2674365e } from '../../../payload/components/admin/ParentCategoryCell'
 import { ListColumnLabel as ListColumnLabel_b81851b2e93cab76d4cce90606f72c9d } from '../../../payload/components/admin/ListColumnLabel'
 import { EmailPreview as EmailPreview_99fc2e68671d2f4f6830489e491c5016 } from '../../../payload/components/EmailPreview'
 import { EmailStatusCell as EmailStatusCell_505c807d4f25119cf8c968165500bf8d } from '../../../payload/components/EmailStatusCell'
@@ -79,6 +80,7 @@ export const importMap = {
   "/payload/components/ProductImportHelp#ProductImportBar": ProductImportBar_d4b7fa36d3e377601789d08cacbdbb97,
   "/payload/components/products/ProductsListView#ProductsListView": ProductsListView_3a223b2f2362bf15ca30d41e8db3ce5a,
   "/payload/components/ProductImportHelp#ProductImportHelp": ProductImportHelp_d4b7fa36d3e377601789d08cacbdbb97,
+  "/payload/components/admin/ParentCategoryCell#ParentCategoryCell": ParentCategoryCell_a8a4a291207cd68e6c87569c2674365e,
   "/payload/components/admin/ListColumnLabel#ListColumnLabel": ListColumnLabel_b81851b2e93cab76d4cce90606f72c9d,
   "/payload/components/EmailPreview#EmailPreview": EmailPreview_99fc2e68671d2f4f6830489e491c5016,
   "/payload/components/EmailStatusCell#EmailStatusCell": EmailStatusCell_505c807d4f25119cf8c968165500bf8d,
