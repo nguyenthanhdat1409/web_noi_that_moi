@@ -66,7 +66,7 @@ export default function QuickAdd({ productId, name }: { productId: string; name:
     <>
       <button type="button" className="pcell-cart" onClick={onClick} disabled={loading} aria-label={`${t.addToCart}: ${name}`} aria-busy={loading}>
         {loading ? <span className="spinner" aria-hidden="true" /> : <Icon name="bag" size={16} />}
-        <span>{loading ? t.adding : t.addToCart}</span>
+        <span className="pcell-cart-label">{loading ? t.adding : t.addToCart}</span>
         {inCartQty > 0 && <span className="pcell-cart-n" aria-hidden="true">{inCartQty}</span>}
       </button>
       {error && <p className="pcell-cart-err xsmall" role="alert">{error}</p>}
