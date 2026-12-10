@@ -1,45 +1,68 @@
 import Image from 'next/image';
-import Link from '@/components/i18n/Link';
-import { FOOTER, HOURS_TEXT, SITE, type FooterData, type Site } from '@/data/site';
+import { BRAND_LINKS, FOOTER, HOURS_TEXT, SITE, type BrandLink, type FooterData, type Site } from '@/data/site';
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import Icon from './Icon';
-import { hoursLines } from '@/lib/hours';
+import { compactHours } from '@/lib/hours';
+import FooterNav from './FooterNav';
 
 const SOCIAL_ICON: Record<string, string> = { facebook: 'fb', instagram: 'ig' };
 const SOCIAL_TEXT: Record<string, string> = { zalo: 'Z', tiktok: 'TT', youtube: 'YT', pinterest: 'P' };
 
-type Props = { site?: Site; hoursText?: string; footer?: FooterData; locale?: Locale };
+type Props = { site?: Site; hoursText?: string; footer?: FooterData; locale?: Locale; brands?: BrandLink[] };
 
-export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = FOOTER, locale = 'vi' }: Props) {
+export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = FOOTER, locale = 'vi', brands = BRAND_LINKS }: Props) {
   const t = getDict(locale).footer;
   const year = new Date().getFullYear();
   const legal = footer.copyright
     ? footer.copyright.replace(/\{year\}/g, String(year))
     : `${site.company} · ${t.taxId} ${site.taxId} · © 2016 – ${year} ${site.name}`;
+  const hours = compactHours(hoursText);
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
-        <div>
+        <div className="footer-brand">
           <Image src="/images/logo.png" alt="Linh's Furniture" width={177} height={30} />
           <p className="footer-about">{footer.about}</p>
           <div className="social">
             {footer.social.map((l) => (
-              <a key={`${l.platform}-${l.url}`} href={l.url} aria-label={l.label} className="icon-btn bordered">
+              <a key={`${l.platform}-${l.url}`} href={l.url} aria-label={l.label} className="icon-btn bordered" target="_blank" rel="noopener">
                 {SOCIAL_ICON[l.platform] ? <Icon name={SOCIAL_ICON[l.platform]} size={18} /> : <span aria-hidden="true">{SOCIAL_TEXT[l.platform] ?? l.platform.slice(0, 2).toUpperCase()}</span>}
               </a>
             ))}
           </div>
         </div>
-        {footer.columns.map((c) => (
-          <nav key={c.title} aria-label={c.ariaLabel ?? c.title}><p className="footer-h">{c.title}</p>{c.links.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
-        ))}
-        <div>
+        {/* Showroom: điện thoại nằm ngay dưới thương hiệu, luôn mở; máy tính là cột cuối (CSS order). */}
+        <div className="footer-showroom">
           <p className="footer-h">{t.showroom}</p>
-          <address>{site.address}<br />{hoursLines(hoursText).map((l) => <span key={l}>{l}<br /></span>)}<a href={`tel:${site.phone}`}><b>{site.phoneDisplay}</b></a> {t.callZalo}<br /><a href={`mailto:${site.email}`}>{site.email}</a></address>
-          <a href={site.directions} target="_blank" rel="noopener" className="link-more">{t.directions}</a>
+          <dl className="footer-info">
+            <div><dt>{t.address}</dt><dd className="footer-addr">{site.address}</dd></div>
+            <div><dt>{t.hours}</dt><dd>{hours}</dd></div>
+            <div className="footer-contact">
+              <dt>{t.contact}</dt>
+              <dd>
+                <a href={`tel:${site.phone}`} className="footer-tel"><b>{site.phoneDisplay}</b></a> <span className="footer-tel-note">{t.callZalo}</span><br />
+                <a href={`mailto:${site.email}`} className="footer-mail">{site.email}</a>
+              </dd>
+            </div>
+          </dl>
+          <a href={site.directions} target="_blank" rel="noopener" className="link-more footer-dir">{t.directions}</a>
+          {/* Điện thoại: hai nút cạnh nhau [Gọi] [Chỉ đường] */}
+          <div className="footer-btns">
+            <a href={`tel:${site.phone}`} className="btn btn-primary"><Icon name="phone" size={18} /> {t.call}</a>
+            <a href={site.directions} target="_blank" rel="noopener" className="btn btn-ghost">{t.directionsShort}</a>
+          </div>
         </div>
+        <FooterNav columns={footer.columns} />
       </div>
+      {brands.length > 0 && (
+        <div className="wrap footer-brands">
+          <span className="footer-brands-label">{t.otherBrands}</span>
+          {brands.map((b) => (
+            <a key={b.url} href={b.url} {...(b.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{b.label} <span aria-hidden="true">↗</span></a>
+          ))}
+        </div>
+      )}
       <div className="footer-legal">
         <div className="wrap footer-legal-in">
           <span>{legal}</span>

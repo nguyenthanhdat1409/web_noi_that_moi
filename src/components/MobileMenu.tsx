@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { HeaderMenu, MenuLink, RoomCard } from '@/data/menu';
 import type { BrandLink, Site } from '@/data/site';
 import { useBooking } from './Booking';
-import CmsImage, { CameraGlyph } from './CmsImage';
+import CmsImage from './CmsImage';
 import Icon from './Icon';
 import LanguageSwitcher from './i18n/LanguageSwitcher';
 import { useT } from './i18n/LocaleProvider';
@@ -45,7 +45,7 @@ function AllRow({ l, onClick }: { l: MenuLink; onClick: () => void }) {
 function RoomThumb({ r }: { r: RoomCard }) {
   return (
     <span className="mnav-room-img">
-      {r.img ? <CmsImage src={r.img} alt="" sizes="56px" /> : <span className="room-ph"><CameraGlyph size={18} /></span>}
+      <CmsImage src={r.img ?? ''} alt="" sizes="56px" />
     </span>
   );
 }
@@ -67,9 +67,12 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
     html.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     const opener = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>('.mnav-close')?.focus();
+    // Chỉ trả focus về nút ba gạch khi đóng bằng Esc (bàn phím). Đóng bằng chạm / X / Back: không focus() lại
+    // – tránh vòng viền focus hiện quanh nút sau khi chạm (bug sheet STT 46 C2).
+    let byEsc = false;
+    ref.current?.querySelector<HTMLElement>('.mnav-close')?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); byEsc = true; onClose(); return; }
       if (e.key !== 'Tab' || !ref.current) return;
       const els = [...ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
       if (!els.length) return;
@@ -82,7 +85,8 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
     return () => {
       document.removeEventListener('keydown', onKey);
       [html.style.overflow, document.body.style.overflow] = prev;
-      opener?.focus?.();
+      if (byEsc) opener?.focus?.();
+      else (document.activeElement as HTMLElement | null)?.blur?.();
     };
   }, [onClose]);
 
@@ -142,8 +146,8 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
                       <ul className="mnav-list">
                         {M.rooms.rooms.map((r) => (
                           <li key={r.href}>
-                            <Link href={r.href} className="mnav-room" onClick={go}>
-                              <RoomThumb r={r} />
+                            <Link href={r.href} className={`mnav-room${r.img ? '' : ' mnav-room-noimg'}`} onClick={go}>
+                              {r.img && <RoomThumb r={r} />}
                               <span className="mnav-room-text"><span className="mnav-room-name">{r.title}</span>{r.note && <span className="mnav-room-note">{r.note}</span>}</span>
                             </Link>
                           </li>
@@ -190,8 +194,8 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
 
         <div className="mnav-foot">
           <div className="mnav-actions">
-            <a className="mnav-act" href={`tel:${site.phone}`} aria-label={h.call(site.phoneDisplay)}><Icon name="phone" size={18} /> {h.callShort}</a>
-            <a className="mnav-act" href={site.zalo} target="_blank" rel="noopener"><span className="mnav-zalo" aria-hidden="true">Z</span> {h.zalo}</a>
+            <a className="mnav-act mnav-act-contact" href={`tel:${site.phone}`} aria-label={h.call(site.phoneDisplay)}><Icon name="phone" size={18} /> {h.callShort}</a>
+            <a className="mnav-act mnav-act-contact" href={site.zalo} target="_blank" rel="noopener"><span className="mnav-zalo" aria-hidden="true">Z</span> {h.zalo}</a>
             <LanguageSwitcher className="mnav-lang" onSwitch={go} />
             <button type="button" className="mnav-act mnav-act-primary" onClick={() => { onClose(); booking.open(); }}><Icon name="calendar" size={18} /> {h.bookVisit}</button>
           </div>

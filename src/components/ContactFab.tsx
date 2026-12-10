@@ -53,7 +53,8 @@ export default function ContactFab({ site = SITE }: { site?: Pick<Site, 'zalo' |
 
 /**
  * Bong bóng liên hệ trên điện thoại.
- *   Đóng: viên thuốc xanh "Liên hệ"; cuộn xuống → thu thành nút tròn chỉ icon, cuộn lên / đứng yên 1,5 giây → hiện lại chữ.
+ *   Đóng: viên thuốc xanh "Liên hệ"; cuộn xuống → thu thành nút tròn chỉ còn icon điện thoại, cuộn lên / về đầu trang → hiện lại chữ.
+ *   Bảng menu điện thoại đang mở: bong bóng vẫn nằm góc phải dưới (trên đáy bảng menu), bấm mới xổ Gọi / Zalo.
  *   Mở: "Gọi 0902 317 767" + "Chat Zalo" xếp dọc phía trên, lớp phủ mờ (không khoá cuộn).
  *   Đóng khi: bấm X, bấm ra ngoài, Esc, nút Back (history state), cuộn trang, chọn một lựa chọn.
  */
@@ -99,23 +100,18 @@ function ContactBubble({ site }: { site: Pick<Site, 'zalo' | 'phone' | 'phoneDis
     };
   }, [open, close]);
 
-  // Thu gọn khi cuộn xuống, hiện lại chữ khi cuộn lên hoặc đứng yên ~1,5 giây.
+  // Thu gọn khi cuộn xuống; hiện đủ chữ khi ở gần đầu trang (scrollY < 50) hoặc khi cuộn lên (bug sheet STT 43).
   useEffect(() => {
     let last = window.scrollY;
-    let idle: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       const y = window.scrollY;
+      if (y < 50) { setCompact(false); last = y; return; }
       if (Math.abs(y - last) < 6) return;
-      setCompact(y > last && y > 80);
+      setCompact(y > last);
       last = y;
-      if (idle) clearTimeout(idle);
-      idle = setTimeout(() => setCompact(false), 1500);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (idle) clearTimeout(idle);
-    };
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
@@ -138,7 +134,7 @@ function ContactBubble({ site }: { site: Pick<Site, 'zalo' | 'phone' | 'phoneDis
         aria-label={open ? f.close : f.label}
         onClick={() => (open ? close({ focus: true }) : show())}
       >
-        <Icon name={open ? 'close' : 'phone'} size={20} stroke={open ? 2 : 1.6} />
+        <span className="cbub-icon" aria-hidden="true"><Icon name={open ? 'close' : 'phone'} size={24} stroke={open ? 2 : 1.7} /></span>
         {!open && <span className="cbub-label" aria-hidden="true">{f.label}</span>}
       </button>
     </div>

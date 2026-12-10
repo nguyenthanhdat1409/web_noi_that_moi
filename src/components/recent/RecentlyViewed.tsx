@@ -9,8 +9,11 @@ import { useCards } from '../wishlist/useCards';
 /**
  * "Sản phẩm đã xem gần đây" (tối đa 12, localStorage). Ở trang chi tiết: truyền `currentId` để ghi nhận lượt xem
  * và không hiện chính sản phẩm đó. Sản phẩm đã xoá / ngừng bán bị loại khỏi danh sách.
- * Chỉ render sau khi hydrate và khi có dữ liệu → không đẩy layout lúc tải trang (CLS).
+ * Chỉ render sau khi hydrate và khi có từ 3 sản phẩm → không đẩy layout lúc tải trang (CLS), không còn khối 1 thẻ lẻ loi
+ * (bug sheet STT 44). Cùng kiểu thẻ với carousel "Sản phẩm mới" (điện thoại: cuộn ngang 1 thẻ mỗi lần), không nhãn trạng thái.
  */
+const MIN_SHOWN = 3;
+
 export default function RecentlyViewed({ currentId, limit = 8 }: { currentId?: string; limit?: number }) {
   const t = useT().product;
   const [ids, update] = useIdList(recentStore);
@@ -24,15 +27,15 @@ export default function RecentlyViewed({ currentId, limit = 8 }: { currentId?: s
   const shown = ids.filter((id) => id !== currentId).slice(0, limit);
   const { items } = useCards(mounted ? shown : [], (alive) => update((prev) => pruneIds(prev, [...alive, ...(currentId ? [currentId] : []), ...prev.filter((x) => !shown.includes(x))])));
 
-  if (!mounted || !items.length) return null;
+  if (!mounted || items.length < MIN_SHOWN) return null;
   return (
     <section className="wrap section recent" aria-labelledby="recent-h">
       <div className="section-head split">
         <h2 id="recent-h" className="h2">{t.recentlyViewed}</h2>
         <button type="button" className="link-more small" onClick={() => update((prev) => prev.filter((x) => x === currentId))}>{t.clearRecent}</button>
       </div>
-      <div className="pgrid">
-        {items.map((p) => <ProductCell key={p.id} p={p} />)}
+      <div className="pgrid new-rail recent-rail" role="region" aria-labelledby="recent-h" tabIndex={0}>
+        {items.map((p) => <ProductCell key={p.id} p={p} hideTag sizes="(max-width: 767px) 88vw, (max-width: 1023px) 40vw, 25vw" />)}
       </div>
     </section>
   );
