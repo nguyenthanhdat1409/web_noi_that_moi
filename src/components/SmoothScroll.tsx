@@ -49,7 +49,39 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       lenis?.resize();
       ScrollTrigger.refresh();
     });
-    return () => cancelAnimationFrame(id);
+
+    // Vào trang bằng link có anchor (vd. /#chon-theo-phong từ trang khác – bug sheet STT 52): khi trang đã render và tải xong
+    // (ảnh, font, ScrollTrigger ổn định) đưa mục về đúng vị trí – thử lại vài lần vì khi chuyển trang phía client
+    // URL / nội dung mới có thể cập nhật sau effect này. Dừng nếu người dùng tự cuộn (wheel / chạm / phím).
+    // Vị trí trừ chiều cao header dính nhờ html { scroll-padding-top }.
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let userMoved = false;
+    const stop = () => { userMoved = true; };
+    const align = () => {
+      const hash = window.location.hash;
+      if (userMoved || hash.length < 2) return;
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!el) return;
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - pad) > 8) {
+        lenis?.scrollTo(el, { immediate: true, force: true }); // Lenis đã tự trừ scroll-padding-top
+        if (Math.abs(el.getBoundingClientRect().top - pad) > 8) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      }
+    };
+    const schedule = () => { for (const ms of [150, 500, 1200]) timers.push(setTimeout(align, ms)); };
+    window.addEventListener('wheel', stop, { passive: true, once: true });
+    window.addEventListener('touchstart', stop, { passive: true, once: true });
+    window.addEventListener('keydown', stop, { once: true });
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    return () => {
+      cancelAnimationFrame(id);
+      timers.forEach(clearTimeout);
+      window.removeEventListener('load', schedule);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('keydown', stop);
+    };
   }, [pathname]);
 
   return <>{children}</>;

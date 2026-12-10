@@ -78,6 +78,18 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
   useEffect(() => { panelRef.current = panel; }, [panel]);
   const showByHover = (key: Panel) => { hoverOpenedAt.current = Date.now(); setPanel(key); };
 
+  // Chiều cao thật của header dính → biến CSS --header-h (dùng cho scroll-padding khi cuộn tới anchor, bug sheet STT 52).
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--header-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // Menu điện thoại: mở → thêm 1 mục lịch sử để nút Back của trình duyệt đóng menu (không rời trang).
   const openDrawer = () => {
     hidePanel();
@@ -91,7 +103,8 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
   }, []);
   useEffect(() => {
     if (!drawer) return;
-    const onPop = () => setDrawer(false);
+    // Back đóng bong bóng liên hệ (mục lịch sử riêng) thì vẫn còn trạng thái mnav → giữ menu mở.
+    const onPop = () => { if (!window.history.state?.mnav) setDrawer(false); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [drawer]);
@@ -212,8 +225,9 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
         <div {...megaProps('rooms')}>
           <div className="wrap mega-in">
             <AllLink l={M.rooms.all} onClick={hidePanel} />
-            <div className="mega-grid mega-rooms" style={{ '--cols': M.rooms.rooms.length } as React.CSSProperties}>
-              {M.rooms.rooms.map((r) => (
+            {/* Phòng chưa có ảnh: không hiện ô camera trống, chỉ link chữ bên dưới (bug sheet STT 52). */}
+            <div className="mega-grid mega-rooms">
+              {M.rooms.rooms.filter((r) => r.img).map((r) => (
                 <Link key={r.href} href={r.href} className="mega-room" onClick={hidePanel}>
                   <span className="mega-thumb"><RoomImage r={r} sizes="240px" /></span>
                   <span className="mega-room-name">{r.title}</span>
@@ -221,6 +235,13 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
                 </Link>
               ))}
             </div>
+            {M.rooms.rooms.some((r) => !r.img) && (
+              <ul className="mega-rooms-text">
+                {M.rooms.rooms.filter((r) => !r.img).map((r) => (
+                  <li key={r.href}><Link href={r.href} className="mega-room-link" onClick={hidePanel}>{r.title} <Icon name="right" size={14} stroke={1.8} /></Link></li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 

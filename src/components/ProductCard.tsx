@@ -28,6 +28,7 @@ export default function ProductCell({
   sizes = '(max-width: 760px) 50vw, (max-width: 1280px) 25vw, 300px',
   ariaLabel,
   hideNewTag,
+  hideTag,
 }: {
   p: CardProduct | BaseCard;
   priority?: boolean;
@@ -37,6 +38,8 @@ export default function ProductCell({
   ariaLabel?: string;
   /** Khối "Sản phẩm mới": mọi món đều "Mới về" → không lặp nhãn trên từng thẻ (bug sheet STT 37). */
   hideNewTag?: boolean;
+  /** Không hiện nhãn trạng thái (khối "Sản phẩm đã xem gần đây" – bug sheet STT 44). */
+  hideTag?: boolean;
 }) {
   const locale = useLocale();
   const t = useT();
@@ -47,7 +50,7 @@ export default function ProductCell({
       <div className="pcell-top">
         {soldOut ? (
           <span className="tag tag-out">{t.common.soldOut}</span>
-        ) : hideNewTag && p.status === 'Mới về' ? (
+        ) : hideTag || (hideNewTag && p.status === 'Mới về') ? (
           <span />
         ) : (
           <span className={`tag ${STATUS_TONE[p.status] ?? 'tag-jade'}`}>{statusText(p.status, locale)}</span>

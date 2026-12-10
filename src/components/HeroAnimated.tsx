@@ -21,6 +21,19 @@ export function shortLead(text: string): string {
   return clause ? `${clause}.` : text;
 }
 
+/**
+ * Dòng nhỏ (kicker) trên điện thoại: chỉ giữ ý đầu + "từ <năm>" (bug sheet STT 44),
+ * vd. "Nội thất gỗ · Phường An Khánh, TP.HCM từ 2016" → "Nội thất gỗ · Từ 2016".
+ */
+export function shortKicker(text: string): string {
+  const parts = text.split('·').map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return text;
+  const year = text.match(/\b(từ|since)\s+(\d{4})\b/i);
+  if (!year) return parts[0];
+  const since = year[1].charAt(0).toUpperCase() + year[1].slice(1).toLowerCase();
+  return `${parts[0]} · ${since} ${year[2]}`;
+}
+
 /** Ảnh tuyệt đối (CDN/S3) không qua tối ưu ảnh của Next để khỏi cần cấu hình remotePatterns. */
 const isRemote = (src: string) => /^https?:\/\//.test(src);
 
@@ -198,7 +211,8 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       <div className="wrap hero-in">
         <div className="hero-copy">
           <p ref={kickerRef} className="kicker" style={{ opacity: 0 }}>
-            {data.kicker}
+            <span className="kicker-full">{data.kicker}</span>
+            <span className="kicker-short">{shortKicker(data.kicker)}</span>
           </p>
           <h1 ref={h1Ref} className="display" style={{ opacity: 0 }}>
             {withEm(data.heading)}

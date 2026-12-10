@@ -108,7 +108,7 @@ export default async function RootLayout({ children, params }: Props) {
               <CartProvider locale={locale}>
                 <Header menu={menu} brands={brands} site={site} />
                 <main id="main">{children}</main>
-                <Footer site={site} hoursText={hoursText} footer={footer} locale={locale} />
+                <Footer site={site} hoursText={hoursText} footer={footer} locale={locale} brands={brands} />
                 <ContactFab site={fabSite} />
                 <MiniCart />
               </CartProvider>

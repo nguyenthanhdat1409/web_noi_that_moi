@@ -70,3 +70,16 @@ export const openingHoursSpec = (hours: Hours) =>
 
 /** Chuỗi giờ mở cửa ("Thứ 2 – Thứ 7: … · Chủ nhật: …") → từng dòng, mỗi nhóm ngày một dòng (bug sheet STT 27). */
 export const hoursLines = (text: string) => text.split(/\s*[·•|]\s*|\n/).map((x) => x.trim()).filter(Boolean);
+
+/**
+ * Giờ mở cửa gọn cho footer (bug sheet STT 46, 51):
+ * "Thứ 2 – Thứ 7: 9:00 – 19:00 · Chủ nhật: 9:00 – 18:00" → "T2–T7 9:00–19:00 · CN 9:00–18:00".
+ */
+export const compactHours = (text: string) =>
+  text
+    .replace(/Thứ\s*(\d)/g, 'T$1')
+    .replace(/Chủ\s*nhật/gi, 'CN')
+    .replace(/\s*[–—-]\s*/g, '–')
+    .replace(/:\s+/g, ' ')
+    .replace(/\s*·\s*/g, ' · ')
+    .trim();

@@ -11,6 +11,7 @@ import {
   type BrandStoryData,
   type CollectionsData,
   type CollectionsStripData,
+  type DesignLinesData,
   type NewArrivalsData,
   type RoomsData,
   type JournalData,
@@ -175,7 +176,10 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
     <section className="wrap section">
       <RevealSection>
         <div className="section-head split">
-          <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
+          <div>
+            <p className="kicker accent"><Tr k="home.newKicker" /></p>
+            <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
+          </div>
           <Link href={data.viewAll.href} className="link-more">{data.viewAll.label}</Link>
         </div>
       </RevealSection>
@@ -189,7 +193,10 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
 
 /** "Chọn theo phòng": cùng dữ liệu với menu "Theo phòng"; hàng 2 ô lớn + hàng 3 ô (tự chia khi số phòng khác 5). */
 export function RoomsGrid({ data }: { data: RoomsData }) {
-  const spans = roomSpans(data.rooms.length);
+  // Ô phòng chưa có ảnh thật → ẩn cho tới khi có ảnh (bug sheet STT 44, 52); lưới chia lại theo số ô còn lại.
+  const rooms = data.rooms.filter((r) => r.img);
+  const spans = roomSpans(rooms.length);
+  if (!rooms.length) return null;
   return (
     <section className="wrap section" id="chon-theo-phong">
       <RevealSection>
@@ -202,15 +209,47 @@ export function RoomsGrid({ data }: { data: RoomsData }) {
         </div>
       </RevealSection>
       <div className="room-grid">
-        {data.rooms.map((r, i) => (
+        {rooms.map((r, i) => (
           <Link key={r.href} href={r.href} className={`room-tile${spans[i] === 3 ? ' room-tile-lg' : ''}`} style={{ '--span': spans[i] } as React.CSSProperties}>
             <span className="room-tile-img">
-              {r.img ? <CmsImage src={r.img} alt="" sizes={spans[i] === 3 ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 100vw, 33vw'} /> : <CameraGlyph />}
+              <CmsImage src={r.img} alt="" sizes={i === 0 ? '(max-width: 767px) 100vw, 50vw' : '(max-width: 767px) 50vw, 33vw'} />
             </span>
             <span className="room-tile-text">
               <span className="room-tile-name">{r.title}</span>
               {r.note && <span className="room-tile-note">{r.note}</span>}
               <span className="room-tile-cta"><Tr k="home.view" /> {r.title.toLocaleLowerCase()} <Icon name="right" size={14} stroke={1.8} /></span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * "Dòng thiết kế" (bug sheet STT 45): banner ảnh lớn, chữ xen kẽ trái / phải trên máy tính; điện thoại: ảnh trên, chữ dưới.
+ * Chưa có ảnh bìa → banner chữ trên nền be (không ô camera trống).
+ */
+export function DesignLines({ data }: { data: DesignLinesData }) {
+  return (
+    <section className="wrap section dlines" id="dong-thiet-ke" aria-labelledby="dlines-h">
+      <RevealSection>
+        <div className="section-head">
+          <p className="kicker accent"><Tr k="home.linesKicker" /></p>
+          <h2 className="h2" id="dlines-h"><Tr k="home.linesHeading" /></h2>
+          <p className="muted dlines-sub"><Tr k="home.linesSub" /></p>
+        </div>
+      </RevealSection>
+      <div className="dlines-list">
+        {data.lines.map((l, i) => (
+          <Link key={l.slug} href={l.href} className={`dline${i % 2 ? ' dline-flip' : ''}${l.img ? '' : ' dline-noimg'}`}>
+            <span className="dline-img">
+              {l.img && <CmsImage src={l.img} alt={l.alt} sizes="(max-width: 767px) 100vw, 60vw" />}
+            </span>
+            <span className="dline-text">
+              <span className="dline-name">{l.title}</span>
+              {l.lead && <span className="dline-lead">{l.lead}</span>}
+              <span className="dline-cta"><Tr k="home.linesCta" /> <Icon name="right" size={14} stroke={1.8} /></span>
             </span>
           </Link>
         ))}

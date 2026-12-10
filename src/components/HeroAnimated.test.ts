@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('gsap', () => ({ gsap: { registerPlugin: () => {} } }));
 vi.mock('gsap/ScrollTrigger', () => ({ ScrollTrigger: {} }));
-import { shortLead } from './HeroAnimated';
+import { shortKicker, shortLead } from './HeroAnimated';
 
 describe('shortLead (hero điện thoại, bug sheet STT 32)', () => {
   it('lấy câu đầu, cắt trước dấu gạch', () => {
@@ -10,5 +10,16 @@ describe('shortLead (hero điện thoại, bug sheet STT 32)', () => {
   });
   it('câu ngắn giữ nguyên', () => {
     expect(shortLead('Nội thất gỗ tự nhiên.')).toBe('Nội thất gỗ tự nhiên.');
+  });
+});
+
+describe('shortKicker (dòng nhỏ hero điện thoại, bug sheet STT 44)', () => {
+  it('giữ ý đầu + "Từ <năm>"', () => {
+    expect(shortKicker('Nội thất gỗ · Phường An Khánh, TP.HCM từ 2016')).toBe('Nội thất gỗ · Từ 2016');
+    expect(shortKicker('Wooden furniture · An Khanh, HCMC since 2016')).toBe('Wooden furniture · Since 2016');
+  });
+  it('không có năm → chỉ ý đầu; một ý → giữ nguyên', () => {
+    expect(shortKicker('Nội thất gỗ · Phường An Khánh')).toBe('Nội thất gỗ');
+    expect(shortKicker('Nội thất gỗ')).toBe('Nội thất gỗ');
   });
 });
