@@ -46,7 +46,7 @@ export const PRODUCT_MENU = {
         cat('ban-lam-viec', 'Bàn làm việc', 'Desks'),
         cat('ban-tra-ban-cafe', 'Bàn trà – bàn cafe', 'Coffee tables'),
         cat('ban-console', 'Bàn console', 'Console tables'),
-        cat('ban-goc', 'Bàn bên', 'Side tables'),
+        cat('ban-ben', 'Bàn bên', 'Side tables'),
       ],
     },
     {
@@ -97,7 +97,8 @@ export const PRODUCT_MENU = {
  * Phòng ↔ danh mục loại: ROOM_GROUPS trong src/data/catalog.ts.
  */
 export const ROOM_MENU = {
-  all: { label: t('Tất cả sản phẩm', 'All products'), href: '/san-pham' } as MenuLinkDef,
+  // "Tất cả sản phẩm" dễ hiểu nhầm khi khách đang chọn theo phòng → "Xem tất cả phòng": khối "Chọn theo phòng" ở trang chủ (bug sheet STT 39).
+  all: { label: t('Xem tất cả phòng', 'See all rooms'), href: '/#chon-theo-phong' } as MenuLinkDef,
   rooms: [
     { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, kệ tivi', 'sofas, coffee tables, TV consoles') },
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards') },
@@ -197,6 +198,27 @@ export const ABOUT_MENU = {
   /** Điện thoại: 1 danh sách phẳng theo thứ tự này (cột.vị-trí của mục ở trên), không lặp dữ liệu. */
   mobileOrder: ['about.0', 'support.0', 'support.1', 'support.2', 'support.3', 'about.1'],
 };
+
+/**
+ * FOOTER – 2 cột liên kết dựng từ CÙNG cấu hình menu ở trên (bug sheet STT 34): cùng đường dẫn, cùng tên mục.
+ *   "Sản phẩm": Tất cả sản phẩm + 6 nhóm loại (tiêu đề cột menu Sản phẩm).
+ *   "Về Linh's & hỗ trợ": các mục menu Về chúng tôi (Về Linh's, Liên hệ, Giao hàng & lắp đặt, Thanh toán, Đổi trả, Bảo hành).
+ */
+export function footerColumns(locale: 'vi' | 'en' = 'vi'): { title: string; ariaLabel?: string; links: { label: string; href: string }[] }[] {
+  const L = (x: Text) => (locale === 'en' ? x.en : x.vi);
+  const products = PRODUCT_MENU.columns.filter((c) => !c.hidden && c.href);
+  const about = ABOUT_MENU.columns.flatMap((c) => c.items.filter((i) => !i.hidden));
+  return [
+    {
+      title: L(MENU_BAR[0].label),
+      links: [{ label: L(PRODUCT_MENU.all.label), href: PRODUCT_MENU.all.href }, ...products.map((c) => ({ label: L(c.title), href: c.href! }))],
+    },
+    {
+      title: locale === 'en' ? "About Linh's & support" : "Về Linh's & hỗ trợ",
+      links: about.map((i) => ({ label: L(i.label), href: i.href })),
+    },
+  ];
+}
 
 // ---- Dữ liệu đã dựng (src/lib/menu.ts → Header). Thuần, serializable. ----
 export type MenuLink = { label: string; href: string };

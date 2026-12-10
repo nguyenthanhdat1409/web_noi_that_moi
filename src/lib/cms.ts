@@ -8,11 +8,10 @@ import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { mapsLinks } from './maps';
 import { PRODUCT_GROUPS } from '@/data/catalog';
-import { roomNote } from '@/data/menu';
+import { footerColumns, roomNote } from '@/data/menu';
 import {
   BRAND_LINKS,
   FOOTER_ABOUT,
-  FOOTER_COLUMNS,
   HOURS,
   HOURS_TEXT,
   MEGA,
@@ -330,15 +329,9 @@ export function mapNavigation(doc: Doc | null): NavigationData {
   return { nav: nav.length ? nav : NAV, mega: mega.length ? mega : MEGA, brands };
 }
 
-export function mapFooter(doc: Doc | null, site: Site = SITE): FooterData {
-  const columns = arr(doc?.columns)
-    .map((c) => ({
-      title: s(c.title) || '',
-      links: arr(c.links)
-        .map((l) => ({ label: s(l.label), href: s(l.href) }))
-        .filter((l): l is { label: string; href: string } => !!l.label && !!l.href),
-    }))
-    .filter((c) => c.title && c.links.length);
+export function mapFooter(doc: Doc | null, site: Site = SITE, locale: Locale = 'vi'): FooterData {
+  // Cột liên kết: dựng từ cấu hình menu (src/data/menu.ts) để footer luôn khớp menu (bug sheet STT 34); cột trong CMS không dùng nữa.
+  const columns = footerColumns(locale);
 
   const social = arr(doc?.socialLinks)
     .map((l) => ({ platform: s(l.platform) || '', url: s(l.url) || '', label: s(l.label) || `${s(l.platform) || ''} ${site.name}`.trim() }))
@@ -346,7 +339,7 @@ export function mapFooter(doc: Doc | null, site: Site = SITE): FooterData {
 
   return {
     about: s(doc?.about) || FOOTER_ABOUT,
-    columns: columns.length ? columns : FOOTER_COLUMNS,
+    columns,
     copyright: s(doc?.copyright) || null,
     social: social.length ? social : defaultSocial(site),
   };
@@ -579,7 +572,7 @@ export const getNavigationData = cache(async (locale: Locale = 'vi'): Promise<Na
 
 export const getFooterData = cache(async (locale: Locale = 'vi'): Promise<FooterData> => {
   const [{ site }, doc] = await Promise.all([getSiteData(locale), getFooter(locale)]);
-  return mapFooter(doc, site);
+  return mapFooter(doc, site, locale);
 });
 
 export async function getHomeSections({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}): Promise<HomeSection[]> {

@@ -66,7 +66,7 @@ export default function NewArrivalsRail({ items, viewAll }: { items: (CardProduc
         onKeyDown={onKey}
       >
         {items.map((p, i) => (
-          <ProductCell key={p.id} p={p} priority={i === 0} sizes={SIZES} ariaLabel={`${p.name}, ${t.home.railPos(i + 1, total)}`} />
+          <ProductCell key={p.id} p={p} priority={i === 0} sizes={SIZES} hideNewTag ariaLabel={`${p.name}, ${t.home.railPos(i + 1, total)}`} />
         ))}
         <Link href={viewAll.href} className="pcell new-rail-all" aria-label={`${viewAll.label}, ${t.home.railPos(total, total)}`}>
           <span className="new-rail-all-in">

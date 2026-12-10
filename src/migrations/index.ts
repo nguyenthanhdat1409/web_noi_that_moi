@@ -15,6 +15,7 @@ import * as migration_20261209_030352_product_sort_flags from './20261209_030352
 import * as migration_20261209_030604_room_images_admin from './20261209_030604_room_images_admin';
 import * as migration_20261209_135654_product_best_seller from './20261209_135654_product_best_seller';
 import * as migration_20261209_142534_categories_list_columns from './20261209_142534_categories_list_columns';
+import * as migration_20261210_063011_sheet_21_39_content from './20261210_063011_sheet_21_39_content';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261209_142534_categories_list_columns.up,
     down: migration_20261209_142534_categories_list_columns.down,
-    name: '20261209_142534_categories_list_columns'
+    name: '20261209_142534_categories_list_columns',
+  },
+  {
+    up: migration_20261210_063011_sheet_21_39_content.up,
+    down: migration_20261210_063011_sheet_21_39_content.down,
+    name: '20261210_063011_sheet_21_39_content'
   },
 ];

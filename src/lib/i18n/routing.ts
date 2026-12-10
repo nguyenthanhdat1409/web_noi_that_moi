@@ -78,6 +78,10 @@ const LEGACY_PAGES: Readonly<Record<string, string>> = {
   // Trang con (/phong-cach/dong-duong, /phong-khach…) giữ nguyên URL.
   '/phong-cach': '/bo-suu-tap',
   '/khong-gian': '/san-pham',
+  // Link footer cũ (CMS) → trang danh mục (bug sheet STT 34).
+  '/ban-tho': categoryPath('ban-tho'),
+  // Danh mục "Bàn bên" đổi slug ban-goc → ban-ben (bug sheet STT 39).
+  '/danh-muc/ban-goc': categoryPath('ban-ben'),
 };
 
 /** Đường dẫn tiếng Việt cũ → đường dẫn mới (null = không đổi). */

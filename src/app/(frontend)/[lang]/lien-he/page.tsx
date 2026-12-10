@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import { getSiteData } from '@/lib/cms';
-import { dayRangeLabel, fmtHour, groupHours } from '@/lib/hours';
+import { dayRangeLabel, fmtHour, groupHours, hoursLines } from '@/lib/hours';
 import { contactJsonLd } from '@/lib/jsonld';
 import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
 
@@ -107,7 +107,7 @@ export default async function LienHePage({ params }: LangProps) {
           </span>
           <span className="lienhe-topbar-item">
             <span>🕐</span>
-            <span>{hoursText}</span>
+            <span>{hoursLines(hoursText).map((l, i) => <span key={l}>{i > 0 && <br />}{l}</span>)}</span>
           </span>
           <span className="lienhe-topbar-item">
             <span>📞</span>

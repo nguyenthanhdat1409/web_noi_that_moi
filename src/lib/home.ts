@@ -9,7 +9,8 @@ import { getHeaderMenu } from './menu';
 import { EMPTY_FILTERS } from './catalog/filters';
 import { searchProducts } from './catalog/search';
 
-const NEW_LIMIT = 8;
+/** "Sản phẩm mới" trên trang chủ: 6 món (bug sheet STT 37). */
+const NEW_LIMIT = 6;
 
 /**
  * Khối KHÔNG hiển thị trên trang chủ (yêu cầu 12/2026), dù vẫn còn trong CMS:
@@ -43,7 +44,8 @@ export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: bo
       out.push({ type: 'newArrivals', data: { heading: s.data.heading, viewAll, items } });
     } else if (s.type === 'spaces') {
       if (!rooms.length) continue;
-      out.push({ type: 'rooms', data: { kicker: s.data.kicker, heading: s.data.heading, viewAll: s.data.viewAll, rooms } });
+      // Cả 5 phòng đã hiện ngay trong khối → bỏ link "Tất cả sản phẩm" dễ hiểu nhầm (bug sheet STT 39).
+      out.push({ type: 'rooms', data: { kicker: s.data.kicker, heading: s.data.heading, viewAll: null, rooms } });
     } else {
       out.push(s);
     }
