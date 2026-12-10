@@ -29,7 +29,7 @@ import {
   StaggerReveal,
 } from './AnimatedSection';
 import SpacesCarousel from './SpacesCarousel';
-import ProductCell from './ProductCard';
+import NewArrivalsRail from './NewArrivalsRail';
 import Icon from './Icon';
 
 // Hero được tách ra HeroAnimated (client component)
@@ -169,7 +169,7 @@ export function ShopBySpace({ data = SPACES_DEFAULT }: { data?: SpacesData }) {
   );
 }
 
-/** "Sản phẩm mới": 4 thẻ/hàng trên máy tính, cuộn ngang (scroll-snap) trên điện thoại. */
+/** "Sản phẩm mới": 4 thẻ/hàng trên máy tính; điện thoại / tablet: carousel 1 thẻ mỗi lần (NewArrivalsRail). */
 export function NewArrivals({ data }: { data: NewArrivalsData }) {
   return (
     <section className="wrap section">
@@ -179,9 +179,7 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
           <Link href={data.viewAll.href} className="link-more">{data.viewAll.label}</Link>
         </div>
       </RevealSection>
-      <div className="pgrid new-rail">
-        {data.items.map((p) => <ProductCell key={p.id} p={p} />)}
-      </div>
+      <NewArrivalsRail items={data.items} viewAll={data.viewAll} />
       <div className="new-more">
         <Link href={data.viewAll.href} className="btn btn-ghost">{data.viewAll.label}</Link>
       </div>

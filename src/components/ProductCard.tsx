@@ -22,13 +22,25 @@ export function CardPrice({ p }: { p: CardProduct }) {
 }
 
 /** Ô sản phẩm trong lưới .pgrid (trang chủ, danh mục, sản phẩm liên quan, yêu thích). */
-export default function ProductCell({ p, priority }: { p: CardProduct | BaseCard; priority?: boolean }) {
+export default function ProductCell({
+  p,
+  priority,
+  sizes = '(max-width: 760px) 50vw, (max-width: 1280px) 25vw, 300px',
+  ariaLabel,
+}: {
+  p: CardProduct | BaseCard;
+  priority?: boolean;
+  /** Thuộc tính sizes của ảnh (carousel "Sản phẩm mới" trên điện thoại: thẻ rộng ~88vw). */
+  sizes?: string;
+  /** Nhãn cho trình đọc màn hình, vd. "Bàn console chân tiện, 1 trên 8" trong carousel. */
+  ariaLabel?: string;
+}) {
   const locale = useLocale();
   const t = useT();
   const fromCms = /^\d+$/.test(p.id);
   const soldOut = 'soldOut' in p && !!p.soldOut;
   return (
-    <article className={`pcell card${soldOut ? ' pcell-soldout' : ''}`}>
+    <article className={`pcell card${soldOut ? ' pcell-soldout' : ''}`} aria-label={ariaLabel}>
       <div className="pcell-top">
         {soldOut ? (
           <span className="tag tag-out">{t.common.soldOut}</span>
@@ -39,7 +51,7 @@ export default function ProductCell({ p, priority }: { p: CardProduct | BaseCard
       </div>
       {p.img ? (
         <Link href={p.href} className="pcell-img" tabIndex={-1} aria-hidden="true">
-          <CmsImage src={p.img} alt={p.alt || p.name} sizes="(max-width: 760px) 50vw, (max-width: 1280px) 25vw, 300px" priority={priority} position={'imgPos' in p ? p.imgPos : undefined} />
+          <CmsImage src={p.img} alt={p.alt || p.name} sizes={sizes} priority={priority} position={'imgPos' in p ? p.imgPos : undefined} />
         </Link>
       ) : (
         <Link href={p.href} className="pcell-img pcell-img-placeholder" tabIndex={-1} aria-hidden="true">

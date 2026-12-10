@@ -77,8 +77,10 @@ button { font: inherit; color: inherit; }
 /* ===== Cards (hover chung) ===== */
 .card { text-decoration: none; color: inherit; }
 .card img { transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-.card:hover img { transform: scale(1.04); }
-.card:hover .card-title { color: var(--terra); }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover img { transform: scale(1.04); }
+  .card:hover .card-title { color: var(--terra); }
+}
 .cutout { background: var(--sand-2); }
 .cutout img { object-fit: contain !important; padding: 12%; mix-blend-mode: multiply; }
 
@@ -548,7 +550,7 @@ a.mega-title:hover { color: var(--wood-brown); }
 
 /* ===== Cards – hover nâng cấp ===== */
 .card { transition: box-shadow .4s ease; }
-.card:hover { box-shadow: 0 20px 48px rgba(35,28,23,.13); }
+@media (hover: hover) and (pointer: fine) { .card:hover { box-shadow: 0 20px 48px rgba(35,28,23,.13); } }
 
 /* ===== Pick cards hover ===== */
 .pick { transition: transform .3s ease, box-shadow .3s ease; }
@@ -1469,13 +1471,13 @@ a.mega-title:hover { color: var(--wood-brown); }
 
 /* Thẻ sản phẩm: thêm nhanh */
 .pcell-cart { margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 40px; border: 1px solid var(--wood-brown); border-radius: 999px; background: transparent; color: var(--wood-brown); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color .15s, color .15s; }
-.pcell-cart:hover:not(:disabled) { background: var(--wood-brown); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .pcell-cart:hover:not(:disabled) { background: var(--wood-brown); color: #fff; } }
 .pcell-cart:disabled { opacity: .7; cursor: progress; }
 .tag-out { color: var(--muted, #8a7f74); }
 .pcell-soldout .pcell-img { opacity: .55; filter: grayscale(.6); }
 .pcell-soldout .pcell-cart:disabled { cursor: not-allowed; font-weight: 500; font-size: 12px; border-style: dashed; }
 .pcell-cart-n { min-width: 18px; height: 18px; border-radius: 999px; background: var(--wood-brown); color: #fff; font-size: 11px; line-height: 18px; padding: 0 5px; }
-.pcell-cart:hover .pcell-cart-n { background: #fff; color: var(--wood-brown); }
+@media (hover: hover) and (pointer: fine) { .pcell-cart:hover .pcell-cart-n { background: #fff; color: var(--wood-brown); } }
 .pcell-cart-err { color: var(--closed-text); margin: 6px 0 0 !important; }
 .chip-out { opacity: .5; text-decoration: line-through; }
 .qa-product { display: flex; gap: 14px; align-items: center; }
@@ -1799,11 +1801,57 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .bst-h { font-size: 20px; margin-top: 28px; }
 }
 
-/* ---- Trang chủ: Sản phẩm mới (4 thẻ/hàng; điện thoại cuộn ngang ~2.3 thẻ) ---- */
+/* ---- Trang chủ: Sản phẩm mới (bug sheet STT 29) ----
+   ≥ 1024px: lưới 4 thẻ/hàng + nút "Xem tất cả hàng mới".
+   < 1024px: carousel 1 thẻ mỗi lần (88vw, tối đa 420px; tablet ~2.3 thẻ), thẻ cuối "Xem tất cả", chỉ báo n / tổng. */
 .new-more { display: flex; justify-content: center; margin-top: 28px; }
-@media (max-width: 760px) {
-  .new-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-left: 0; -webkit-overflow-scrolling: touch; }
-  .new-rail > .pcell { flex: 0 0 43%; scroll-snap-align: start; border-left: 1px solid var(--line); margin-left: -1px; }
+.new-rail-all, .new-rail-pos { display: none; }
+@media (max-width: 1023px) {
+  .new-rail {
+    display: flex; gap: 12px; border: 0; align-items: stretch;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+    scrollbar-width: none;
+    /* Tràn ra sát mép màn hình, thẻ vẫn thẳng lề trang khi snap. */
+    margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scroll-padding-inline: var(--pad);
+  }
+  .new-rail::-webkit-scrollbar { display: none; }
+  .new-rail:focus-visible { outline: 2px solid var(--wood-brown); outline-offset: 2px; }
+  .new-rail > .pcell {
+    flex: 0 0 auto; width: 88vw; max-width: 420px; min-width: 0; box-sizing: border-box;
+    scroll-snap-align: start; position: relative; padding: 12px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  }
+  /* Nhãn "Mới về" + tim nằm TRONG khung ảnh. */
+  .new-rail .pcell-top { position: absolute; z-index: 2; top: 20px; left: 20px; right: 20px; min-height: 0; pointer-events: none; }
+  .new-rail .pcell-top > * { pointer-events: auto; }
+  .new-rail .pcell-top .tag { background: rgba(255,255,255,.92); }
+  .new-rail .pcell-img { aspect-ratio: 4 / 5; width: 100%; margin: 0 0 12px; border-radius: 4px; }
+  /* Cả thẻ là một link tới trang sản phẩm (link tên phủ toàn thẻ); tim + giỏ hàng nằm trên. */
+  .new-rail .pcell-name .card-title::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  /* Giá ngay dưới tên, không đẩy xuống đáy; bỏ "Xem chi tiết" + nút "Thêm vào giỏ" to. */
+  .new-rail .pcell-foot { margin-top: 0; padding-top: 8px; padding-right: 52px; min-height: 44px; justify-content: center; }
+  .new-rail .pcell-foot .price, .new-rail .pcell-foot .price-contact { min-height: 0; }
+  .new-rail .pcell-foot .link-more, .new-rail .pcell-cart-space, .new-rail .pcell-cart-err { display: none; }
+  /* Nút giỏ hàng: icon tròn 44×44 cạnh giá. */
+  .new-rail .pcell-cart {
+    position: absolute; z-index: 2; right: 12px; bottom: 12px; margin: 0;
+    width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff;
+  }
+  .new-rail .pcell-cart .pcell-cart-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .new-rail .pcell-cart-n { position: absolute; top: -4px; right: -4px; }
+  .new-rail > .pcell:active { opacity: .9; }
+  /* Thẻ cuối "Xem tất cả hàng mới →" (cùng kích thước). */
+  .new-rail-all {
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: var(--sand-2, #f3ede4); color: var(--ink); text-decoration: none; font-family: var(--display); font-size: 22px; font-weight: 600;
+  }
+  .new-rail-all-in { border-bottom: 1px solid currentColor; padding-bottom: 4px; }
+  .new-rail-pos { display: block; margin: 12px 0 0; text-align: center; font-size: 13px; letter-spacing: .04em; color: var(--muted, #7a6f66); font-variant-numeric: tabular-nums; }
+  .new-more { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet: ~2.3 thẻ trong khung. */
+  .new-rail > .pcell { width: calc((100vw - 2 * var(--pad) - 24px) / 2.3); max-width: none; }
 }
 
 /* ---- Trang chủ: Chọn theo phòng (lưới 6 cột: --span = 3 → 2 ô/hàng, 2 → 3 ô/hàng) ---- */
@@ -1951,10 +1999,6 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .pb-open { min-height: 44px; }
 }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
-@media (max-width: 760px) {
-  /* Trang chủ "Sản phẩm mới": ~2.3 thẻ, cuộn ngang có snap. */
-  .new-rail > .pcell { flex-basis: 43%; }
-}
 @media (max-width: 374px) { .topbar { font-size: 11.5px; } .topbar-line { padding: 9px 0; } }
 
 /* ===== Thẻ sản phẩm đồng đều (bug sheet STT 17): nội dung dài / ngắn vẫn thẳng hàng ===== */

@@ -240,6 +240,8 @@ const vi = {
     nextSpace: 'Xem không gian tiếp theo',
     chooseSlide: 'Chọn ảnh nền',
     slide: (n: number) => `Ảnh ${n}`,
+    newRail: 'Sản phẩm mới',
+    railPos: (n: number, total: number) => `${n} trên ${total}`,
   },
   room: {
     ctaText: 'Cần tư vấn chọn đồ cho phòng này? Nhắn Zalo hoặc ghé showroom xem tận tay.',
@@ -487,6 +489,8 @@ const en: Dict = {
     nextSpace: 'Next space',
     chooseSlide: 'Choose background image',
     slide: (n) => `Image ${n}`,
+    newRail: 'New arrivals',
+    railPos: (n, total) => `${n} of ${total}`,
   },
   room: {
     ctaText: 'Need help choosing for this room? Message us on Zalo or visit the showroom.',
