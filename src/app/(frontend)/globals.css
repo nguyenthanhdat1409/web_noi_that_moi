@@ -1983,6 +1983,19 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 .mnav-block + .mnav-block, .mnav-block + .mnav-all { border-top: 1px solid var(--line); }
 .mnav-label { margin: 14px 0 2px; font-size: 12px; letter-spacing: 1.2px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 .mnav-brands { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--line); }
+/* Phân cấp menu điện thoại (bug sheet STT 40): mục con chữ nhỏ hơn + thụt vào, có đường dẫn dọc bên trái.
+   Cấp 1 (5 mục chính) 17px đậm · cấp 2 (trong bảng xổ) 15px, thụt 28px · cấp 3 (mục con của nhóm Sản phẩm) 14px, thụt thêm. */
+.mnav-row { font-weight: 600; }
+.mnav-panel { position: relative; padding-left: 30px; }
+.mnav-panel::before { content: ''; position: absolute; left: 18px; top: 2px; bottom: 14px; width: 2px; border-radius: 2px; background: var(--line-2); }
+.mnav-panel .mnav-sub, .mnav-panel .mnav-leaf { font-size: 15px; }
+.mnav-panel .mnav-leaf { color: var(--ink-2); padding-left: 0; }
+.mnav-split .mnav-sub { font-weight: 500; color: var(--ink); }
+.mnav-room { min-height: 68px; }
+.mnav-room-name { font-size: 15px; }
+.mnav-group .mnav-list { padding: 0 0 6px 14px; margin-left: 2px; border-left: 1px solid var(--line-2); }
+.mnav-group .mnav-leaf { font-size: 14px; min-height: 44px; color: var(--muted); }
+
 .mnav-brand { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 15px; color: var(--ink); text-decoration: none; background: #fff; }
 .mnav-brand svg { color: var(--muted); }
 /* Đáy cố định: Gọi · Zalo · Đặt lịch + đổi ngôn ngữ; chừa safe-area (iPhone có thanh Home). */
