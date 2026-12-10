@@ -28,6 +28,12 @@ const vi = {
     new: 'Mới về',
     'made-to-order': 'Nhận đặt làm',
   } as Record<string, string>,
+  /** Nhãn ngắn trên thẻ sản phẩm (1 dòng, bug sheet STT 46). */
+  statusShort: {
+    'in-stock': 'Có sẵn',
+    new: 'Mới về',
+    'made-to-order': 'Đặt làm',
+  } as Record<string, string>,
   header: {
     mainMenu: 'Menu chính',
     menu: 'Menu',
@@ -207,6 +213,9 @@ const vi = {
     notFound: 'Không tìm thấy bài viết',
     wantToSee: 'Muốn xem tận mắt màu gỗ và kích thước?',
     productsInPost: 'Sản phẩm trong bài',
+    productsCount: (n: number) => `Có ${n} sản phẩm trong bài`,
+    loadMore: 'Xem thêm bài viết',
+    featured: 'Bài nổi bật',
     morePosts: 'Bài viết khác',
     allPosts: 'Tất cả bài viết',
   },
@@ -255,8 +264,10 @@ const vi = {
     railPos: (n: number, total: number) => `${n} trên ${total}`,
   },
   room: {
-    ctaText: 'Cần tư vấn chọn đồ cho phòng này? Nhắn Zalo hoặc ghé showroom xem tận tay.',
+    ctaText: 'Cần tư vấn chọn đồ cho phòng này?',
     zalo: 'Tư vấn qua Zalo',
+    pairTitle: 'Gợi ý phối cùng',
+    pairSub: 'Món bán chạy dễ đặt cạnh đồ trong phòng này.',
   },
 };
 
@@ -286,6 +297,11 @@ const en: Dict = {
   status: {
     'in-stock': 'In stock at showroom',
     new: 'New arrival',
+    'made-to-order': 'Made to order',
+  },
+  statusShort: {
+    'in-stock': 'In stock',
+    new: 'New',
     'made-to-order': 'Made to order',
   },
   header: {
@@ -467,6 +483,9 @@ const en: Dict = {
     notFound: 'Article not found',
     wantToSee: 'Want to see the wood colours and sizes in person?',
     productsInPost: 'Products in this article',
+    productsCount: (n: number) => `${n} ${n === 1 ? 'product' : 'products'} in this article`,
+    loadMore: 'More articles',
+    featured: 'Featured',
     morePosts: 'More articles',
     allPosts: 'All articles',
   },
@@ -515,8 +534,10 @@ const en: Dict = {
     railPos: (n, total) => `${n} of ${total}`,
   },
   room: {
-    ctaText: 'Need help choosing for this room? Message us on Zalo or visit the showroom.',
+    ctaText: 'Need help choosing for this room?',
     zalo: 'Chat on Zalo',
+    pairTitle: 'Pairs well with',
+    pairSub: 'Best sellers that sit easily alongside this room.',
   },
 };
 
@@ -525,6 +546,12 @@ export const getDict = (locale: Locale): Dict => DICT[locale];
 
 /** Nhãn tình trạng theo mã (in-stock | new | made-to-order) hoặc theo nhãn tiếng Việt cũ. */
 const STATUS_BY_VI_LABEL: Record<string, string> = { 'Có sẵn tại showroom': 'in-stock', 'Mới về': 'new', 'Nhận đặt làm': 'made-to-order' };
+/** Nhãn ngắn trên thẻ: "Có sẵn" / "Đặt làm" / "Mới về". */
+export function statusShortText(status: string, locale: Locale): string {
+  const code = DICT.vi.status[status] ? status : STATUS_BY_VI_LABEL[status];
+  return (code && DICT[locale].statusShort[code]) || statusText(status, locale);
+}
+
 export function statusText(status: string, locale: Locale): string {
   const code = DICT.vi.status[status] ? status : STATUS_BY_VI_LABEL[status];
   return (code && DICT[locale].status[code]) || status;

@@ -51,7 +51,7 @@ export default async function CamHungPage({ params }: LangProps) {
     <>
       <header className="ch-header wrap">
         <p className="kicker">{c.kicker}</p>
-        <h1 className="display" style={{ marginBottom: 0 }}>{c.title}</h1>
+        <h1 className="display ch-title">{c.title}</h1>
         <p className="lead ch-lead">{c.lead}</p>
       </header>
 
@@ -63,8 +63,8 @@ export default async function CamHungPage({ params }: LangProps) {
         <div className="wrap center-text">
           <h2 className="h2 ch-cta-heading">{c.cta}</h2>
           <div className="ch-cta-actions">
-            <Link href="/lien-he" className="btn btn-primary btn-square">{c.visit}</Link>
-            <Link href="/san-pham" className="btn-text">{c.browse}</Link>
+            <Link href="/lien-he" className="btn btn-primary">{c.visit}</Link>
+            <Link href="/san-pham" className="btn btn-ghost">{c.browse}</Link>
           </div>
         </div>
       </section>

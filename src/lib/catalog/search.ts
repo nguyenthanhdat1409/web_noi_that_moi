@@ -28,6 +28,9 @@ export const CARD_SELECT = {
   materials: true,
   priceMin: true,
   inStockAny: true,
+  lengthCm: true,
+  widthCm: true,
+  heightCm: true,
 } as const;
 
 /** Id của danh mục + toàn bộ danh mục con cháu. */

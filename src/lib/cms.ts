@@ -52,7 +52,7 @@ import {
   type Status,
   type StylesData,
 } from '@/data/home';
-import { STATUS_LABEL, priceParts, vnd, type CardProduct } from './product';
+import { STATUS_LABEL, dimsText, discountPct, priceParts, vnd, type CardProduct } from './product';
 
 type Doc = Record<string, any>;
 export type Locale = 'vi' | 'en';
@@ -200,7 +200,7 @@ const STATUS: Record<string, Status> = STATUS_LABEL;
  * Giá hiển thị trên thẻ: giá đang bán (khuyến mãi nếu có) + giá gốc bị gạch.
  * Sản phẩm không có giá nhưng biến thể có giá → lấy giá thấp nhất của biến thể ("Giá từ").
  */
-function productPrice(p: Doc): { price?: string; oldPrice?: string; priceFrom?: boolean } {
+function productPrice(p: Doc): { price?: string; oldPrice?: string; priceFrom?: boolean; discount?: number } {
   const base = priceParts(p.price, p.salePrice);
   const variantNows = arr(p.variants)
     .map((v) => priceParts(v.price, v.salePrice).now)
@@ -214,6 +214,7 @@ function productPrice(p: Doc): { price?: string; oldPrice?: string; priceFrom?: 
   return {
     price: vnd(priceFrom ? Math.min(base.now, ...variantNows) : base.now),
     ...(base.was !== undefined && !priceFrom ? { oldPrice: vnd(base.was) } : {}),
+    ...(!priceFrom && discountPct(base.now, base.was) ? { discount: discountPct(base.now, base.was) } : {}),
     ...(priceFrom ? { priceFrom } : {}),
   };
 }
@@ -241,6 +242,9 @@ export function mapProductCard(p: Doc): CardProduct | null {
     ...productPrice(p),
     // Chỉ khi truy vấn có chọn inStockAny; "Nhận đặt làm" không tính là hết hàng.
     ...(p.inStockAny === false && availability !== 'made-to-order' ? { soldOut: true } : {}),
+    // Nhiều phiên bản (kích thước / màu / gỗ) → chọn ở trang chi tiết, không thêm giỏ từ danh sách (bug sheet STT 46).
+    ...(arr(p.variants).length > 1 ? { hasOptions: true } : {}),
+    ...(dimsText(p.lengthCm, p.widthCm, p.heightCm) ? { dims: dimsText(p.lengthCm, p.widthCm, p.heightCm) } : {}),
   };
 }
 
@@ -476,11 +480,18 @@ function mapFeaturedProducts(b: Doc): FeaturedProductsData {
   return { heading, viewAll: linkOf(b.viewAll, FEATURED_PRODUCTS_DEFAULT.viewAll), tabs: tabs.length ? tabs : FEATURED_PRODUCTS_DEFAULT.tabs, source };
 }
 
+/**
+ * Chuyên mục bài viết hiển thị thống nhất với tên dùng toàn site (bug sheet STT 49): "Không gian thờ" → "Phòng thờ".
+ * Dữ liệu trong CMS giữ nguyên; đổi hẳn tên trong CMS thì bỏ dòng tương ứng ở đây.
+ */
+const POST_CAT_ALIAS: Record<string, string> = { 'Không gian thờ': 'Phòng thờ' };
+
 export function mapPost(p: Doc) {
   const title = s(p.title);
   if (!title) return null;
+  const cat = s(p.category) || '';
   return {
-    cat: s(p.category) || '',
+    cat: POST_CAT_ALIAS[cat] ?? cat,
     title,
     desc: s(p.excerpt) || '',
     img: mediaUrl(p.coverImage),
@@ -488,6 +499,8 @@ export function mapPost(p: Doc) {
     href: s(p.slug) ? `/cam-hung/${p.slug}` : '/cam-hung',
     cutout: !!p.coverCutout,
     date: s(p.publishedAt) || '',
+    /** Số sản phẩm gắn trong bài ("Sản phẩm liên quan" của bài viết). */
+    products: Array.isArray(p.relatedProducts) ? p.relatedProducts.length : 0,
   };
 }
 

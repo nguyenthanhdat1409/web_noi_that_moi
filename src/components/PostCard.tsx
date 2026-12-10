@@ -4,8 +4,7 @@ import { formatDate } from '@/lib/i18n/format';
 import { useLocale, useT } from './i18n/LocaleProvider';
 import CmsImage from './CmsImage';
 
-export type PostCardView = { cat: string; title: string; desc: string; img: string; alt: string; href: string; cutout: boolean; date?: string };
-
+export type PostCardView = { cat: string; title: string; desc: string; img: string; alt: string; href: string; cutout: boolean; date?: string; products?: number };
 
 function CameraIcon() {
   return (
@@ -16,34 +15,40 @@ function CameraIcon() {
   );
 }
 
-/** Thẻ bài viết (trang Cảm hứng, "Bài viết khác"). */
-export function PostCardItem({ article, priority }: { article: PostCardView; priority?: boolean }) {
+/**
+ * Thẻ bài viết (trang Cảm hứng, "Bài viết khác") – bug sheet STT 49:
+ *   - Cả thẻ là một link (link tiêu đề phủ toàn thẻ), :focus-visible viền rõ quanh thẻ.
+ *   - Hover (chỉ chuột): ảnh phóng nhẹ 1.04 trong khung, tiêu đề đổi màu nhấn, mũi tên "Đọc tiếp →" dịch 4px. Không khung / bóng.
+ *   - Ảnh 3:2; ảnh sản phẩm trên nền be (cutout) → contain, chiếm ~75% khung.
+ *   - `featured`: khối bài nổi bật (máy tính: ảnh trái ~58%, chữ phải).
+ */
+export function PostCardItem({ article, priority, featured }: { article: PostCardView; priority?: boolean; featured?: boolean }) {
   const locale = useLocale();
   const t = useT();
   return (
-    <article className="ch-card card">
-      <Link href={article.href} className={`ch-img-wrap${article.cutout ? ' cutout' : ''}`} tabIndex={-1} aria-hidden="true">
+    <article className={`ch-card${featured ? ' ch-feature' : ''}`}>
+      <span className={`ch-img-wrap${article.cutout ? ' cutout' : ''}`} aria-hidden="true">
         {article.img ? (
-          <CmsImage src={article.img} alt={article.alt || article.title} sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 400px" priority={priority} />
+          <CmsImage src={article.img} alt="" sizes={featured ? '(max-width: 1023px) 100vw, 680px' : '(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 400px'} priority={priority} />
         ) : (
           <span className="ch-img-placeholder">
             <CameraIcon />
             <span className="ch-img-label">{t.common.illustration}</span>
           </span>
         )}
-      </Link>
+      </span>
       <div className="ch-card-body">
-        <p className="kicker kicker--small accent" style={{ marginBottom: 8 }}>
-          {article.cat}
+        <p className="ch-meta">
+          <span className="ch-cat">{article.cat}</span>
           {article.date && <span className="ch-date"> · {formatDate(article.date, locale)}</span>}
         </p>
-        <h2 className="ch-card-title card-title">
+        <h2 className="ch-card-title">
           <Link href={article.href} className="ch-card-title-link">{article.title}</Link>
         </h2>
         {article.desc && <p className="ch-card-desc muted">{article.desc}</p>}
-        <Link href={article.href} className="link-more ch-read-more">{t.post.readMore}</Link>
+        {!!article.products && <p className="ch-products small">{t.post.productsCount(article.products)}</p>}
+        <span className="ch-read-more" aria-hidden="true">{t.post.readMore} <span className="ch-arrow">→</span></span>
       </div>
     </article>
   );
 }
-

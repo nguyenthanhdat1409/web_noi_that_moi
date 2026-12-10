@@ -43,7 +43,26 @@ export type CardProduct = ProductCard & {
   soldOut?: boolean;
   /** Slug danh mục của sản phẩm + các danh mục cha (để lọc). */
   cats?: string[];
+  /** % giảm so với giá gốc (nhãn "-N%" cạnh giá gạch ngang). */
+  discount?: number;
+  /** Có tuỳ chọn (kích thước / màu / gỗ…) → không có nút giỏ hàng trên danh sách, bấm thẻ để chọn. */
+  hasOptions?: boolean;
+  /** Kích thước "R × S × C cm" (Dài × Rộng/sâu × Cao), chỉ khi sản phẩm có số đo. */
+  dims?: string;
 };
+
+/** % giảm, làm tròn; < 1% hoặc dữ liệu lạ → undefined. */
+export function discountPct(now?: number, was?: number): number | undefined {
+  if (now === undefined || was === undefined || !(was > now) || now < 0) return undefined;
+  const pct = Math.round(((was - now) / was) * 100);
+  return pct >= 1 && pct < 100 ? pct : undefined;
+}
+
+/** Số đo (cm) → "200 × 90 × 75 cm"; thiếu số nào thì bỏ số đó, không có số nào → undefined. */
+export function dimsText(l?: unknown, w?: unknown, h?: unknown): string | undefined {
+  const vals = [l, w, h].map((v) => (typeof v === 'number' && v > 0 ? String(Math.round(v * 10) / 10) : null)).filter(Boolean);
+  return vals.length ? `${vals.join(' × ')} cm` : undefined;
+}
 
 export const STATUS_LABEL: Record<string, Status> = {
   'in-stock': 'Có sẵn tại showroom',
