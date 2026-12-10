@@ -287,8 +287,8 @@ export function hasRichText(v: unknown): boolean {
 export type PostCard = NonNullable<ReturnType<typeof mapPost>>;
 
 const FALLBACK_POSTS: PostCard[] = [
-  { ...JOURNAL.main, cutout: false, date: '' },
-  ...JOURNAL.side.map((j) => ({ ...j, desc: '', date: '' })),
+  { ...JOURNAL.main, cutout: false, date: '', products: 0 },
+  ...JOURNAL.side.map((j) => ({ ...j, desc: '', date: '', products: 0 })),
 ];
 
 export const getPostCards = cache(async (draft = false, locale: Locale = 'vi'): Promise<{ items: PostCard[]; fromCms: boolean }> => {
@@ -301,7 +301,9 @@ export const getPostCards = cache(async (draft = false, locale: Locale = 'vi'): 
       limit: 100,
       sort: '-publishedAt',
       where: published(draft),
-      select: { title: true, slug: true, category: true, excerpt: true, coverImage: true, coverCutout: true, publishedAt: true },
+      select: { title: true, slug: true, category: true, excerpt: true, coverImage: true, coverCutout: true, publishedAt: true, relatedProducts: true },
+      // Chỉ cần đếm sản phẩm trong bài → không populate quan hệ.
+      populate: { products: { id: true } },
     } as any);
     const items = (res.docs as Doc[]).map(mapPost).filter((x): x is PostCard => !!x);
     return items.length ? { items, fromCms: true } : { items: FALLBACK_POSTS, fromCms: false };

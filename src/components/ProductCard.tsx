@@ -1,7 +1,7 @@
 'use client';
 import Link from '@/components/i18n/Link';
 import type { ProductCard as BaseCard } from '@/data/home';
-import { statusText } from '@/lib/i18n/dict';
+import { statusShortText } from '@/lib/i18n/dict';
 import { STATUS_TONE, type CardProduct } from '@/lib/product';
 import CmsImage, { CameraGlyph } from './CmsImage';
 import { useLocale, useT } from './i18n/LocaleProvider';
@@ -17,11 +17,17 @@ export function CardPrice({ p }: { p: CardProduct }) {
       {p.priceFrom && <span className="muted xsmall">{t.priceFrom} </span>}
       <b>{p.price}</b>
       {p.oldPrice && <s className="price-old muted xsmall">{p.oldPrice}</s>}
+      {p.discount && <span className="price-off">-{p.discount}%</span>}
     </span>
   );
 }
 
-/** Ô sản phẩm trong lưới .pgrid (trang chủ, danh mục, sản phẩm liên quan, yêu thích). */
+/**
+ * Ô sản phẩm trong lưới .pgrid (trang chủ, trang phòng, danh mục, phong cách, liên quan, yêu thích) – MỘT component chung.
+ * Bug sheet STT 46 / 47: cả thẻ là một link (link tên phủ toàn thẻ), nhãn trạng thái ngắn 1 dòng, "-N%" cạnh giá gạch,
+ * giỏ hàng là icon nhỏ (≥ 44px) cạnh giá CHỈ khi sản phẩm không có tuỳ chọn, tên 2 dòng, mã · chất liệu 1 dòng,
+ * dòng kích thước "R × S × C cm" nếu có số đo.
+ */
 export default function ProductCell({
   p,
   priority,
@@ -53,7 +59,7 @@ export default function ProductCell({
         ) : hideTag || (hideNewTag && p.status === 'Mới về') ? (
           <span />
         ) : (
-          <span className={`tag ${STATUS_TONE[p.status] ?? 'tag-jade'}`}>{statusText(p.status, locale)}</span>
+          <span className={`tag ${STATUS_TONE[p.status] ?? 'tag-jade'}`}>{statusShortText(p.status, locale)}</span>
         )}
         {fromCms && <WishlistHeart id={p.id} name={p.name} />}
       </div>
@@ -71,19 +77,13 @@ export default function ProductCell({
         <Link href={p.href} className="card-title">{p.name}</Link>
       </h3>
       <p className="muted small pcell-meta" title={[p.code, p.material].filter(Boolean).join(' · ')}>{[p.code, p.material].filter(Boolean).join(' · ')}</p>
+      {'dims' in p && p.dims && <p className="muted small pcell-dims">{p.dims}</p>}
       <div className="pcell-foot">
         <CardPrice p={p} />
-        <Link href={p.href} className="link-more small">{t.common.viewDetails}</Link>
+        {/* Chỉ sản phẩm từ CMS (id số), có giá, KHÔNG có tuỳ chọn mới thêm giỏ ngay; có tuỳ chọn → bấm thẻ để chọn. */}
+        {p.price && fromCms && !soldOut && !('hasOptions' in p && p.hasOptions) && <QuickAdd productId={p.id} name={p.name} />}
       </div>
-      {/* Chỉ sản phẩm từ CMS (id số) và có giá mới mua online được; "Liên hệ" → xem chi tiết / đặt lịch. */}
-      {p.price && fromCms && !soldOut && <QuickAdd productId={p.id} name={p.name} />}
-      {soldOut && fromCms && (
-        <button type="button" className="pcell-cart" disabled aria-label={`${t.common.soldOut}: ${p.name}`}>
-          <span>{t.common.soldOutNote}</span>
-        </button>
-      )}
-      {/* Thẻ không có nút giỏ hàng (giá "Liên hệ"): giữ chỗ để "Xem chi tiết →" thẳng hàng với thẻ bên cạnh. */}
-      {fromCms && !((p.price && !soldOut) || soldOut) && <span className="pcell-cart-space" aria-hidden="true" />}
+      {soldOut && fromCms && <p className="pcell-soldnote xsmall muted">{t.common.soldOutNote}</p>}
     </article>
   );
 }

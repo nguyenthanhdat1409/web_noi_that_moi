@@ -16,6 +16,13 @@ import { pageMetadata } from '@/lib/i18n/page';
 import { localizePath } from '@/lib/i18n/routing';
 import { ROOMS, type RoomSlug } from '@/lib/i18n/rooms';
 import ProductListing from './ProductListing';
+import ProductCell from './ProductCard';
+import { searchProducts } from '@/lib/catalog/search';
+import { EMPTY_FILTERS } from '@/lib/catalog/filters';
+
+/** Phòng có ít hơn số này sản phẩm → thêm khối "Gợi ý phối cùng" (bug sheet STT 46 A3). */
+const FEW_PRODUCTS = 6;
+const PAIR_LIMIT = 4;
 
 export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
   const r = ROOMS[slug][locale];
@@ -26,12 +33,21 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
  * Trang phòng (dùng chung cho 5 phòng): ảnh hero toàn chiều ngang (ảnh phòng trong src/data/menu.ts – cùng nguồn
  * với menu & trang chủ) + H1 + 1 câu mô tả → hàng chọn nhanh theo loại + lưới có bộ lọc / sắp xếp → Zalo + đặt lịch.
  * Sản phẩm của phòng = sản phẩm thuộc các danh mục loại của phòng (scope = slug phòng).
- * "Gợi ý phối cho phòng này": chưa có dữ liệu "trọn bộ" → không hiển thị khối.
+ * Phòng có < 6 sản phẩm: thêm khối "Gợi ý phối cùng" = sản phẩm bán chạy ở danh mục khác (không trùng món trong phòng),
+ * cùng kiểu thẻ; không có dữ liệu → không hiện khối (bug sheet STT 46 A3).
  */
 export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Locale }) {
   const r = ROOMS[slug][locale];
   const t = getDict(locale);
-  const [menu, { site }] = await Promise.all([getHeaderMenu(locale), getSiteData(locale)]);
+  const [menu, { site }, inRoom, popular] = await Promise.all([
+    getHeaderMenu(locale),
+    getSiteData(locale),
+    searchProducts({ filters: EMPTY_FILTERS, locale, scope: slug, pageSize: FEW_PRODUCTS }),
+    searchProducts({ filters: { ...EMPTY_FILTERS, sort: 'popular' }, locale, pageSize: 16 }),
+  ]);
+  const few = !!inRoom && inRoom.total < FEW_PRODUCTS;
+  const roomIds = new Set(inRoom?.items.map((p) => p.id));
+  const pairs = few ? (popular?.items ?? []).filter((p) => !roomIds.has(p.id)).slice(0, PAIR_LIMIT) : [];
   // Ảnh phòng: cùng nguồn với menu "Theo phòng" (src/data/menu.ts). Chưa có → ô trống, không thay ảnh khác.
   const room = menu.rooms.rooms.find((g) => g.href === `/${slug}`);
   const img = room?.imgLarge || '';
@@ -48,6 +64,15 @@ export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Lo
         </div>
       </header>
       <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} scope={slug} headless quickCats />
+      {pairs.length > 0 && (
+        <section className="wrap room-pairs" aria-labelledby="room-pairs-h">
+          <h2 id="room-pairs-h" className="room-pairs-h">{t.room.pairTitle}</h2>
+          <p className="muted room-pairs-sub">{t.room.pairSub}</p>
+          <div className="pgrid room-pairs-grid">
+            {pairs.map((p) => <ProductCell key={p.id} p={p} />)}
+          </div>
+        </section>
+      )}
       <section className="wrap room-cta">
         <p className="room-cta-text">{t.room.ctaText}</p>
         <div className="room-cta-actions">

@@ -23,6 +23,8 @@ export type StyleDetail = {
   codes: string[];
   /** Từ khoá (không dấu) dò trong tên + chất liệu để bổ sung khi thiếu sản phẩm. */
   keywords: string[];
+  /** object-position ảnh hero trên điện thoại (dải ngang) để giữ món đồ trong khung; mặc định "center 70%". */
+  heroPos?: string;
 };
 
 export const STYLE_DETAILS: StyleDetail[] = [
