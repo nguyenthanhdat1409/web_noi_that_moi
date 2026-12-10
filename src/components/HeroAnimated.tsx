@@ -1,7 +1,7 @@
 'use client';
 import { useT } from '@/components/i18n/LocaleProvider';
 import Link from '@/components/i18n/Link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_DEFAULT, type HeroData } from '@/data/home';
@@ -13,6 +13,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 
 const INTERVAL = 5000; // ms mỗi slide
+
+/** Mô tả rút gọn cho điện thoại (bug sheet STT 32): câu đầu, cắt trước dấu gạch "–" → "Gỗ trầm màu, tay nắm đồng, đường chạm mềm." */
+export function shortLead(text: string): string {
+  const first = text.split(/(?<=[.!?])\s+/)[0] ?? text;
+  const clause = first.split(/\s+[–—-]\s+/)[0].trim().replace(/[.,;:!?]+$/, '');
+  return clause ? `${clause}.` : text;
+}
 
 /** Ảnh tuyệt đối (CDN/S3) không qua tối ưu ảnh của Next để khỏi cần cấu hình remotePatterns. */
 const isRemote = (src: string) => /^https?:\/\//.test(src);
@@ -31,6 +38,9 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   const actionsRef = useRef<HTMLDivElement>(null);
   const picksRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
+  // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
+  const pausedRef = useRef(false);
+  const touchX = useRef<number | null>(null);
 
   // Chuyển slide – cross-fade mượt bằng GSAP
   const goTo = (next: number) => {
@@ -51,25 +61,24 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   // Auto-play
   const startTimer = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
+    if (pausedRef.current || SLIDES.length < 2) return;
     timerRef.current = setTimeout(() => {
       setCurrent((c) => (c + 1) % SLIDES.length);
     }, INTERVAL);
   };
 
-  // Khi current thay đổi → animate + reset timer
+  // Khi current thay đổi → cross-fade từ slide ĐANG HIỆN (không giả định là current - 1: bấm chấm / vuốt lùi) + reset timer.
+  const shownRef = useRef(0);
   useEffect(() => {
-    const prevIdx = (current - 1 + SLIDES.length) % SLIDES.length;
-    const prevEl = slidesRef.current[prevIdx];
+    const prev = shownRef.current;
+    shownRef.current = current;
+    const prevEl = slidesRef.current[prev];
     const curEl = slidesRef.current[current];
-
-    // Slide đầu tiên khi load – chỉ fade in nhẹ
-    if (prevIdx === SLIDES.length - 1 && current === 0 && prevEl) {
-      // reset tất cả về đúng state
+    if (prev !== current && prevEl && curEl) {
       SLIDES.forEach((_, i) => {
         const el = slidesRef.current[i];
-        if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, scale: 1 });
+        if (el && i !== prev && i !== current) gsap.set(el, { opacity: 0 });
       });
-    } else if (prevEl && curEl) {
       gsap.to(prevEl, { opacity: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' });
       gsap.fromTo(curEl,
         { opacity: 0, scale: 1.06 },
@@ -84,6 +93,11 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
 
   // Text intro animation khi load trang
   useEffect(() => {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || saveData) {
+      pausedRef.current = true;
+      if (timerRef.current) clearTimeout(timerRef.current);
+    }
     // Set trạng thái ban đầu cho các slides
     SLIDES.forEach((_, i) => {
       const el = slidesRef.current[i];
@@ -104,8 +118,8 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       );
     }
 
-    // Parallax trên toàn bộ hero bg
-    gsap.to('.hero-slides', {
+    // Parallax trên toàn bộ hero bg – chỉ máy tính / tablet (điện thoại: ảnh nằm trên khối chữ, không trượt).
+    if (window.matchMedia('(min-width: 768px)').matches) gsap.to('.hero-slides', {
       yPercent: 16,
       ease: 'none',
       scrollTrigger: {
@@ -125,10 +139,24 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
     setCurrent(i);
   };
 
+  // Vuốt ngang trên ảnh để đổi slide (điện thoại); chạm vào là dừng tự chuyển.
+  const onTouchStart = (e: TouchEvent) => {
+    pausedRef.current = true;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    touchX.current = e.touches[0]?.clientX ?? null;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const x0 = touchX.current;
+    touchX.current = null;
+    const x1 = e.changedTouches[0]?.clientX;
+    if (x0 == null || x1 == null || Math.abs(x1 - x0) < 40 || SLIDES.length < 2) return;
+    setCurrent((c) => (x1 < x0 ? c + 1 : c - 1 + SLIDES.length) % SLIDES.length);
+  };
+
   return (
     <section ref={heroRef} className="hero">
       {/* Slideshow background */}
-      <div className="hero-slides" aria-hidden="true">
+      <div className="hero-slides" aria-hidden="true" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {SLIDES.map((slide, i) => (
           <div
             key={i}
@@ -176,7 +204,8 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             {withEm(data.heading)}
           </h1>
           <p ref={leadRef} className="lead" style={{ opacity: 0 }}>
-            {data.subheading}
+            <span className="lead-full">{data.subheading}</span>
+            <span className="lead-short">{shortLead(data.subheading)}</span>
           </p>
           <div ref={actionsRef} className="actions" style={{ opacity: 0 }}>
             {data.buttons.map((b, i) =>

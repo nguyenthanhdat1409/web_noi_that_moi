@@ -30,7 +30,7 @@ export const PRODUCT_GROUPS: CatGroupDef[] = [
       { slug: 'ban-lam-viec', title: 'Bàn làm việc', en: 'Desks' },
       { slug: 'ban-tra-ban-cafe', title: 'Bàn trà – bàn cafe', en: 'Coffee tables' },
       { slug: 'ban-console', title: 'Bàn console', en: 'Console tables' },
-      { slug: 'ban-goc', title: 'Bàn bên', en: 'Side tables' },
+      { slug: 'ban-ben', title: 'Bàn bên', en: 'Side tables' },
     ],
   },
   {
@@ -117,7 +117,8 @@ export const STYLE_LINKS: CatDef[] = [
  */
 export const LEGACY_SUB_REDIRECTS: Record<string, string> = {
   'ban-cafe': categoryPath('ban-tra-ban-cafe'),
-  'ban-ben': categoryPath('ban-goc'),
+  // Slug cũ "ban-goc" (Bàn góc) → "ban-ben" (bug sheet STT 39).
+  'ban-goc': categoryPath('ban-ben'),
   'tu-dau-giuong-tu-hoc': categoryPath('tu-dau-giuong-tu-hoc-keo'),
   'tranh-trang-tri': categoryPath('tranh'),
   'den-gom': categoryPath('den'),

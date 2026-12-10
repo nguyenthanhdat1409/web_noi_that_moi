@@ -1,7 +1,7 @@
 // Thông tin dùng chung toàn web. Sau này lấy từ admin (Payload CMS → Global "Cài đặt doanh nghiệp").
 import { mapsLinks } from '@/lib/maps';
 import { PRODUCT_GROUPS, ROOM_GROUPS, categoryPath } from './catalog';
-import { roomNote } from './menu';
+import { footerColumns, roomNote } from './menu';
 
 const catTitle = (slug: string) => PRODUCT_GROUPS.flatMap((g) => g.items).find((c) => c.slug === slug)?.title ?? slug;
 
@@ -96,18 +96,8 @@ export type FooterData = {
   social: SocialLink[];
 };
 
-export const FOOTER_COLUMNS: FooterColumn[] = [
-  {
-    title: 'Sản phẩm',
-    ariaLabel: 'Danh mục sản phẩm',
-    links: [['Tất cả sản phẩm', '/san-pham'], ...PRODUCT_GROUPS.map((g) => [g.title, categoryPath(g.slug)])].map(([label, href]) => ({ label, href })),
-  },
-  {
-    title: "Về Linh's & hỗ trợ",
-    ariaLabel: "Về Linh's và hỗ trợ",
-    links: [['Về chúng tôi', '/ve-chung-toi'], ['Liên hệ', '/lien-he'], ['Chính sách thanh toán', '/chinh-sach/thanh-toan'], ['Giao hàng & lắp đặt', '/chinh-sach/giao-hang-lap-dat'], ['Đổi trả', '/chinh-sach/doi-tra'], ['Bảo hành', '/chinh-sach/bao-hanh']].map(([label, href]) => ({ label, href })),
-  },
-];
+/** Cột liên kết footer: dựng từ cấu hình menu (src/data/menu.ts → footerColumns), cùng nguồn với menu header. */
+export const FOOTER_COLUMNS: FooterColumn[] = footerColumns('vi');
 
 export const FOOTER_ABOUT = 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. An Khánh, TP.HCM, từ 2016.';
 

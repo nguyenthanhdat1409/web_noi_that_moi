@@ -4,6 +4,7 @@ import { FOOTER, HOURS_TEXT, SITE, type FooterData, type Site } from '@/data/sit
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import Icon from './Icon';
+import { hoursLines } from '@/lib/hours';
 
 const SOCIAL_ICON: Record<string, string> = { facebook: 'fb', instagram: 'ig' };
 const SOCIAL_TEXT: Record<string, string> = { zalo: 'Z', tiktok: 'TT', youtube: 'YT', pinterest: 'P' };
@@ -35,7 +36,7 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
         ))}
         <div>
           <p className="footer-h">{t.showroom}</p>
-          <address>{site.address}<br />{hoursText}<br /><a href={`tel:${site.phone}`}><b>{site.phoneDisplay}</b></a> {t.callZalo}<br /><a href={`mailto:${site.email}`}>{site.email}</a></address>
+          <address>{site.address}<br />{hoursLines(hoursText).map((l) => <span key={l}>{l}<br /></span>)}<a href={`tel:${site.phone}`}><b>{site.phoneDisplay}</b></a> {t.callZalo}<br /><a href={`mailto:${site.email}`}>{site.email}</a></address>
           <a href={site.directions} target="_blank" rel="noopener" className="link-more">{t.directions}</a>
         </div>
       </div>

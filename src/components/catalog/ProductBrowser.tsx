@@ -9,6 +9,7 @@ import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/cata
 import type { Facets } from '@/lib/catalog/search';
 import type { CardProduct } from '@/lib/product';
 import PriceRange from './PriceRange';
+import SortMenu from './SortMenu';
 import { useProductQuery, type ProductPage, type ProductPresets } from './useProductQuery';
 
 const statusLabel = (key: string, locale: string) => {
@@ -196,15 +197,12 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
         )}
         <div className="pb-bar">
           <button ref={openerRef} type="button" className="btn btn-ghost btn-sm narrow-only pb-open" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}>
-            <Icon name="menu" size={16} /> {tf.openShort}{nActive > 0 && <span className="chip-n">{nActive}</span>}
+            <Icon name="filter" size={18} stroke={1.8} /> {tf.openShort}{nActive > 0 && <span className="chip-n">{nActive}</span>}
           </button>
           <p className="muted small pb-count" aria-live="polite">{busy ? tf.loading : tf.count(total)}</p>
-          <label className="pb-sort">
-            <span className="muted small">{tf.sort}</span>
-            <select value={filters.sort} onChange={(e) => update({ sort: e.target.value as SortKey })}>
-              {SORTS.map((s) => <option key={s} value={s}>{tf.sortOptions[s]}</option>)}
-            </select>
-          </label>
+          <div className="pb-sort">
+            <SortMenu<SortKey> label={tf.sort} value={filters.sort} options={SORTS} labels={tf.sortOptions} onChange={(sort) => update({ sort })} />
+          </div>
         </div>
 
         {chips.length > 0 && (
@@ -233,7 +231,6 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
               {items.map((p, i) => <ProductCell key={p.id} p={p} priority={i < 4} />)}
             </div>
             <div className="pb-more">
-              <p className="muted small">{tf.showing(items.length, total)}</p>
               {data?.hasMore && (
                 <button type="button" className="btn btn-ghost" onClick={loadMore} disabled={status !== 'idle'}>
                   {status === 'loading-more' ? <><span className="spinner" aria-hidden="true" /> {tf.loading}</> : tf.loadMore}

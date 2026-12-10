@@ -191,7 +191,7 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
 export function RoomsGrid({ data }: { data: RoomsData }) {
   const spans = roomSpans(data.rooms.length);
   return (
-    <section className="wrap section">
+    <section className="wrap section" id="chon-theo-phong">
       <RevealSection>
         <div className="section-head split">
           <div>

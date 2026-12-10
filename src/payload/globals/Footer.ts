@@ -21,6 +21,8 @@ export const Footer: GlobalConfig = {
       type: 'array',
       maxRows: 4,
       label: { vi: 'Cột liên kết', en: 'Link columns' },
+      // Không dùng nữa: cột liên kết footer dựng từ cấu hình menu (src/data/menu.ts) để luôn khớp menu header (bug sheet STT 34).
+      admin: { hidden: true },
       labels: { singular: { vi: 'Cột', en: 'Column' }, plural: { vi: 'Cột', en: 'Columns' } },
       fields: [
         { name: 'title', type: 'text', localized: true, required: true, label: { vi: 'Tiêu đề cột', en: 'Title' } },

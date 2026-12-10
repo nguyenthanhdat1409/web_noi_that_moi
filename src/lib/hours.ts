@@ -67,3 +67,6 @@ export const openingHoursSpec = (hours: Hours) =>
     opens: fmtHour24(g.open),
     closes: fmtHour24(g.close),
   }));
+
+/** Chuỗi giờ mở cửa ("Thứ 2 – Thứ 7: … · Chủ nhật: …") → từng dòng, mỗi nhóm ngày một dòng (bug sheet STT 27). */
+export const hoursLines = (text: string) => text.split(/\s*[·•|]\s*|\n/).map((x) => x.trim()).filter(Boolean);
