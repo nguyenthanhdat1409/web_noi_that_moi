@@ -95,6 +95,44 @@ export const ROOM_GROUPS: RoomDef[] = [
   { slug: 'phong-tho', title: 'Phòng thờ', en: 'Altar room', img: '', cats: ['ban-tho-dung', 'tu-tho'] },
 ];
 
+/**
+ * Bộ lọc "Danh mục" trên trang phòng (bug sheet STT 20): chia nhóm nhỏ, món chính trước, món đi kèm sau
+ * (nhóm `extra` hiện nhãn "Đi kèm"). Một danh mục có thể nằm ở nhiều phòng (vd. Đèn), nên sản phẩm
+ * chỉ quản lý một lần mà hiện ở nhiều phòng. Nhóm không có tiêu đề = món chính, không cần tên nhóm.
+ * Danh mục có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm thì ẩn khỏi bộ lọc trang phòng.
+ * Chưa có ở đây (không phải danh mục loại): "Tủ sơn màu" là Dòng thiết kế, "Mền gối nhung" là thương hiệu khác.
+ */
+export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[] };
+
+export const MIN_ROOM_CAT_PRODUCTS = 3;
+
+export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
+  'phong-khach': [
+    { title: 'Sofa và ghế', en: 'Sofas & chairs', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'don-ghe-bang'] },
+    { title: 'Bàn & kệ', en: 'Tables & consoles', cats: ['ban-tra-ban-cafe', 'ban-console', 'ban-ben', 'ke-tivi'] },
+    { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'gom-su'] },
+  ],
+  'phong-an': [
+    { cats: ['ban-an', 'ghe-an', 'tu-chen'] },
+    { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'gom-su'] },
+  ],
+  'phong-ngu': [
+    { cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo', 'don-ghe-bang'] },
+    { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den'] },
+  ],
+  'phong-lam-viec': [
+    { cats: ['ban-lam-viec', 'ke-sach-tu-sach', 'ghe-don'] },
+    { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'tuong-go'] },
+  ],
+  'phong-tho': [
+    { cats: ['ban-tho-dung', 'tu-tho'] },
+    { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['tuong-go', 'den'] },
+  ],
+};
+
+/** Mọi danh mục loại có trong bộ lọc của một phòng (theo thứ tự hiển thị). */
+export const roomFilterSlugs = (room: RoomSlug) => ROOM_FILTER_GROUPS[room].flatMap((g) => g.cats);
+
 /** Bộ sưu tập → Dòng thiết kế (slug = bộ sưu tập trong CMS, trang /bo-suu-tap/<slug>). */
 export const DESIGN_LINES: CatDef[] = [
   { slug: 'phan-nan', title: 'Phản Nan', en: 'Slatted' },

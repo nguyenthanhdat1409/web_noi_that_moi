@@ -1,13 +1,14 @@
 // Chỉ dùng ở server. Tìm kiếm / lọc / sắp xếp sản phẩm bằng truy vấn Payload (SQL có index), không lọc trong bộ nhớ.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { cache } from 'react';
-import { ROOM_GROUPS, categoryPath, isRoomSlug } from '@/data/catalog';
+import { ROOM_GROUPS, categoryPath, isRoomSlug, roomFilterSlugs, type RoomSlug } from '@/data/catalog';
 import { getNavigationData, getPayloadClient, mapProductCard, warn } from '../cms';
 import type { Locale } from '../i18n/config';
 import type { CardProduct } from '../product';
 import { COLOR_VALUES, MATERIAL_VALUES, normalizeSearch, sizeGroupOf } from './facets';
 import { PAGE_SIZE, buildProductWhere, productSort, type Filters } from './filters';
 import { getCategories, type CategoryNode } from './index';
+import { groupRoomCategories, type FacetCategory } from './roomFilters';
 
 type Doc = Record<string, any>;
 
@@ -79,13 +80,17 @@ async function scopeOf(scopeSlug: string | undefined, locale: Locale) {
   if (cats) for (const c of cats.values()) bySlug[c.slug] = descendantIds(cats, c.id);
   let scopeCategoryIds: number[] | undefined;
   let roomSlugs: string[] | undefined;
+  let room: RoomSlug | undefined;
   if (scopeSlug && isRoomSlug(scopeSlug) && !bySlug[scopeSlug]) {
+    room = scopeSlug;
     roomSlugs = await roomCategorySlugs(scopeSlug, locale);
-    scopeCategoryIds = [...new Set(roomSlugs.flatMap((sl) => bySlug[sl] ?? []))];
+    // Trang phòng gồm danh mục của phòng (CMS) + các danh mục trong bộ lọc nhóm của phòng (STT 20, vd. Đèn, Tranh).
+    const all = [...new Set([...roomSlugs, ...roomFilterSlugs(scopeSlug)])];
+    scopeCategoryIds = [...new Set(all.flatMap((sl) => bySlug[sl] ?? []))];
   } else if (scopeSlug) {
     scopeCategoryIds = bySlug[scopeSlug] ?? [];
   }
-  return { cats, categoryIdsBySlug: bySlug, scopeCategoryIds, roomSlugs };
+  return { cats, categoryIdsBySlug: bySlug, scopeCategoryIds, roomSlugs, room };
 }
 
 export type SearchResult = { items: CardProduct[]; total: number; page: number; hasMore: boolean };
@@ -154,7 +159,7 @@ export type Facets = {
   colors: string[];
   sizes: string[];
   price: { min: number; max: number } | null;
-  categories: { slug: string; title: string }[];
+  categories: FacetCategory[];
 };
 
 /** Giá trị bộ lọc thực sự có trong phạm vi trang (chỉ hiện lựa chọn có sản phẩm) + khoảng giá. */
@@ -178,6 +183,7 @@ export const getFacets = cache(async (scope: string | undefined, locale: Locale)
     const cols = new Set<string>();
     const sizes = new Set<string>();
     const catIds = new Set<string>();
+    const docCats: Set<string>[] = [];
     let min = Infinity;
     let max = -Infinity;
     for (const d of docs) {
@@ -193,11 +199,30 @@ export const getFacets = cache(async (scope: string | undefined, locale: Locale)
       }
       if (typeof d.priceMin === 'number') min = Math.min(min, d.priceMin);
       if (typeof d.priceMax === 'number') max = Math.max(max, d.priceMax);
-      (d.categories ?? []).forEach((c: unknown) => catIds.add(String(typeof c === 'object' && c ? (c as Doc).id : c)));
+      const own = new Set<string>((d.categories ?? []).map((c: unknown) => String(typeof c === 'object' && c ? (c as Doc).id : c)));
+      own.forEach((id) => catIds.add(id));
+      docCats.push(own);
     }
     // Danh mục để lọc (chỉ lựa chọn có sản phẩm): danh mục con trực tiếp của phạm vi; trang phòng → các danh mục
     // của phòng; tất cả sản phẩm → các nhóm loại (Sofa & ghế, Bàn…).
     const cats = s.cats;
+    if (s.room && cats) {
+      // Trang phòng: nhóm nhỏ, món chính trước, đi kèm sau; ẩn danh mục có dưới 3 sản phẩm (STT 20).
+      const titles: Record<string, string> = {};
+      const counts: Record<string, number> = {};
+      for (const c of cats.values()) {
+        titles[c.slug] = c.title;
+        const ids = descendantIds(cats, c.id).map(String);
+        counts[c.slug] = docCats.filter((own) => ids.some((id) => own.has(id))).length;
+      }
+      return {
+        materials: MATERIAL_VALUES.filter((v) => mats.has(v)),
+        colors: COLOR_VALUES.filter((v) => cols.has(v)),
+        sizes: ['s', 'm', 'l', 'xl'].filter((v) => sizes.has(v)),
+        price: Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null,
+        categories: groupRoomCategories(s.room, s.roomSlugs ?? [], titles, counts, locale),
+      };
+    }
     const scopeNode = scope && cats && !s.roomSlugs ? [...cats.values()].find((c) => c.slug === scope) : undefined;
     const candidates = !cats
       ? []
