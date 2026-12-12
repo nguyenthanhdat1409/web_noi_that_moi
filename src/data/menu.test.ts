@@ -37,8 +37,6 @@ describe('cấu hình menu header', () => {
 });
 
 describe('visibleCollectionColumns (ẩn mục < 3 sản phẩm)', () => {
-  const lineHrefs = COLLECTION_MENU.columns.find((c) => c.key === 'lines')!.items.map((i) => i.href);
-
   it('không có số liệu → chỉ còn Phong cách', () => {
     expect(visibleCollectionColumns(new Map(), 'vi').map((c) => c.key)).toEqual(['styles']);
   });
@@ -49,10 +47,16 @@ describe('visibleCollectionColumns (ẩn mục < 3 sản phẩm)', () => {
     expect(cols.find((c) => c.key === 'occasions')!.items.map((i) => i.label)).toEqual(['Đón Tết']);
   });
 
-  it('Dòng thiết kế: ẩn cả nhóm khi < 3 dòng đủ sản phẩm', () => {
-    const two = new Map(lineHrefs.slice(0, 2).map((h) => [h, 5]));
-    expect(visibleCollectionColumns(two, 'vi').some((c) => c.key === 'lines')).toBe(false);
-    const three = new Map(lineHrefs.slice(0, 3).map((h) => [h, 5]));
-    expect(visibleCollectionColumns(three, 'vi').find((c) => c.key === 'lines')!.items).toHaveLength(3);
+  it('không còn nhóm "Dòng thiết kế" (bug sheet STT 55)', () => {
+    expect(COLLECTION_MENU.columns.some((c) => c.key === 'lines')).toBe(false);
+    const lineHrefs = ['/bo-suu-tap/phan-nan', '/bo-suu-tap/chan-xeo', '/bo-suu-tap/tay-nam-dong', '/bo-suu-tap/tu-son-mau'];
+    const cols = visibleCollectionColumns(new Map(lineHrefs.map((h) => [h, 9])), 'vi');
+    expect(cols.flatMap((c) => c.items).some((i) => lineHrefs.includes(i.href))).toBe(false);
+  });
+
+  it('Phong cách không còn "Đông Dương" (bug sheet STT 56)', () => {
+    const styles = visibleCollectionColumns(new Map(), 'vi').find((c) => c.key === 'styles')!;
+    expect(styles.items.map((i) => i.label)).toEqual(['Đương đại', 'Mộc mạc', 'Tối giản']);
+    expect(staticMenu('vi').collections.columns.flatMap((c) => c.items).some((i) => i.href === '/phong-cach/dong-duong')).toBe(false);
   });
 });

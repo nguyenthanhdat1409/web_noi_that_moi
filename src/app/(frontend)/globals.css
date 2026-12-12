@@ -1898,6 +1898,11 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 .room-tile-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; margin-top: 6px; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
 .room-tile:hover .room-tile-img img, .room-tile:focus-visible .room-tile-img img { transform: scale(1.05); }
 .room-tile:hover .room-tile-cta, .room-tile:focus-visible .room-tile-cta { opacity: 1; transform: none; }
+/* Phòng chưa có ảnh (bug sheet STT 53): vẫn hiện ô, nền be + chữ tối, không lớp tối. Admin thêm ảnh ở
+   Menu điều hướng → "Phòng: ảnh & danh mục" là ô tự có ảnh. */
+.room-tile-noimg { background: var(--sand); color: var(--ink); }
+.room-tile-noimg::after { content: none; }
+.room-tile-noimg .room-tile-cta { opacity: 1; transform: none; }
 /* Điện thoại (bug sheet STT 45): ô đầu (Phòng khách) to hết ngang, các phòng còn lại lưới 2 cột ô vuông – đỡ dài;
    ô cuối lẻ thì trải hết ngang. Chữ trên ảnh: lớp tối ở đáy đậm hơn để tên phòng không chìm vào ảnh (STT 44). */
 @media (max-width: 767px) {
@@ -1911,6 +1916,7 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .room-tile-cta { opacity: 1; transform: none; }
 }
 .room-tile::after { background: linear-gradient(to top, rgba(20,14,10,.78) 0%, rgba(20,14,10,.42) 32%, rgba(20,14,10,0) 62%); }
+.room-tile-noimg::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .room-tile-img img, .room-tile-cta { transition: none; } }
 
 /* ---- Trang chủ: dải Bộ sưu tập + Phong cách ---- */
@@ -2158,37 +2164,6 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 /* Dải nền sáng dưới footer (STT 44, 46, 51): nền <html> cùng màu footer → kéo quá đáy (overscroll) hay trang ngắn
    đều chỉ thấy màu footer nối dài. <body> giữ nền trang như cũ (nền body không còn phủ cả khung khi <html> có nền). */
 html { background: var(--footer-bg); }
-
-/* ===== Trang chủ "Dòng thiết kế" – bug sheet STT 45 ===== */
-.dlines .section-head { margin-bottom: 28px; }
-.dlines-sub { margin: 10px 0 0; max-width: 56ch; }
-.dlines-list { display: flex; flex-direction: column; gap: 40px; }
-.dline { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 48px; color: var(--ink); text-decoration: none; }
-.dline-flip .dline-img { order: 2; }
-.dline-img { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--sand-2); }
-.dline-img img { object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-.dline-text { display: flex; flex-direction: column; gap: 10px; }
-.dline-name { font-family: var(--display); font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
-.dline-lead { color: var(--ink-2); font-size: 16px; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.dline-cta { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; font-weight: 600; font-size: 15px; border-bottom: 1.5px solid var(--terra); line-height: 1; padding-top: 4px; }
-/* Chưa có ảnh bìa: banner chữ trên nền be, không ô ảnh trống. */
-.dline-noimg { grid-template-columns: 1fr; padding: 40px 44px; border-radius: 16px; background: var(--sand); }
-.dline-noimg .dline-img { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .dline:hover .dline-img img { transform: scale(1.04); }
-  .dline:hover .dline-name { color: var(--wood-brown); }
-}
-.dline:focus-visible { outline: 2px solid var(--terra); outline-offset: 6px; border-radius: 16px; }
-@media (max-width: 767px) {
-  .dlines-list { gap: 32px; }
-  .dline, .dline-noimg { grid-template-columns: 1fr; gap: 14px; }
-  .dline-flip .dline-img { order: 0; }
-  .dline-img { aspect-ratio: 4 / 3; border-radius: 12px; }
-  .dline-noimg { padding: 24px 20px 16px; border-radius: 12px; }
-  .dline-name { font-size: 28px; }
-  .dline:active { opacity: .9; }
-}
-@media (prefers-reduced-motion: reduce) { .dline-img img { transition: none; } }
 
 /* ===== Footer – bug sheet STT 46 (mobile) + 51 (máy tính) ===== */
 /* Nền be đậm hơn một nấc để tách khỏi khối tư vấn phía trên; <html> cùng màu (không lộ dải sáng dưới footer). */

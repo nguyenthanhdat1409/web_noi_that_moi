@@ -2,7 +2,7 @@
 //   - Sản phẩm: cây danh mục THEO LOẠI (collection "categories" trong CMS). Dữ liệu dưới đây là mặc định
 //     khi chưa đọc được CMS + nguồn cho seed / migration.
 //   - Theo phòng: mỗi phòng = danh sách danh mục loại (CMS: Menu điều hướng → Menu "Theo phòng").
-//   - Bộ sưu tập: Dòng thiết kế (bộ sưu tập trong CMS) + Phong cách (trang /phong-cach/<slug>).
+//   - Bộ sưu tập: Phong cách (trang /phong-cach/<slug>) + bộ sưu tập khác trong CMS.
 
 export type CatDef = { slug: string; title: string; en: string };
 export type CatGroupDef = CatDef & { items: CatDef[] };
@@ -100,7 +100,7 @@ export const ROOM_GROUPS: RoomDef[] = [
  * (nhóm `extra` hiện nhãn "Đi kèm"). Một danh mục có thể nằm ở nhiều phòng (vd. Đèn), nên sản phẩm
  * chỉ quản lý một lần mà hiện ở nhiều phòng. Nhóm không có tiêu đề = món chính, không cần tên nhóm.
  * Danh mục có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm thì ẩn khỏi bộ lọc trang phòng.
- * Chưa có ở đây (không phải danh mục loại): "Tủ sơn màu" là Dòng thiết kế, "Mền gối nhung" là thương hiệu khác.
+ * Chưa có ở đây (không phải danh mục loại): "Tủ sơn màu" là bộ sưu tập CMS, "Mền gối nhung" là thương hiệu khác.
  */
 export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[] };
 
@@ -133,7 +133,10 @@ export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
 /** Mọi danh mục loại có trong bộ lọc của một phòng (theo thứ tự hiển thị). */
 export const roomFilterSlugs = (room: RoomSlug) => ROOM_FILTER_GROUPS[room].flatMap((g) => g.cats);
 
-/** Bộ sưu tập → Dòng thiết kế (slug = bộ sưu tập trong CMS, trang /bo-suu-tap/<slug>). */
+/**
+ * Bộ sưu tập CMS từng là nhóm "Dòng thiết kế". Nhóm này đã bỏ khỏi toàn site (bug sheet STT 55): không còn trong
+ * menu, trang chủ và trang /bo-suu-tap. Trang /bo-suu-tap/<slug> vẫn mở được (vd. "Tủ sơn màu" trong menu Sản phẩm).
+ */
 export const DESIGN_LINES: CatDef[] = [
   { slug: 'phan-nan', title: 'Phản Nan', en: 'Slatted' },
   { slug: 'chan-xeo', title: 'Chân Xéo', en: 'Splayed leg' },
@@ -141,9 +144,11 @@ export const DESIGN_LINES: CatDef[] = [
   { slug: 'tu-son-mau', title: 'Tủ sơn màu', en: 'Painted cabinets' },
 ];
 
+/** Phong cách đã bỏ khỏi site (bug sheet STT 56: bỏ "Đông Dương" khỏi Bộ sưu tập). Trang /phong-cach/<slug> → 404. */
+export const HIDDEN_STYLES: ReadonlySet<string> = new Set(['dong-duong']);
+
 /** Bộ sưu tập → Phong cách (trang /phong-cach/<slug>, nội dung ở src/data/styles.ts). */
 export const STYLE_LINKS: CatDef[] = [
-  { slug: 'dong-duong', title: 'Đông Dương', en: 'Indochine' },
   { slug: 'duong-dai', title: 'Đương đại', en: 'Contemporary' },
   { slug: 'moc-mac', title: 'Mộc mạc', en: 'Rustic' },
   { slug: 'toi-gian', title: 'Tối giản', en: 'Minimalist' },

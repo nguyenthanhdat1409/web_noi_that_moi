@@ -110,8 +110,6 @@ export const ROOM_MENU = {
 
 /** Mục Bộ sưu tập có ít hơn số sản phẩm này → ẩn. */
 export const MENU_MIN_PRODUCTS = 3;
-/** Nhóm "Dòng thiết kế" chỉ hiện khi còn từ chừng này dòng (đủ sản phẩm) trở lên. */
-export const DESIGN_LINES_MIN = 3;
 
 /** Theo tình trạng hàng: nhãn trên thẻ sản phẩm → /san-pham đã lọc. */
 export const STATUS_LINKS: { key: string; title: string; en: string; query: { avail?: string; sale?: true } }[] = [
@@ -133,7 +131,8 @@ export const COLLECTION_MENU = {
     {
       key: 'styles', title: t('Phong cách', 'Styles'),
       items: [
-        { label: t('Đông Dương', 'Indochine'), href: '/phong-cach/dong-duong' },
+        // Bỏ phong cách "Đông Dương" khỏi Bộ sưu tập (bug sheet STT 56) – xem HIDDEN_STYLES ở src/data/catalog.ts.
+        { label: t('Đông Dương', 'Indochine'), href: '/phong-cach/dong-duong', hidden: true },
         { label: t('Đương đại', 'Contemporary'), href: '/phong-cach/duong-dai' },
         { label: t('Mộc mạc', 'Rustic'), href: '/phong-cach/moc-mac' },
         { label: t('Tối giản', 'Minimalist'), href: '/phong-cach/toi-gian' },
@@ -148,16 +147,6 @@ export const COLLECTION_MENU = {
       items: [
         { label: t('Đón Tết', 'Lunar New Year'), href: '/bo-suu-tap/don-tet' },
         { label: t('Quà tặng tân gia', 'Housewarming gifts'), href: '/bo-suu-tap/qua-tang-tan-gia' },
-      ],
-    },
-    {
-      // Cờ hidden: nhóm bị ẩn khi còn < DESIGN_LINES_MIN dòng đủ sản phẩm (tính lúc chạy).
-      key: 'lines', title: t('Dòng thiết kế', 'Design lines'), hidden: true,
-      items: [
-        { label: t('Phản Nan', 'Slatted'), href: '/bo-suu-tap/phan-nan' },
-        { label: t('Chân Xéo', 'Splayed leg'), href: '/bo-suu-tap/chan-xeo' },
-        { label: t('Tay Nắm Đồng', 'Brass handle'), href: '/bo-suu-tap/tay-nam-dong' },
-        { label: t('Tủ sơn màu', 'Painted cabinets'), href: '/bo-suu-tap/tu-son-mau' },
       ],
     },
   ] as MenuColumnDef[],

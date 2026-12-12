@@ -103,10 +103,6 @@ export type RoomsData = { kicker: string; heading: string; viewAll: LinkData | n
 /** "Bộ sưu tập nổi bật" + "Phong cách" gộp thành một dải. */
 export type CollectionsStripData = { collections: CollectionsData; styles: StylesData };
 
-/** "Dòng thiết kế" trên trang chủ: banner ảnh lớn xen kẽ, mỗi dòng một bộ sưu tập CMS (bug sheet STT 45). */
-export type DesignLineBanner = { slug: string; title: string; lead: string; img: string; alt: string; href: string };
-export type DesignLinesData = { lines: DesignLineBanner[] };
-
 export type JournalMain = { cat: string; title: string; desc: string; img: string; alt: string; href: string };
 export type JournalSide = { cat: string; title: string; img: string; alt: string; href: string; cutout: boolean };
 export type JournalData = { kicker: string; heading: string; viewAll: LinkData | null; main: JournalMain; side: JournalSide[] };
@@ -125,8 +121,7 @@ export type HomeSection =
   // Khối dựng lại ở src/lib/home.ts (không đến thẳng từ CMS):
   | { type: 'newArrivals'; data: NewArrivalsData }
   | { type: 'rooms'; data: RoomsData }
-  | { type: 'collectionsStrip'; data: CollectionsStripData }
-  | { type: 'designLines'; data: DesignLinesData };
+  | { type: 'collectionsStrip'; data: CollectionsStripData };
 
 /** Đường dẫn mặc định của một phong cách (giữ đúng cách tạo slug của giao diện cũ). */
 export const styleHref = (name: string) =>
@@ -143,8 +138,8 @@ export const HERO_DEFAULT: HeroData = {
     { src: '', alt: 'Ảnh 3 – Bộ bàn ăn gỗ tự nhiên Linh\'s Furniture' },
   ],
   buttons: [
+    // Chỉ 1 nút (bug sheet STT 57).
     { kind: 'link', label: 'Khám phá bộ sưu tập', href: '#bo-suu-tap', className: 'btn btn-primary btn-square' },
-    { kind: 'booking', label: 'Đặt lịch xem showroom', className: 'btn-text' },
   ],
   picksHeading: 'Sản phẩm nổi bật',
   picks: HERO_PICKS,
