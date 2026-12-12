@@ -2,7 +2,7 @@ import { moneyComponents } from '../fields/money';
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
 import { adminFieldOnly, adminOrAssigned, isAdmin, isAdminUser, isLoggedIn } from '../access';
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
-import { staffFilter, validateVnPhone } from './Leads';
+import { normalizePhone, staffFilter, validateVnPhone } from './Leads';
 import { orderEmails } from '../email/hooks';
 import { popularityAfterChange, popularityAfterDelete } from '../hooks/productPopularity';
 import { customerLanguageField } from '../email/fields';
@@ -41,6 +41,10 @@ function generateOrderNumber() {
 
 const orderBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
   const admin = isAdminUser(req);
+
+  // Số điện thoại lưu dạng chuẩn (0902317767) như lead / lịch hẹn / đơn từ website,
+  // để tìm theo SĐT trong danh sách và tự giao lại đúng người phụ trách cũ.
+  if (data.customer?.phone) data.customer = { ...data.customer, phone: normalizePhone(data.customer.phone) };
 
   // Mã đơn: tự sinh khi tạo, không cho sửa.
   if (operation === 'create') {

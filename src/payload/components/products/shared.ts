@@ -89,7 +89,7 @@ export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> 
  * - Xuất bản: PATCH ?draft=true với _status = published.
  * - Còn lại: PATCH thường (không xuất bản bản nháp đang dở).
  */
-export async function patchProducts(ids: (string | number)[], data: Record<string, unknown>, locale: string, _publish?: boolean): Promise<Product[]> {
+export async function patchProducts(ids: (string | number)[], data: Record<string, unknown>, locale: string): Promise<Product[]> {
   const p = new URLSearchParams({ depth: '1', locale });
   ids.forEach((id, i) => p.set(`where[id][in][${i}]`, String(id)));
   if (data._status === 'published') p.set('draft', 'true');

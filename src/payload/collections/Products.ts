@@ -6,9 +6,10 @@ import { seoGroup, slugField } from '../fields/slug';
 import { productDerivedBeforeChange } from '../hooks/productDerived';
 import { COLORS, MATERIALS, payloadOptions } from '../../lib/catalog/facets';
 
-const SERVER_URL = () => process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000';
-const previewUrl = (slug: unknown) =>
-  `${SERVER_URL()}/api/preview?secret=${process.env.PAYLOAD_PREVIEW_SECRET || ''}&path=/san-pham/${typeof slug === 'string' ? slug : ''}`;
+import { previewUrl } from '../blocks/shared';
+
+// Xem trước: mở đúng ngôn ngữ đang sửa trong admin (English → /en/products/<slug>).
+const productPath = (slug: unknown) => `/san-pham/${typeof slug === 'string' ? slug : ''}`;
 
 // Giá chỉ admin được tạo/sửa (Sale không đổi giá).
 const priceAccess = { create: adminFieldOnly, update: adminFieldOnly };
@@ -88,9 +89,9 @@ export const Products: CollectionConfig = {
       // Trang danh sách dạng lưới/danh sách ảnh + panel chi tiết; chế độ "Bảng" vẫn là list view gốc.
       views: { list: { Component: '/payload/components/products/ProductsListView#ProductsListView' } },
     },
-    preview: (doc) => previewUrl(doc?.slug),
+    preview: (doc, { locale }) => previewUrl(productPath(doc?.slug), locale),
     livePreview: {
-      url: ({ data }) => previewUrl(data?.slug),
+      url: ({ data, locale }) => previewUrl(productPath(data?.slug), locale?.code),
     },
   },
   defaultSort: 'sortOrder',

@@ -201,7 +201,7 @@ export function ProductInventory({
   const quickAction = async (p: Product, data: Partial<Product>, message: string) => {
     setMenuFor(null);
     try {
-      const res = await patchProducts([p.id], data, localeCode, p._status === 'published' && data._status === undefined);
+      const res = await patchProducts([p.id], data, localeCode);
       updateLocal(res);
       toast.success(message);
     } catch (err) {
@@ -210,7 +210,7 @@ export function ProductInventory({
   };
 
   const trash = async (ids: (string | number)[]) => {
-    await patchProducts(ids, { deletedAt: new Date().toISOString() } as Partial<Product>, localeCode, false);
+    await patchProducts(ids, { deletedAt: new Date().toISOString() } as Partial<Product>, localeCode);
   };
 
   const activeFilterCount =
@@ -354,16 +354,16 @@ export function ProductInventory({
           <span className="lf-inv__bulk-sep" />
           {isAdmin ? (
             <>
-              <button type="button" disabled={busy} onClick={() => bulk('Đã xuất bản', (ids) => patchProducts(ids, { _status: 'published' }, localeCode, true))}>
+              <button type="button" disabled={busy} onClick={() => bulk('Đã xuất bản', (ids) => patchProducts(ids, { _status: 'published' }, localeCode))}>
                 Xuất bản
               </button>
-              <button type="button" disabled={busy} onClick={() => bulk('Đã chuyển về bản nháp', (ids) => patchProducts(ids, { _status: 'draft' }, localeCode, false))}>
+              <button type="button" disabled={busy} onClick={() => bulk('Đã chuyển về bản nháp', (ids) => patchProducts(ids, { _status: 'draft' }, localeCode))}>
                 Ẩn (nháp)
               </button>
-              <button type="button" disabled={busy} onClick={() => bulk('Đã đánh dấu nổi bật', (ids) => patchProducts(ids, { featured: true }, localeCode, false), { reload: true })}>
+              <button type="button" disabled={busy} onClick={() => bulk('Đã đánh dấu nổi bật', (ids) => patchProducts(ids, { featured: true }, localeCode), { reload: true })}>
                 Nổi bật
               </button>
-              <button type="button" disabled={busy} onClick={() => bulk('Đã bỏ nổi bật', (ids) => patchProducts(ids, { featured: false }, localeCode, false), { reload: true })}>
+              <button type="button" disabled={busy} onClick={() => bulk('Đã bỏ nổi bật', (ids) => patchProducts(ids, { featured: false }, localeCode), { reload: true })}>
                 Bỏ nổi bật
               </button>
               <label className="lf-select lf-select--compact">
@@ -372,7 +372,7 @@ export function ProductInventory({
                   disabled={busy}
                   onChange={(e) => {
                     const v = e.target.value;
-                    if (v) void bulk(`Đã đổi tình trạng thành "${AVAILABILITY[v]?.label}"`, (ids) => patchProducts(ids, { availability: v }, localeCode, false), { reload: true });
+                    if (v) void bulk(`Đã đổi tình trạng thành "${AVAILABILITY[v]?.label}"`, (ids) => patchProducts(ids, { availability: v }, localeCode), { reload: true });
                   }}
                   aria-label="Đổi tình trạng"
                 >
