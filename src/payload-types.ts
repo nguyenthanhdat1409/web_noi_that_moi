@@ -175,6 +175,10 @@ export interface Product {
   slug?: string | null;
   availability: 'in-stock' | 'new' | 'made-to-order';
   featured?: boolean | null;
+  /**
+   * Shown first when customers pick "Best sellers".
+   */
+  bestSeller?: boolean | null;
   sortOrder?: number | null;
   /**
    * Increments with web orders; used for "Most popular" sorting.
@@ -184,6 +188,8 @@ export interface Product {
   priceMax?: number | null;
   hasPrice?: boolean | null;
   inStockAny?: boolean | null;
+  isNew?: boolean | null;
+  onSale?: boolean | null;
   searchText?: string | null;
   name: string;
   /**
@@ -352,7 +358,6 @@ export interface Media {
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
-  _objectKey?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -430,7 +435,7 @@ export interface Category {
    */
   slug?: string | null;
   /**
-   * E.g. "L-shaped sofa" under "Living room".
+   * Categories by product TYPE. E.g. "L-shaped sofas" under "Sofas & chairs". Empty = top-level group in the Products menu. Rooms are configured in Navigation.
    */
   parent?: (number | null) | Category;
   description?: string | null;
@@ -528,8 +533,6 @@ export interface ProductImport {
     | null;
   updatedAt: string;
   createdAt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -793,6 +796,10 @@ export interface FeaturedProductsBlock {
     href?: string | null;
     newTab?: boolean | null;
   };
+  /**
+   * "Automatic": up to 8 published products marked "New arrivals"; empty "View all" → /san-pham?avail=new.
+   */
+  source?: ('manual' | 'new') | null;
   tabs?:
     | {
         label: string;
@@ -1388,12 +1395,15 @@ export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
   availability?: T;
   featured?: T;
+  bestSeller?: T;
   sortOrder?: T;
   popularity?: T;
   priceMin?: T;
   priceMax?: T;
   hasPrice?: T;
   inStockAny?: T;
+  isNew?: T;
+  onSale?: T;
   searchText?: T;
   name?: T;
   price?: T;
@@ -1480,8 +1490,6 @@ export interface ProductImportsSelect<T extends boolean = true> {
   details?: T;
   updatedAt?: T;
   createdAt?: T;
-  prefix?: T;
-  _objectKey?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -1549,7 +1557,6 @@ export interface MediaSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
-  _objectKey?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -1797,6 +1804,7 @@ export interface FeaturedProductsBlockSelect<T extends boolean = true> {
         href?: T;
         newTab?: T;
       };
+  source?: T;
   tabs?:
     | T
     | {
@@ -2177,6 +2185,9 @@ export interface SiteSetting {
   moitUrl?: string | null;
   address?: string | null;
   addressShort?: string | null;
+  /**
+   * Empty = generated from business name + full address (recommended). The embedded map and "Directions" always use name + address.
+   */
   maps?: string | null;
   geo?: {
     lat?: number | null;
@@ -2242,6 +2253,9 @@ export interface Homepage {
  */
 export interface Navigation {
   id: number;
+  /**
+   * Shown after the 3 fixed dropdowns: Products · Rooms · Collections. The "/ve-chung-toi" item gets a dropdown with Other brands.
+   */
   mainNav?:
     | {
         label: string;
@@ -2249,10 +2263,16 @@ export interface Navigation {
         id?: string | null;
       }[]
     | null;
+  /**
+   * CHANGE ROOM IMAGES HERE: "Room image" is used in the "Rooms" menu, the homepage "Shop by room" tiles and the room page header. Empty = empty frame. Rooms are matched by URL (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Categories in this room" = type categories (/danh-muc/<slug>); the room page lists their products.
+   */
   megaMenu?:
     | {
         title: string;
         href: string;
+        /**
+         * A real room photo, landscape (~4:3). Empty = empty frame.
+         */
         image?: (number | null) | Media;
         items?:
           | {
@@ -2265,7 +2285,7 @@ export interface Navigation {
       }[]
     | null;
   /**
-   * Shown at the bottom of the Products menu (desktop) and in the mobile menu. Empty list = hidden.
+   * Shown in the "About us" dropdown (desktop and mobile). Empty list = hidden.
    */
   brandLinks?:
     | {
