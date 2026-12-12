@@ -5,7 +5,7 @@ import { ROOM_GROUPS, categoryPath, isRoomSlug, roomFilterSlugs, type RoomSlug }
 import { getNavigationData, getPayloadClient, mapProductCard, warn } from '../cms';
 import type { Locale } from '../i18n/config';
 import type { CardProduct } from '../product';
-import { COLOR_VALUES, MATERIAL_VALUES, normalizeSearch, sizeGroupOf } from './facets';
+import { COLOR_VALUES, MATERIAL_VALUES, normalizeQuery, normalizeSearch, sizeGroupOf } from './facets';
 import { PAGE_SIZE, buildProductWhere, productSort, type Filters } from './filters';
 import { getCategories, type CategoryNode } from './index';
 import { groupRoomCategories, type FacetCategory } from './roomFilters';
@@ -252,7 +252,7 @@ export type Suggestion = {
 
 /** Gợi ý tức thì cho ô tìm kiếm trên Header. */
 export async function suggest(q: string, locale: Locale): Promise<Suggestion | null> {
-  const norm = normalizeSearch(q);
+  const norm = normalizeQuery(q);
   if (norm.length < 1) return { products: [], categories: [] };
   const [res, cats] = await Promise.all([
     searchProducts({ filters: { q, cats: [], materials: [], colors: [], sizes: [], inStock: false, avail: [], sale: false, sort: 'popular', page: 1 }, locale, pageSize: 6 }),

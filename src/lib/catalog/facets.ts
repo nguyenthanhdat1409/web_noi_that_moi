@@ -70,6 +70,24 @@ export function sizeGroupOf(lengthCm: number | null | undefined): SizeGroup | un
  * Chuẩn hoá chữ để tìm kiếm không dấu: "Bàn Ăn Gỗ Đỏ – C852" → "ban an go do c852".
  * Dùng cả khi lưu (field ẩn searchText) và khi tìm, nên gõ có dấu / không dấu đều khớp.
  */
+/**
+ * Tên khách hay gõ → tên danh mục trên web (bug sheet STT 20: "Ghế đơn" = ghế thư giãn, ghế bành, armchair).
+ * Chỉ áp khi tìm (không đổi searchText đã lưu), đã bỏ dấu.
+ */
+export const SEARCH_SYNONYMS: [alias: string, canonical: string][] = [
+  ['ghe thu gian', 'ghe don'],
+  ['ghe banh', 'ghe don'],
+  ['ghe armchair', 'ghe don'],
+  ['armchair', 'ghe don'],
+];
+
+/** Chuẩn hoá câu tìm kiếm rồi đổi tên khách hay gõ sang tên danh mục. */
+export function normalizeQuery(input: string): string {
+  let q = ` ${normalizeSearch(input)} `;
+  for (const [alias, canonical] of SEARCH_SYNONYMS) q = q.replace(` ${alias} `, ` ${canonical} `);
+  return q.trim();
+}
+
 export function normalizeSearch(input: string): string {
   return input
     .toLowerCase()
