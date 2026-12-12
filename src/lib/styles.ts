@@ -1,4 +1,5 @@
 // Chỉ dùng ở server. Ghép khối "Phong cách" của trang chủ (CMS) với nội dung chi tiết trong src/data/styles.ts.
+import { HIDDEN_STYLES } from '@/data/catalog';
 import { STYLES_DEFAULT, type StyleItem, type StylesData } from '@/data/home';
 import { STYLE_DETAILS, styleSlug, type StyleDetail } from '@/data/styles';
 import { localizeStyleDetail } from '@/data/styles.en';
@@ -50,7 +51,8 @@ export async function getStyles(locale: Locale = 'vi'): Promise<{ head: StylesDa
       detail,
     };
   });
-  return { head, items };
+  // Phong cách đã bỏ (HIDDEN_STYLES) không hiện ở đâu, kể cả khi CMS còn mục đó.
+  return { head, items: items.filter((s) => !HIDDEN_STYLES.has(s.slug)) };
 }
 
 export async function getStyle(slug: string, locale: Locale = 'vi') {

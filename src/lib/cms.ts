@@ -384,7 +384,9 @@ function mapHero(b: Doc, site: Site): HeroData {
         }
       }
     })
-    .filter((x): x is HeroButton => !!x);
+    .filter((x): x is HeroButton => !!x)
+    // Hero chỉ 1 nút "Khám phá bộ sưu tập" (bug sheet STT 57): giữ nút đầu tiên admin xếp, bỏ các nút sau (vd. "Đặt lịch xem showroom").
+    .slice(0, 1);
 
   const picks = populated(b.picks).map(mapHeroPick).filter((x): x is HeroPick => !!x);
 

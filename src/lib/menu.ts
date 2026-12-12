@@ -7,7 +7,6 @@
 import { cache } from 'react';
 import {
   COLLECTION_MENU,
-  DESIGN_LINES_MIN,
   MENU_MIN_PRODUCTS,
   STATUS_LINKS,
   column,
@@ -78,7 +77,7 @@ async function collectionCounts(payload: any, locale: Locale): Promise<Map<strin
 
 /**
  * Cột Bộ sưu tập sau khi ẩn: mục dẫn tới danh sách sản phẩm (/san-pham?…, /bo-suu-tap/…) cần ≥ MENU_MIN_PRODUCTS;
- * trang Phong cách luôn hiện. Nhóm cờ hidden (Dòng thiết kế) chỉ hiện khi còn ≥ DESIGN_LINES_MIN mục. Nhóm rỗng → bỏ.
+ * trang Phong cách luôn hiện. Nhóm rỗng → bỏ.
  */
 export function visibleCollectionColumns(counts: Map<string, number>, locale: Locale): MenuColumn[] {
   const counted = (href: string) => href.startsWith('/san-pham') || href.startsWith(COLLECTION_PREFIX);
@@ -86,7 +85,6 @@ export function visibleCollectionColumns(counts: Map<string, number>, locale: Lo
     .map((c) => {
       const col = column(c, locale);
       const items = col.items.filter((i) => !counted(i.href) || (counts.get(i.href) ?? 0) >= MENU_MIN_PRODUCTS);
-      if (c.hidden && items.length < DESIGN_LINES_MIN) return null;
       return { ...col, items };
     })
     .filter((c): c is MenuColumn => !!c && c.items.length > 0);

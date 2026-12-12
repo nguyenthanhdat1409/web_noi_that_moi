@@ -13,7 +13,7 @@ import { getAllProductCards } from '@/lib/catalog';
 import type { Locale } from '@/lib/i18n/config';
 import { asLocale } from '@/lib/i18n/config';
 import { pageMetadata } from '@/lib/i18n/page';
-import { PRODUCT_GROUPS } from '@/data/catalog';
+import { HIDDEN_STYLES, PRODUCT_GROUPS } from '@/data/catalog';
 import { getStyle } from '@/lib/styles';
 
 // ISR 60 giây.
@@ -47,7 +47,7 @@ const COPY = {
 } satisfies Record<Locale, unknown>;
 
 export function generateStaticParams() {
-  return STYLE_DETAILS.map((d) => ({ slug: d.slug }));
+  return STYLE_DETAILS.filter((d) => !HIDDEN_STYLES.has(d.slug)).map((d) => ({ slug: d.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
