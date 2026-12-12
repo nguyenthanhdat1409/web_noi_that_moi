@@ -4,6 +4,7 @@ import { buildConfig } from 'payload';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { s3Storage } from '@payloadcms/storage-s3';
+import { csrfOrigins } from './payload/csrfOrigins';
 import { vi } from '@payloadcms/translations/languages/vi';
 import { en } from '@payloadcms/translations/languages/en';
 import sharp from 'sharp';
@@ -48,8 +49,12 @@ const systemEmail = isMockEmail()
 
 const useS3 = Boolean(process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY);
 
+const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000';
+
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+  serverURL,
+  // Origin được nhận cookie đăng nhập cho lệnh ghi (xem src/payload/csrfOrigins.ts).
+  csrf: csrfOrigins(serverURL),
   secret: process.env.PAYLOAD_SECRET || '',
   admin: {
     user: Users.slug,
