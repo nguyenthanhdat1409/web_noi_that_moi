@@ -20,6 +20,18 @@ const statusLabel = (key: string, locale: string) => {
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
+type FacetCat = Facets['categories'][number];
+/** Gom danh mục liền nhau cùng nhóm (trang phòng: "Sofa và ghế", "Bàn & kệ", "Đi kèm"…) – STT 20. */
+function catSections(cats: FacetCat[]) {
+  const out: { group?: string; extra?: boolean; items: FacetCat[] }[] = [];
+  for (const c of cats) {
+    const last = out[out.length - 1];
+    if (last && last.group === c.group && !!last.extra === !!c.extra) last.items.push(c);
+    else out.push({ group: c.group, extra: c.extra, items: [c] });
+  }
+  return out;
+}
+
 type Props = {
   /** Slug danh mục phạm vi trang (phòng / danh mục con). Trống = mọi sản phẩm. */
   scope?: string;
@@ -101,11 +113,16 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
       {facets.categories.length > 1 && (
         <fieldset className="pf-group">
           <legend>{tf.category}</legend>
-          {facets.categories.map((c) => (
-            <label key={c.slug} className="pf-check">
-              <input type="checkbox" checked={filters.cats.includes(c.slug)} onChange={() => update({ cats: toggle(filters.cats, c.slug) })} />
-              <span>{c.title}</span>
-            </label>
+          {catSections(facets.categories).map((sec, i) => (
+            <div key={`${sec.group ?? ''}-${i}`} className={`pf-sub${sec.extra ? ' is-extra' : ''}`} role={sec.group ? 'group' : undefined} aria-label={sec.group}>
+              {sec.group && <p className="pf-sub-h" aria-hidden="true">{sec.group}</p>}
+              {sec.items.map((c) => (
+                <label key={c.slug} className="pf-check">
+                  <input type="checkbox" checked={filters.cats.includes(c.slug)} onChange={() => update({ cats: toggle(filters.cats, c.slug) })} />
+                  <span>{c.title}</span>
+                </label>
+              ))}
+            </div>
           ))}
         </fieldset>
       )}
@@ -189,9 +206,16 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
         {quickCats && facets.categories.length > 1 && (
           <div className="pb-quick" role="group" aria-label={tf.quickLabel}>
             <button type="button" className={`chip${filters.cats.length === 0 ? ' is-on' : ''}`} aria-pressed={filters.cats.length === 0} onClick={() => pickQuick(null)}>{tf.quickAll}</button>
-            {facets.categories.map((c) => {
+            {facets.categories.map((c, i) => {
               const on = filters.cats.length === 1 && filters.cats[0] === c.slug;
-              return <button key={c.slug} type="button" className={`chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => pickQuick(c.slug)}>{c.title}</button>;
+              // Món đi kèm xếp sau, có nhãn nhóm ("Đi kèm") trước chip đầu tiên – STT 20.
+              const firstExtra = c.extra && !facets.categories[i - 1]?.extra;
+              return (
+                <span key={c.slug} className="pb-quick-item">
+                  {firstExtra && c.group && <span className="pb-quick-sep small muted">{c.group}</span>}
+                  <button type="button" className={`chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => pickQuick(c.slug)}>{c.title}</button>
+                </span>
+              );
             })}
           </div>
         )}

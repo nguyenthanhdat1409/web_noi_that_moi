@@ -1675,6 +1675,13 @@ a.mega-title:hover { color: var(--wood-brown); }
 .pf-check { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
 .pf-check input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var(--wood-brown); flex-shrink: 0; cursor: pointer; }
 .pf-check:hover { color: var(--ink); }
+/* Bộ lọc Danh mục trang phòng chia nhóm nhỏ (STT 20) */
+.pf-sub { display: flex; flex-direction: column; gap: 4px; }
+.pf-sub + .pf-sub { margin-top: 10px; }
+.pf-sub-h { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.pf-sub.is-extra .pf-sub-h { font-weight: 500; }
+.pb-quick-item { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.pb-quick-sep { padding-left: 6px; border-left: 1px solid var(--line-2); white-space: nowrap; }
 .pf-switch input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 38px; height: 22px; border-radius: 999px; background: var(--line-2); position: relative; transition: background-color .15s; }
 .pf-switch input[type='checkbox']::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(35,28,23,.25); transition: transform .15s; }
 .pf-switch input[type='checkbox']:checked { background: var(--wood-brown); }

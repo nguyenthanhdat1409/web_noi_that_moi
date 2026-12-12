@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { groupRoomCategories } from './roomFilters';
+
+const titles: Record<string, string> = {
+  'sofa-2-3-cho': 'Sofa 2–3 chỗ',
+  'ghe-don': 'Ghế đơn',
+  'ban-tra-ban-cafe': 'Bàn trà – bàn cafe',
+  'ke-tivi': 'Kệ tivi',
+  den: 'Đèn',
+  tranh: 'Tranh trang trí',
+  'ban-an': 'Bàn ăn',
+  'ghe-an': 'Ghế ăn',
+  'tu-chen': 'Tủ chén',
+};
+
+describe('groupRoomCategories (bug sheet STT 20)', () => {
+  it('phòng khách: chia nhóm, món chính trước, đi kèm sau', () => {
+    const counts = { 'sofa-2-3-cho': 5, 'ghe-don': 3, 'ban-tra-ban-cafe': 4, 'ke-tivi': 3, den: 6, tranh: 3 };
+    const out = groupRoomCategories('phong-khach', ['sofa-2-3-cho', 'ban-tra-ban-cafe', 'ke-tivi'], titles, counts, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(['sofa-2-3-cho', 'ghe-don', 'ban-tra-ban-cafe', 'ke-tivi', 'den', 'tranh']);
+    expect(out[0].group).toBe('Sofa và ghế');
+    expect(out[2].group).toBe('Bàn & kệ');
+    expect(out.filter((c) => c.extra).map((c) => c.slug)).toEqual(['den', 'tranh']);
+    expect(out[4].group).toBe('Đi kèm');
+  });
+
+  it('ẩn danh mục có dưới 3 sản phẩm', () => {
+    const out = groupRoomCategories('phong-an', ['ban-an', 'ghe-an', 'tu-chen'], titles, { 'ban-an': 4, 'ghe-an': 2, 'tu-chen': 0, den: 3 }, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(['ban-an', 'den']);
+    expect(out[0].group).toBeUndefined();
+  });
+
+  it('danh mục admin thêm cho phòng mà chưa có trong nhóm → vào nhóm món chính', () => {
+    const out = groupRoomCategories('phong-an', ['ban-an', 'ke-tivi'], titles, { 'ban-an': 3, 'ke-tivi': 3, den: 3 }, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(['ban-an', 'ke-tivi', 'den']);
+    expect(out[1].extra).toBeUndefined();
+  });
+
+  it('tiếng Anh dùng tên nhóm tiếng Anh', () => {
+    const out = groupRoomCategories('phong-khach', [], titles, { den: 3 }, 'en');
+    expect(out).toEqual([{ slug: 'den', title: 'Đèn', group: 'To go with it', extra: true }]);
+  });
+});

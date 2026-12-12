@@ -1,6 +1,6 @@
 // Trạng thái bộ lọc / sắp xếp sản phẩm ⇄ URL query ⇄ điều kiện truy vấn Payload (where + sort).
 // Thuần TypeScript (không import Payload) để test được và dùng chung client / server.
-import { COLOR_VALUES, MATERIAL_VALUES, SIZE_GROUPS, SIZE_VALUES, normalizeSearch } from './facets';
+import { COLOR_VALUES, MATERIAL_VALUES, SIZE_GROUPS, SIZE_VALUES, normalizeQuery } from './facets';
 
 export const SORTS = ['recommended', 'newest', 'price-asc', 'price-desc', 'popular', 'sale'] as const;
 export type SortKey = (typeof SORTS)[number];
@@ -128,7 +128,7 @@ export function buildProductWhere(f: Filters, scope: QueryScope = {}): Where {
 
   if (scope.scopeCategoryIds) and.push({ categories: { in: scope.scopeCategoryIds.length ? scope.scopeCategoryIds : [-1] } });
 
-  const q = normalizeSearch(f.q);
+  const q = normalizeQuery(f.q);
   // Mỗi từ phải khớp ĐẦU một từ trong searchText (lưu dạng " ban an chan xeo ...") → gõ không dấu,
   // sai thứ tự từ, gõ dở ("ban a") vẫn khớp; "an" không khớp giữa chữ "ban".
   if (q) for (const w of q.split(' ').slice(0, 8)) and.push({ searchText: { contains: ` ${w}` } });
