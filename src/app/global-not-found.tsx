@@ -8,8 +8,8 @@ import './(frontend)/globals.css';
 import NotFoundView from '@/components/NotFoundView';
 import { getDict } from '@/lib/i18n/dict';
 
-const display = Playfair_Display({ subsets: ['latin', 'vietnamese'], weight: ['500', '600'], variable: '--font-display', display: 'swap' });
-const body = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
+const display = Playfair_Display({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['500', '600'], variable: '--font-display', display: 'swap' });
+const body = Be_Vietnam_Pro({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
 
 export const metadata: Metadata = { title: "Không tìm thấy trang | Linh's Furniture", robots: { index: false } };
 
