@@ -21,7 +21,9 @@ import { localeAlternates } from '@/lib/i18n/routing';
 import { storeJsonLd } from '@/lib/jsonld';
 import '../globals.css';
 
-const display = Playfair_Display({ subsets: ['latin', 'vietnamese'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap' });
+// Font tiêu đề không preload: 8 file (2 độ đậm × thường/nghiêng × 2 bộ chữ) preload cùng lúc tranh băng thông với ảnh hero (LCP).
+// Tiêu đề hiện ngay bằng font dự phòng đã chỉnh cỡ (adjustFontFallback) rồi đổi sang Playfair → không nhảy bố cục.
+const display = Playfair_Display({ subsets: ['latin', 'vietnamese'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap', preload: false });
 const body = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
 
 // Hai ngôn ngữ được build tĩnh (ISR); giá trị khác (VD /xx/...) → 404 trong RootLayout.

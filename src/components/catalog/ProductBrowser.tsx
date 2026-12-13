@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import Icon from '@/components/Icon';
 import ProductCell from '@/components/ProductCard';
@@ -9,6 +9,7 @@ import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/cata
 import type { Facets } from '@/lib/catalog/search';
 import type { CardProduct } from '@/lib/product';
 import PriceRange from './PriceRange';
+import SearchParamsSync from './SearchParamsSync';
 import SortMenu from './SortMenu';
 import { useProductQuery, type ProductPage, type ProductPresets } from './useProductQuery';
 
@@ -54,7 +55,8 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
   const t = useT();
   const tf = t.filters;
   const locale = useLocale();
-  const { filters, data, status, update, loadMore, retry } = useProductQuery({ scope, initial, presets });
+  const [qs, setQs] = useState('');
+  const { filters, data, status, update, loadMore, retry } = useProductQuery({ scope, initial, presets, qs });
   const [drawer, setDrawer] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
@@ -194,6 +196,9 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
 
   return (
     <div className="pb">
+      <Suspense fallback={null}>
+        <SearchParamsSync onChange={setQs} />
+      </Suspense>
       <aside className="pb-side wide-only" aria-label={tf.title}>
         <div className="pb-side-head">
           <p className="pf-title">{tf.title}</p>

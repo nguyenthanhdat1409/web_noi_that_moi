@@ -1,6 +1,5 @@
 // Server component: khung trang danh sách sản phẩm (tất cả / theo phòng / danh mục con / tìm kiếm).
 // Kết quả mặc định + giá trị bộ lọc được truy vấn ở server (ISR), bộ lọc chạy ở client qua /api/catalog.
-import { Suspense } from 'react';
 import Link from '@/components/i18n/Link';
 import { EMPTY_FILTERS, SHORTCUT_SORTS, serializeFilters } from '@/lib/catalog/filters';
 import { getFacets, searchProducts } from '@/lib/catalog/search';
@@ -8,11 +7,13 @@ import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import ProductBrowser from './catalog/ProductBrowser';
 import type { ProductPresets } from './catalog/useProductQuery';
-import ProductCell from './ProductCard';
 
-/** Chạy trước khi lưới mặc định hiện: URL có tham số bộ lọc / sắp xếp → ẩn lưới đó (React sẽ thay bằng kết quả đúng). */
+/**
+ * Chạy trước khi lưới mặc định hiện: URL có tham số bộ lọc / sắp xếp → tạm ẩn lưới mặc định (html[data-plist-wait])
+ * tới khi ProductBrowser đọc được URL (SearchParamsSync bỏ cờ); quá 4 giây (JS lỗi / tắt) thì hiện lại.
+ */
 const FILTER_KEYS = ['q', 'cat', 'mat', 'color', 'size', 'min', 'max', 'stock', 'avail', 'sale', 'sort', 'page'];
-const FALLBACK_GUARD = `(function(){try{var s=new URLSearchParams(location.search),k=${JSON.stringify(FILTER_KEYS)};if(k.some(function(x){return s.has(x)})){var g=document.currentScript.nextElementSibling;if(g)g.style.visibility='hidden'}}catch(e){}})()`;
+const FILTER_GUARD = `(function(){try{var s=new URLSearchParams(location.search),k=${JSON.stringify(FILTER_KEYS)},d=document.documentElement;if(k.some(function(x){return s.has(x)})){d.setAttribute('data-plist-wait','');setTimeout(function(){d.removeAttribute('data-plist-wait')},4000)}}catch(e){}})()`;
 
 export default async function ProductListing({
   locale,
@@ -73,20 +74,11 @@ export default async function ProductListing({
       {empty ? (
         <p className="muted" style={{ marginTop: 12 }}>{t.listing.emptyCategory}</p>
       ) : (
-        // useSearchParams (bộ lọc trên URL) cần Suspense; fallback = lưới mặc định render ở server (không JS vẫn xem được).
-        // Mở link có bộ lọc / sắp xếp (vd. ?sort=newest): ẩn lưới mặc định ngay để khách không thấy sai thứ tự trước khi kết quả đúng hiện ra.
-        <Suspense
-          fallback={
-            <>
-              <script dangerouslySetInnerHTML={{ __html: FALLBACK_GUARD }} />
-              <div className="pgrid">
-                {(initial?.items ?? []).map((p, i) => <ProductCell key={p.id} p={p} priority={i < 4} />)}
-              </div>
-            </>
-          }
-        >
+        // Lưới + bộ lọc render thẳng ở server (kết quả mặc định); URL có bộ lọc thì ProductBrowser tải kết quả đúng sau khi hydrate.
+        <>
+          <script dangerouslySetInnerHTML={{ __html: FILTER_GUARD }} />
           <ProductBrowser scope={scope} facets={facets} initial={initial} presets={presets} suggestions={initial?.items.slice(0, 4)} quickCats={quickCats} />
-        </Suspense>
+        </>
       )}
     </section>
   );

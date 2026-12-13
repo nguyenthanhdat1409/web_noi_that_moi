@@ -12,12 +12,17 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
   const pathname = usePathname();
 
   useEffect(() => {
+    // Điện thoại / máy cảm ứng: cuộn gốc của trình duyệt (Lenis không làm mượt cảm ứng mà vẫn chạy vòng lặp mỗi khung hình
+    // → tốn pin, giật trên máy yếu). "Giảm chuyển động": cũng cuộn gốc.
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({
-      duration: 1.3,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // lerp thay cho duration 1.3s: bám tay hơn, hết "trôi" lâu sau khi dừng lăn chuột.
+      lerp: 0.12,
       orientation: 'vertical',
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      // Cửa sổ / ngăn kéo (menu, bộ lọc, giỏ hàng…) tự cuộn bên trong, không bị Lenis giữ lăn chuột.
+      prevent: (node) => Boolean(node.closest('[role="dialog"], [aria-modal="true"], [data-lenis-prevent]')),
     });
     lenisRef.current = lenis;
 

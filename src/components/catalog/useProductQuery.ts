@@ -1,6 +1,6 @@
 'use client';
 // Trạng thái bộ lọc = URL query (chia sẻ link được, Back/Forward đúng) + tải dữ liệu từ /api/catalog.
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '@/components/i18n/LocaleProvider';
 import { isDefaultQuery, parseFilters, serializeFilters, type Filters } from '@/lib/catalog/filters';
@@ -12,11 +12,10 @@ type Status = 'idle' | 'loading' | 'loading-more' | 'error';
 /** Kết quả trang 1 tính sẵn ở server, theo query string (vd. "sort=newest"); "" = mặc định. */
 export type ProductPresets = Record<string, ProductPage>;
 
-export function useProductQuery({ scope, initial, presets }: { scope?: string; initial: ProductPage | null; presets?: ProductPresets }) {
+/** qs: query string hiện tại của URL (ProductBrowser lấy qua SearchParamsSync; "" khi render ở server / lúc hydrate). */
+export function useProductQuery({ scope, initial, presets, qs }: { scope?: string; initial: ProductPage | null; presets?: ProductPresets; qs: string }) {
   const locale = useLocale();
   const pathname = usePathname();
-  const sp = useSearchParams();
-  const qs = sp?.toString() ?? '';
   const filters = useMemo(() => parseFilters(new URLSearchParams(qs)), [qs]);
   // Trang 1 đã có sẵn từ server (mặc định hoặc lối tắt Hàng mới / Bán chạy / Giảm giá) → hiện ngay, không chờ tải.
   const seedOf = (f: Filters): ProductPage | null =>

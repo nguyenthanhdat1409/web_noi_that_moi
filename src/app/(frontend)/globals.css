@@ -574,6 +574,19 @@ a.mega-title:hover { color: var(--wood-brown); }
 
 /* ===== Page load – tránh FOUC ===== */
 .hero-copy, .hero-picks { opacity: 1; }
+/* Chữ hero hiện dần bằng CSS: chạy từ lần vẽ đầu, không chờ JS (trước đây GSAP, chữ ẩn tới khi tải xong JS).
+   Chỉ transform + opacity → không layout shift; "giảm chuyển động" tắt animation (quy tắc chung bên dưới). */
+/* URL có bộ lọc: ẩn lưới mặc định tới khi kết quả đúng tải (ProductListing + SearchParamsSync). */
+html[data-plist-wait] .pb .pgrid { visibility: hidden; }
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 22px, 0); } }
+.hero-copy > * { animation: hero-rise .7s cubic-bezier(.2,.7,.2,1) backwards; }
+.hero-copy > :nth-child(2) { animation-delay: .08s; }
+.hero-copy > :nth-child(3) { animation-delay: .16s; }
+.hero-copy > :nth-child(4) { animation-delay: .24s; }
+.hero-picks .pick { animation: hero-rise .6s cubic-bezier(.2,.7,.2,1) backwards; }
+.hero-picks .pick:nth-child(1) { animation-delay: .3s; }
+.hero-picks .pick:nth-child(2) { animation-delay: .38s; }
+.hero-picks .pick:nth-child(3) { animation-delay: .46s; }
 
 /* ===== Hiệu ứng ===== */
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

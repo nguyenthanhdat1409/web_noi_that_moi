@@ -2,6 +2,12 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
+// Con trỏ tuỳ biến (chỉ máy có chuột, không bật "giảm chuyển động").
+// - quickTo: một tween dùng lại cho mỗi trục, thay vì tạo 2 tween mới ở MỖI lần di chuột (trước đây ~120 tween/giây).
+// - Bắt hover bằng uỷ quyền sự kiện (pointerover/pointerout trên document) thay cho MutationObserver quét lại toàn bộ
+//   link/nút và gắn lại listener mỗi khi DOM đổi (slide hero, carousel, React render…) – nguồn giật chính khi cuộn.
+const HOVER_SEL = 'a, button, [role="tab"], .card';
+
 export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -10,57 +16,45 @@ export default function CustomCursor() {
     const dot = dotRef.current;
     const ring = ringRef.current;
     if (!dot || !ring) return;
-
-    // Ẩn cursor trên mobile/touch
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     document.documentElement.style.cursor = 'none';
 
-    let mouseX = -100, mouseY = -100;
+    const dotX = gsap.quickTo(dot, 'x', { duration: 0.1, ease: 'power3.out' });
+    const dotY = gsap.quickTo(dot, 'y', { duration: 0.1, ease: 'power3.out' });
+    const ringX = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3.out' });
+    const ringY = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3.out' });
 
-    const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      gsap.to(dot, { x: mouseX, y: mouseY, duration: 0.1, ease: 'power3.out' });
-      gsap.to(ring, { x: mouseX, y: mouseY, duration: 0.45, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      dotX(e.clientX);
+      dotY(e.clientY);
+      ringX(e.clientX);
+      ringY(e.clientY);
     };
 
-    // Phóng to ring khi hover link/button
-    const onEnter = () => {
-      gsap.to(ring, { scale: 2.2, opacity: 0.5, duration: 0.3, ease: 'power2.out' });
-      gsap.to(dot, { scale: 0.4, duration: 0.3 });
+    let hovering = false;
+    const setHover = (on: boolean) => {
+      if (on === hovering) return;
+      hovering = on;
+      gsap.to(ring, on ? { scale: 2.2, opacity: 0.5, duration: 0.3, ease: 'power2.out', overwrite: 'auto' } : { scale: 1, opacity: 1, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+      gsap.to(dot, { scale: on ? 0.4 : 1, duration: 0.3, overwrite: 'auto' });
     };
-    const onLeave = () => {
-      gsap.to(ring, { scale: 1, opacity: 1, duration: 0.4, ease: 'power2.out' });
-      gsap.to(dot, { scale: 1, duration: 0.3 });
-    };
-
-    const bindHoverEls = () => {
-      const els = document.querySelectorAll('a, button, [role="tab"], .card');
-      els.forEach((el) => {
-        el.addEventListener('mouseenter', onEnter);
-        el.addEventListener('mouseleave', onLeave);
-      });
-      return els;
+    const target = (n: EventTarget | null) => (n instanceof Element ? n.closest(HOVER_SEL) : null);
+    const onOver = (e: PointerEvent) => setHover(Boolean(target(e.target)));
+    const onOut = (e: PointerEvent) => {
+      if (!target(e.relatedTarget)) setHover(false);
     };
 
-    let hoverEls = bindHoverEls();
-
-    // Re-bind sau khi DOM thay đổi (tab switch, v.v.)
-    const observer = new MutationObserver(() => {
-      hoverEls.forEach((el) => {
-        el.removeEventListener('mouseenter', onEnter);
-        el.removeEventListener('mouseleave', onLeave);
-      });
-      hoverEls = bindHoverEls();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    window.addEventListener('mousemove', onMove);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerover', onOver, { passive: true });
+    document.addEventListener('pointerout', onOut, { passive: true });
 
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      observer.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerover', onOver);
+      document.removeEventListener('pointerout', onOut);
+      gsap.killTweensOf([dot, ring]);
       document.documentElement.style.cursor = '';
     };
   }, []);
