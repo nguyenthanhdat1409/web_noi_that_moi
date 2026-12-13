@@ -1,20 +1,51 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from './icons';
+import { OrderAlertSettings, OrderToasts, useNewOrderAlerts } from './NewOrderAlerts';
 
 // Chuông thông báo: việc cần xử lý (khách mới, đơn chờ thanh toán, lịch hẹn hôm nay).
 // Đọc qua REST API có sẵn nên tự tuân theo phân quyền Admin / Sale.
-type Item = { id: string | number; title: string; sub?: string; href: string; icon: IconName };
-type Section = { key: string; label: string; total: number; href: string; items: Item[] };
+type Item = {
+  id: string | number;
+  title: string;
+  sub?: string;
+  href: string;
+  icon: IconName;
+};
+type Section = {
+  key: string;
+  label: string;
+  total: number;
+  href: string;
+  items: Item[];
+};
 
 const TZ = 'Asia/Ho_Chi_Minh';
-const timeFmt = new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
-const dateFmt = new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const timeFmt = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: TZ,
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const dateFmt = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: TZ,
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 function todayRange() {
-  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const ymd = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
   const start = new Date(`${ymd}T00:00:00+07:00`);
-  return { start: start.toISOString(), end: new Date(start.getTime() + 86_400_000).toISOString() };
+  return {
+    start: start.toISOString(),
+    end: new Date(start.getTime() + 86_400_000).toISOString(),
+  };
 }
 
 type Doc = Record<string, unknown> & { id: string | number };
@@ -36,7 +67,10 @@ export function HeaderNotifications() {
       const { start, end } = todayRange();
       const [leads, orders, appts] = await Promise.all([
         load('leads', { 'where[status][equals]': 'new', sort: '-createdAt' }),
-        load('orders', { 'where[paymentStatus][equals]': 'pending', sort: '-createdAt' }),
+        load('orders', {
+          'where[paymentStatus][equals]': 'pending',
+          sort: '-createdAt',
+        }),
         load('appointments', {
           'where[and][0][scheduledAt][greater_than_equal]': start,
           'where[and][1][scheduledAt][less_than]': end,
@@ -108,6 +142,9 @@ export function HeaderNotifications() {
     };
   }, [refresh]);
 
+  // Đơn mới → làm mới danh sách chuông ngay, không chờ lượt 60 giây.
+  const alerts = useNewOrderAlerts(() => void refresh());
+
   const total = (sections ?? []).reduce((s, x) => s + x.total, 0);
 
   return (
@@ -131,6 +168,15 @@ export function HeaderNotifications() {
             <strong>Việc cần xử lý</strong>
             <span>{total ? `${total} mục` : 'Đã xong hết'}</span>
           </div>
+          {alerts.permission === 'default' ? (
+            <button type="button" className="lf-oalert__cta" onClick={() => void alerts.requestDesktop()}>
+              <Icon name="bell" size={16} />
+              <span>
+                <strong>Bật báo đơn hàng mới</strong>
+                <small>Hiện thông báo trên máy tính khi có đơn, kể cả khi đang ở tab khác.</small>
+              </span>
+            </button>
+          ) : null}
           {sections === null ? <div className="lf-dropdown__empty">Đang tải…</div> : null}
           {sections && total === 0 ? (
             <div className="lf-dropdown__empty">
@@ -161,8 +207,12 @@ export function HeaderNotifications() {
                 ))}
               </div>
             ))}
+          <div className="lf-notify__section">
+            <OrderAlertSettings {...alerts} />
+          </div>
         </div>
       )}
+      <OrderToasts toasts={alerts.toasts} onDismiss={alerts.dismiss} />
     </div>
   );
 }

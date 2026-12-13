@@ -1,6 +1,6 @@
-"use client";
-import React, { useEffect, useRef } from "react";
-import type { Chart as ChartType, ChartConfiguration } from "chart.js";
+'use client';
+import React, { useEffect, useRef } from 'react';
+import type { Chart as ChartType, ChartConfiguration } from 'chart.js';
 
 // Lớp bọc Chart.js cho Dashboard admin.
 // - Thư viện chỉ tải (import động) khi Dashboard hiển thị, không nằm trong bundle chung của admin.
@@ -8,10 +8,10 @@ import type { Chart as ChartType, ChartConfiguration } from "chart.js";
 // - Đổi dữ liệu (bộ lọc, làm mới) → cập nhật biểu đồ hiện có để có hiệu ứng chuyển, không vẽ lại từ đầu.
 // - Khung giữ sẵn chiều cao nên không nhảy bố cục lúc thư viện đang tải.
 
-let lib: Promise<typeof import("chart.js")> | null = null;
+let lib: Promise<typeof import('chart.js')> | null = null;
 
 export function loadChartJs() {
-  lib ??= import("chart.js").then((m) => {
+  lib ??= import('chart.js').then((m) => {
     m.Chart.register(
       m.LineController,
       m.BarController,
@@ -28,28 +28,26 @@ export function loadChartJs() {
     );
     const d = m.Chart.defaults;
     const root = getComputedStyle(document.documentElement);
-    d.font.family =
-      getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+    d.font.family = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
     d.font.size = 12;
-    d.color = root.getPropertyValue("--lf-muted").trim() || "#85786b";
-    d.borderColor = root.getPropertyValue("--lf-line").trim() || "#ece5dc";
+    d.color = root.getPropertyValue('--lf-muted').trim() || '#85786b';
+    d.borderColor = root.getPropertyValue('--lf-line').trim() || '#ece5dc';
     d.maintainAspectRatio = false;
     d.plugins.legend.display = false;
     const tip = d.plugins.tooltip;
-    tip.backgroundColor = "rgba(41, 37, 34, 0.94)";
-    tip.titleColor = "#fff";
-    tip.bodyColor = "#f3ede5";
+    tip.backgroundColor = 'rgba(41, 37, 34, 0.94)';
+    tip.titleColor = '#fff';
+    tip.bodyColor = '#f3ede5';
     tip.padding = 10;
     tip.cornerRadius = 10;
     tip.boxPadding = 4;
     tip.usePointStyle = true;
     tip.titleFont = { weight: 600 };
     // Sửa từng thuộc tính: gán đè cả object animation làm mất các giá trị mặc định nội bộ của Chart.js.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      d.animation = false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.animation = false;
     else if (d.animation) {
       d.animation.duration = 700;
-      d.animation.easing = "easeOutQuart";
+      d.animation.easing = 'easeOutQuart';
     }
     return m;
   });
@@ -58,11 +56,8 @@ export function loadChartJs() {
 
 /** Màu từ token CSS của admin (custom.scss), có giá trị dự phòng khi chạy ngoài trình duyệt. */
 export function token(name: string, fallback: string) {
-  if (typeof document === "undefined") return fallback;
-  return (
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
-    fallback
-  );
+  if (typeof document === 'undefined') return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
 /** "#8b542f" → "rgba(139, 84, 47, a)". */
@@ -82,13 +77,7 @@ type Props = {
   children?: React.ReactNode;
 };
 
-export function ChartCanvas({
-  config,
-  height,
-  label,
-  className,
-  children,
-}: Props) {
+export function ChartCanvas({ config, height, label, className, children }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<ChartType | null>(null);
   const configRef = useRef(config);
@@ -119,10 +108,7 @@ export function ChartCanvas({
   }, [config]);
 
   return (
-    <div
-      className={`lf-cjs${className ? ` ${className}` : ""}`}
-      style={{ height }}
-    >
+    <div className={`lf-cjs${className ? ` ${className}` : ''}`} style={{ height }}>
       <canvas ref={canvasRef} role="img" aria-label={label} />
       {children}
     </div>
