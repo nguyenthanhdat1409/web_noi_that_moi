@@ -28,7 +28,8 @@ export const Posts: CollectionConfig = {
   },
   defaultSort: '-publishedAt',
   versions: {
-    drafts: { autosave: { interval: 2000 } },
+    // validate: mở "Tạo mới" không tự tạo bản nháp rỗng (xem Products.ts).
+    drafts: { autosave: { interval: 2000 }, validate: true },
     maxPerDoc: 30,
   },
   trash: true,
