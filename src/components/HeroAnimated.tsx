@@ -54,6 +54,27 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
   const pausedRef = useRef(false);
   const touchX = useRef<number | null>(null);
+  // Ảnh slide 2..n chỉ tải sau khi trang tải xong (rảnh) → ảnh đầu (LCP) không phải chia băng thông.
+  const [restReady, setRestReady] = useState(false);
+  useEffect(() => {
+    if (SLIDES.length < 2) return;
+    let idle: number | undefined;
+    const go = () => {
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) idle = ric(() => setRestReady(true), { timeout: 2500 });
+      else idle = window.setTimeout(() => setRestReady(true), 300);
+    };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+    return () => {
+      window.removeEventListener('load', go);
+      if (idle !== undefined) {
+        const cic = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+        if (cic) cic(idle);
+        else clearTimeout(idle);
+      }
+    };
+  }, [SLIDES.length]);
 
   // Chuyển slide – cross-fade mượt bằng GSAP
   const goTo = (next: number) => {
@@ -117,19 +138,8 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.06 });
     });
 
-    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-    tl.fromTo(kickerRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 0.5);
-    tl.fromTo(h1Ref.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9 }, 0.7);
-    tl.fromTo(leadRef.current, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.8 }, 0.95);
-    tl.fromTo(actionsRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 1.15);
-    if (picksRef.current) {
-      tl.fromTo(
-        picksRef.current.querySelectorAll('.pick'),
-        { opacity: 0, y: 24, x: 12 },
-        { opacity: 1, y: 0, x: 0, duration: 0.65, stagger: 0.1 },
-        1.3
-      );
-    }
+    // Chữ hero + 3 sản phẩm nổi bật hiện dần bằng CSS (globals.css: .hero-copy > *, .hero-picks .pick) – chạy ngay từ
+    // lần vẽ đầu, không chờ tải JS; trước đây chữ bị ẩn (opacity 0) tới khi GSAP chạy → chậm 1–3 giây trên điện thoại.
 
     // Parallax trên toàn bộ hero bg – chỉ máy tính / tablet (điện thoại: ảnh nằm trên khối chữ, không trượt).
     if (window.matchMedia('(min-width: 768px)').matches) gsap.to('.hero-slides', {
@@ -177,7 +187,9 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             className="hero-slide"
           >
             {slide.src ? (
-              <Image src={slide.src} alt={slide.alt} fill priority={i === 0} sizes="100vw" className="hero-img" unoptimized={isRemote(slide.src)} />
+              i === 0 || restReady || i === current ? (
+                <Image src={slide.src} alt={slide.alt} fill priority={i === 0} sizes="100vw" className="hero-img" unoptimized={isRemote(slide.src)} />
+              ) : null
             ) : (
               <div className="hero-slide-placeholder">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
@@ -210,18 +222,18 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       {/* Content */}
       <div className="wrap hero-in">
         <div className="hero-copy">
-          <p ref={kickerRef} className="kicker" style={{ opacity: 0 }}>
+          <p ref={kickerRef} className="kicker">
             <span className="kicker-full">{data.kicker}</span>
             <span className="kicker-short">{shortKicker(data.kicker)}</span>
           </p>
-          <h1 ref={h1Ref} className="display" style={{ opacity: 0 }}>
+          <h1 ref={h1Ref} className="display">
             {withEm(data.heading)}
           </h1>
-          <p ref={leadRef} className="lead" style={{ opacity: 0 }}>
+          <p ref={leadRef} className="lead">
             <span className="lead-full">{data.subheading}</span>
             <span className="lead-short">{shortLead(data.subheading)}</span>
           </p>
-          <div ref={actionsRef} className="actions" style={{ opacity: 0 }}>
+          <div ref={actionsRef} className="actions">
             {data.buttons.map((b, i) =>
               b.kind === 'booking' ? (
                 <BookingButton key={i} className={b.className}>{b.label}</BookingButton>
