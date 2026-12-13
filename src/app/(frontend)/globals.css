@@ -1452,7 +1452,7 @@ html[data-plist-wait] .pb .pgrid { visibility: hidden; }
 }
 
 /* Trạng thái chờ khi chuyển trang (src/app/(frontend)/loading.tsx) */
-.route-loading { min-height: 70vh; }
+/* Thanh tiến trình khi chuyển trang: src/components/RouteProgress.tsx */
 .route-loading-bar { position: fixed; top: 0; left: 0; z-index: 1000; height: 3px; width: 100%; background: var(--terra); transform-origin: left; animation: route-load 1.6s cubic-bezier(.2,.7,.3,1) forwards; }
 @keyframes route-load { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
 @media (prefers-reduced-motion: reduce) { .route-loading-bar { animation: none; transform: scaleX(.6); } }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google';
@@ -10,6 +11,7 @@ import CustomCursor from '@/components/CustomCursor';
 import DraftBar from '@/components/DraftBar';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import RouteProgress from '@/components/RouteProgress';
 import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 import SmoothScroll from '@/components/SmoothScroll';
 import { SITE } from '@/data/site';
@@ -23,8 +25,9 @@ import '../globals.css';
 
 // Font tiêu đề không preload: 8 file (2 độ đậm × thường/nghiêng × 2 bộ chữ) preload cùng lúc tranh băng thông với ảnh hero (LCP).
 // Tiêu đề hiện ngay bằng font dự phòng đã chỉnh cỡ (adjustFontFallback) rồi đổi sang Playfair → không nhảy bố cục.
-const display = Playfair_Display({ subsets: ['latin', 'vietnamese'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap', preload: false });
-const body = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
+const display = Playfair_Display({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap', preload: false });
+// latin-ext: chứa đ, ơ, ư (U+0100–02BA) – thiếu thì phần chữ này tải font muộn, cả trang dàn lại (CLS ~0,2–0,4).
+const body = Be_Vietnam_Pro({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
 
 // Hai ngôn ngữ được build tĩnh (ISR); giá trị khác (VD /xx/...) → 404 trong RootLayout.
 // KHÔNG đặt dynamicParams = false ở đây: cấu hình này kế thừa xuống các route con ([slug] sản phẩm, bài viết...)
@@ -103,6 +106,9 @@ export default async function RootLayout({ children, params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a href="#main" className="skip">{t.common.skipToContent}</a>
         <LocaleProvider locale={locale}>
+          <Suspense fallback={null}>
+            <RouteProgress />
+          </Suspense>
           <SmoothScroll>
             <CustomCursor />
             <BookingProvider site={bookingSite} hours={hours}>
