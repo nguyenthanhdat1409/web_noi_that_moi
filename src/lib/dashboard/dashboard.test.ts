@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buckets, fmtRange, resolveChartPeriod, resolvePeriod, vnYmd } from './period';
-import { compare, fmtPct, revenueSeries } from './metrics';
+import { compare, countBy, countSeries, fmtPct, revenueSeries } from './metrics';
 
 // 01/12/2026 01:30 giờ VN = 30/11/2026 18:30 UTC → "hôm nay" phải là 01/12 chứ không phải 30/11.
 const NOW = new Date('2026-11-30T18:30:00Z');
@@ -106,5 +106,21 @@ describe('revenueSeries', () => {
   });
   it('không có đơn → toàn 0, không lỗi', () => {
     expect(revenueSeries([], '2026-01-01', '2026-03-31', 'month').map((p) => p.value)).toEqual([0, 0, 0]);
+  });
+});
+
+describe('countSeries / countBy', () => {
+  it('đếm theo ngày giờ VN, bỏ mốc ngoài khoảng', () => {
+    const s = countSeries(['2026-11-30T17:30:00Z', '2026-11-30T16:59:00Z', '2026-12-01T10:00:00Z', null, 'x'], '2026-11-30', '2026-12-01', 'day');
+    // 30/11 16:59 UTC = 30/11 23:59 VN; 30/11 17:30 UTC = 01/12 00:30 VN.
+    expect(s).toEqual([
+      { key: '2026-11-30', count: 1 },
+      { key: '2026-12-01', count: 2 },
+    ]);
+  });
+
+  it('đếm theo giá trị, giá trị trống / lạ vào nhóm dự phòng', () => {
+    const r = countBy([{ s: 'zalo' }, { s: 'zalo' }, { s: null }, { s: 'tiktok' }], (x) => x.s, ['website', 'zalo', 'other'], 'other');
+    expect(r).toEqual({ website: 0, zalo: 2, other: 2 });
   });
 });

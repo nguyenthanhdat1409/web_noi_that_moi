@@ -32,6 +32,7 @@
     "@payloadcms/ui": "3.94.2",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.1",
+    "chart.js": "^4.4.9",
     "cross-env": "^10.1.0",
     "exceljs": "^4.4.0",
     "graphql": "^16.15.0",
