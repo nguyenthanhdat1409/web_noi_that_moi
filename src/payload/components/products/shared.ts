@@ -85,15 +85,25 @@ export async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> 
 }
 
 /**
- * Cập nhật nhiều sản phẩm theo id – cùng cách gọi API với list view gốc của Payload:
- * - Xuất bản: PATCH ?draft=true với _status = published.
- * - Còn lại: PATCH thường (không xuất bản bản nháp đang dở).
+ * Cập nhật nhiều sản phẩm theo id.
+ * - Chỉ đổi trạng thái: PATCH /api/products (Xuất bản = ?draft=true với _status = published, như list view gốc).
+ * - Đổi field khác (Nổi bật, Tình trạng, giá, thùng rác…): PATCH /api/products/quick-update – không làm sản phẩm
+ *   đang bán bị chuyển thành nháp khi có bản nháp dở (src/payload/products/quickUpdate.ts).
  */
 export async function patchProducts(ids: (string | number)[], data: Record<string, unknown>, locale: string): Promise<Product[]> {
-  const p = new URLSearchParams({ depth: '1', locale });
-  ids.forEach((id, i) => p.set(`where[id][in][${i}]`, String(id)));
-  if (data._status === 'published') p.set('draft', 'true');
-  const json = await fetchJSON<{ docs?: Product[]; errors?: { message?: string }[] }>(`/api/products?${p}`, { method: 'PATCH', body: JSON.stringify(data) });
-  if (json.errors?.length && !json.docs?.length) throw new Error(json.errors[0]?.message || 'Không cập nhật được');
+  const keys = Object.keys(data);
+  if (keys.length === 1 && keys[0] === '_status') {
+    const p = new URLSearchParams({ depth: '1', locale });
+    ids.forEach((id, i) => p.set(`where[id][in][${i}]`, String(id)));
+    if (data._status === 'published') p.set('draft', 'true');
+    const json = await fetchJSON<{ docs?: Product[]; errors?: { message?: string }[] }>(`/api/products?${p}`, { method: 'PATCH', body: JSON.stringify(data) });
+    if (json.errors?.length && !json.docs?.length) throw new Error(json.errors[0]?.message || 'Không cập nhật được');
+    return json.docs ?? [];
+  }
+  const json = await fetchJSON<{ docs?: Product[]; errors?: { message?: string }[] }>('/api/products/quick-update', {
+    method: 'PATCH',
+    body: JSON.stringify({ ids, data, locale }),
+  });
+  if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join('; ') || 'Không cập nhật được');
   return json.docs ?? [];
 }

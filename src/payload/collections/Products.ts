@@ -4,6 +4,7 @@ import { adminFieldOnly, isAdmin, isLoggedIn, publishedOrLoggedIn } from '../acc
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
 import { seoGroup, slugField } from '../fields/slug';
 import { productDerivedBeforeChange } from '../hooks/productDerived';
+import { productQuickUpdateEndpoint } from '../products/quickUpdate';
 import { COLORS, MATERIALS, payloadOptions } from '../../lib/catalog/facets';
 
 import { previewUrl } from '../blocks/shared';
@@ -96,10 +97,15 @@ export const Products: CollectionConfig = {
   },
   defaultSort: 'sortOrder',
   versions: {
-    drafts: { autosave: { interval: 1500 } },
+    // validate: bản nháp cũng phải hợp lệ (có tên, mã…). Nhờ vậy mở "Thêm sản phẩm" KHÔNG tự tạo bản nháp rỗng
+    // ("(Chưa có tên)" trong danh sách) – Payload chỉ tạo sẵn bản nháp khi autosave bật mà không kiểm tra hợp lệ.
+    // Tự lưu vẫn chạy khi dữ liệu đã hợp lệ.
+    drafts: { autosave: { interval: 1500 }, validate: true },
     maxPerDoc: 30,
   },
   trash: true,
+  // Sửa nhanh từ trang danh sách mà không làm mất / lộ bản nháp đang dở (src/payload/products/quickUpdate.ts).
+  endpoints: [productQuickUpdateEndpoint],
   // Sửa nội dung sản phẩm (ảnh, mô tả, danh mục…): mọi tài khoản đăng nhập (Quản trị + Nhân viên bán hàng).
   // Giá / giá KM / tồn kho vẫn chỉ Quản trị (priceAccess ở cấp field); tạo mới + xoá: chỉ Quản trị.
   access: {
