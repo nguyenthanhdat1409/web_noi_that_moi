@@ -10,10 +10,11 @@ import {
   vnStartOf,
   addDays,
   type ChartRange,
+  type Granularity,
   type Period,
   type Preset,
 } from '../../lib/dashboard/period';
-import { compare, revenueSeries, sumSeries, type Comparison, type RevenueOrder, type SeriesPoint } from '../../lib/dashboard/metrics';
+import { compare, countBy, countSeries, revenueSeries, sumSeries, type Comparison, type RevenueOrder, type SeriesPoint } from '../../lib/dashboard/metrics';
 
 export const LEAD_STATUSES: { value: string; label: string; color: string }[] = [
   { value: 'new', label: 'Mới', color: '#8B542F' },
@@ -23,6 +24,28 @@ export const LEAD_STATUSES: { value: string; label: string; color: string }[] = 
   { value: 'converted', label: 'Đã chốt', color: '#4F7A5A' },
   { value: 'dropped', label: 'Đã huỷ', color: '#B9AFA4' },
 ];
+
+// Nguồn khách hàng (khớp options của Leads.source); khách không ghi nguồn tính vào "Khác".
+export const LEAD_SOURCES: { value: string; label: string; color: string }[] = [
+  { value: 'website', label: 'Website', color: '#8B542F' },
+  { value: 'zalo', label: 'Zalo', color: '#4F6B80' },
+  { value: 'facebook', label: 'Facebook', color: '#7A8B6F' },
+  { value: 'phone', label: 'Điện thoại', color: '#C9A27A' },
+  { value: 'walk-in', label: 'Khách đến trực tiếp', color: '#4F7A5A' },
+  { value: 'other', label: 'Khác', color: '#B9AFA4' },
+];
+
+// Trạng thái đơn hàng (khớp options của Orders.status).
+export const ORDER_STATUSES: { value: string; label: string; color: string }[] = [
+  { value: 'new', label: 'Mới', color: '#C9A27A' },
+  { value: 'processing', label: 'Đang xử lý', color: '#8B542F' },
+  { value: 'delivering', label: 'Đang giao', color: '#4F6B80' },
+  { value: 'completed', label: 'Hoàn thành', color: '#4F7A5A' },
+  { value: 'cancelled', label: 'Đã huỷ', color: '#B9AFA4' },
+];
+
+export type Breakdown = { value: string; label: string; color: string; count: number }[];
+export type ActivityPoint = { key: string; leads: number; appointments: number; orders: number };
 
 export type DashboardQuery = { preset: Preset; from?: string | null; to?: string | null; compare: boolean; chart: ChartRange };
 
@@ -55,7 +78,12 @@ export type DashboardStats = {
     current: SeriesPoint[];
     previous: SeriesPoint[];
   };
-  leadStatus: { value: string; label: string; color: string; count: number }[];
+  leadStatus: Breakdown;
+  /** Theo bộ lọc thời gian: khách mới, lịch hẹn, đơn mới theo từng ngày / tháng. */
+  activity: { granularity: Granularity; points: ActivityPoint[] };
+  /** Theo bộ lọc thời gian: khách mới theo nguồn, đơn tạo trong kỳ theo trạng thái. */
+  leadSources: Breakdown;
+  orderStatus: Breakdown;
   today: { date: string; start: string; end: string; appointments: TodayAppointment[] };
   alerts: AlertItem[];
 };
@@ -140,6 +168,9 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
     upcoming,
     noImage,
     drafts,
+    periodLeads,
+    periodAppts,
+    periodOrders,
   ] = await Promise.all([
     count('leads', scope(between('createdAt', start, end))),
     count('leads', scope(between('createdAt', prev.start, prev.end))),
@@ -168,6 +199,17 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
     count('appointments', scope({ and: [{ status: { in: ['scheduled', 'confirmed'] } }, between('scheduledAt', nowIso, in24h)] })),
     isAdmin ? count('products', { featuredImage: { exists: false } }) : Promise.resolve(0),
     isAdmin ? count('products', { _status: { equals: 'draft' } }) : Promise.resolve(0),
+    // Biểu đồ hoạt động / nguồn khách / trạng thái đơn: chỉ lấy các cột cần đếm.
+    payload.find({ collection: 'leads', where: scope(between('createdAt', start, end)), select: { createdAt: true, source: true }, pagination: false, depth: 0, ...opts }),
+    payload.find({
+      collection: 'appointments',
+      where: scope({ and: [appointmentsActive, between('scheduledAt', start, end)] }),
+      select: { scheduledAt: true },
+      pagination: false,
+      depth: 0,
+      ...opts,
+    }),
+    payload.find({ collection: 'orders', where: scope(between('createdAt', start, end)), select: { createdAt: true, status: true }, pagination: false, depth: 0, ...opts }),
   ]);
 
   const backlogTotal = backlog.docs.reduce((s, o) => s + (Number((o as { total?: number }).total) || 0), 0);
@@ -176,6 +218,17 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
   const current = revenueSeries(orders, chartPeriod.from, chartPeriod.to, chartPeriod.granularity);
   const previous = revenueSeries(orders, chartPeriod.prev.from, chartPeriod.prev.to, chartPeriod.granularity);
   const countOrders = (s: SeriesPoint[]) => s.reduce((a, p) => a + p.count, 0);
+
+  type Row = { createdAt?: string | null; scheduledAt?: string | null; source?: string | null; status?: string | null };
+  const leadRows = periodLeads.docs as unknown as Row[];
+  const orderRows = periodOrders.docs as unknown as Row[];
+  const series = (rows: Row[], field: 'createdAt' | 'scheduledAt') => countSeries(rows.map((r) => r[field]), period.from, period.to, period.granularity);
+  const leadSeries = series(leadRows, 'createdAt');
+  const apptSeries = series(periodAppts.docs as unknown as Row[], 'scheduledAt');
+  const orderSeries = series(orderRows.filter((r) => r.status !== 'cancelled'), 'createdAt');
+  const activity = leadSeries.map((p, i) => ({ key: p.key, leads: p.count, appointments: apptSeries[i]?.count ?? 0, orders: orderSeries[i]?.count ?? 0 }));
+  const bySource = countBy(leadRows, (r) => r.source, LEAD_SOURCES.map((s) => s.value), 'other');
+  const byOrderStatus = countBy(orderRows, (r) => r.status, ORDER_STATUSES.map((s) => s.value), 'new');
 
   const enc = encodeURIComponent;
   const alerts: AlertItem[] = [];
@@ -244,6 +297,9 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
       previous,
     },
     leadStatus: LEAD_STATUSES.map((s, i) => ({ ...s, count: statusCounts[i] })),
+    activity: { granularity: period.granularity, points: activity },
+    leadSources: LEAD_SOURCES.map((s) => ({ ...s, count: bySource[s.value] })),
+    orderStatus: ORDER_STATUSES.map((s) => ({ ...s, count: byOrderStatus[s.value] })),
     today: {
       date: todayYmd,
       start: todayStart,

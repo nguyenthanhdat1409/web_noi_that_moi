@@ -69,3 +69,29 @@ export function revenueSeries(orders: RevenueOrder[], from: string, to: string, 
 }
 
 export const sumSeries = (s: SeriesPoint[]) => s.reduce((a, p) => a + p.value, 0);
+
+/** Đếm số bản ghi rơi vào từng ngày / tháng của khoảng [from, to] (theo một mốc thời gian ISO của mỗi bản ghi). */
+export function countSeries(times: (string | null | undefined)[], from: string, to: string, granularity: Granularity): { key: string; count: number }[] {
+  const bs = buckets(from, to, granularity);
+  const points = bs.map((b) => ({ key: b.key, count: 0 }));
+  if (!bs.length) return points;
+  const lo = bs[0].start;
+  const hi = bs[bs.length - 1].end;
+  for (const s of times) {
+    const t = Date.parse(String(s ?? ''));
+    if (!Number.isFinite(t) || t < lo || t >= hi) continue;
+    const i = bs.findIndex((b) => t >= b.start && t < b.end);
+    if (i >= 0) points[i].count += 1;
+  }
+  return points;
+}
+
+/** Đếm theo giá trị (vd. trạng thái, nguồn), giữ đúng thứ tự `values`; giá trị trống / lạ tính vào `fallback`. */
+export function countBy<T>(items: T[], pick: (item: T) => string | null | undefined, values: readonly string[], fallback: string): Record<string, number> {
+  const out: Record<string, number> = Object.fromEntries(values.map((v) => [v, 0]));
+  for (const it of items) {
+    const v = pick(it);
+    out[v && v in out ? v : fallback] += 1;
+  }
+  return out;
+}
