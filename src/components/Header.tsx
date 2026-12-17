@@ -158,11 +158,12 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
     <>
       <div className="topbar">
         <div className="wrap topbar-in">
-          <p className="topbar-line">
-            {M.topbar}
-            <span aria-hidden="true"> · </span>
+          <p className="topbar-line">{M.topbar}</p>
+          <div className="topbar-right">
             <a href={`tel:${SITE_INFO.phone}`} className="topbar-phone">{SITE_INFO.phoneDisplay}</a>
-          </p>
+            <span aria-hidden="true">·</span>
+            <LanguageSwitcher className="topbar-lang" />
+          </div>
         </div>
       </div>
 
@@ -203,7 +204,6 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
           </nav>
           <div className="header-actions">
             <SearchBox />
-            <LanguageSwitcher className="icon-btn nav-wide lang" />
             <WishlistButton />
             <CartButton />
             <button type="button" className="icon-btn nav-narrow" aria-label={h.openMenu} aria-haspopup="dialog" aria-expanded={drawer} onClick={openDrawer}><Icon name="menu" size={22} stroke={1.7} /></button>
