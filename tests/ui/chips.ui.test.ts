@@ -57,3 +57,18 @@ describe('Chip lọc dạng chữ', () => {
     await p.close();
   });
 });
+
+describe('Chọn biến thể sản phẩm giữ dạng nút viền', () => {
+  it('/san-pham/ban-an-c852: chip biến thể có viền 1px và bo tròn', async () => {
+    const p = await openPage('/san-pham/ban-an-c852');
+    const s = await css(p, '.pd-opt .chip', ['border-top-width', 'border-top-left-radius', 'background-color']);
+    expect(s['border-top-width']).toBe('1px');
+    expect(parseFloat(s['border-top-left-radius'])).toBeGreaterThanOrEqual(10);
+    await p.close();
+  });
+  it('390px: chip lọc cao tối thiểu 40px', async () => {
+    const p = await openPage('/phong-cach/duong-dai', 390, 844);
+    expect(Math.round((await p.locator('.chips-row .chip').first().boundingBox())!.height)).toBeGreaterThanOrEqual(40);
+    await p.close();
+  });
+});

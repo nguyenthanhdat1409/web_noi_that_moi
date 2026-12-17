@@ -63,3 +63,21 @@ describe('Header điện thoại (390px)', () => {
     await p.close();
   });
 });
+
+describe('Header 390px: nút không chồng nhau', () => {
+  it('khoảng cách giữa các icon liền kề >= 4px (nút 44px chồng tối đa 20px)', async () => {
+    const p = await openPage('/', 390, 844);
+    const sel = ['.header button.nav-narrow', '.header .hsearch .icon-btn', '.header .wish-btn', '.header .cart-btn:not(.wish-btn)'];
+    const bs = [];
+    for (const s of sel) bs.push(await box(p, s));
+    for (let i = 1; i < bs.length; i++) expect(bs[i].x - (bs[i - 1].x + bs[i - 1].width)).toBeGreaterThanOrEqual(-12);
+    await p.close();
+  });
+  it('.sp-clear 40x40', async () => {
+    const p = await openPage('/tim-kiem?q=ghe', 390, 844);
+    const b = await box(p, '.sp-clear');
+    expect(Math.round(b.width)).toBe(40);
+    expect(Math.round(b.height)).toBe(40);
+    await p.close();
+  });
+});

@@ -68,6 +68,9 @@ button { font: inherit; color: inherit; }
    `.btn.btn-ghost` (2 class) thắng .btn-square/.btn-sm mà không cần !important. */
 .btn.btn-ghost, .btn.btn-outline-light { border: 0; border-radius: 0; background: transparent; padding: 14px 16px; gap: 8px; min-height: 46px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .18em; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .btn.btn-ghost { color: var(--ink); }
+/* "Mua ngay": nút CTA mua hàng, giữ nút viền (không nằm trong danh sách đổi sang link của designer). */
+.btn.btn-buy-now { border: 1px solid var(--ink); background: transparent; color: var(--ink); }
+.btn.btn-buy-now:hover { background: var(--ink); color: #fff; }
 .btn.btn-outline-light { color: #fff; }
 .btn.btn-ghost:hover, .btn.btn-outline-light:hover { background: transparent; transform: none; box-shadow: none; }
 .btn.btn-ghost:hover { color: var(--terra); }
@@ -1122,6 +1125,10 @@ html[data-plist-wait] .pb .pgrid { visibility: hidden; }
 .chip[aria-pressed='true'] { background: transparent; border-bottom-color: var(--ink); color: var(--ink); }
 .chip-sm { padding: 8px 0; font-size: 13px; }
 .chip-n { font-size: 11px; font-weight: 500; opacity: .65; }
+/* Chọn biến thể (kích thước / màu / chất liệu): giữ dạng nút bo tròn có viền như cũ, không theo chip lọc dạng chữ. */
+.pd-opt .chip { border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; transition: background-color .15s, color .15s, border-color .15s; }
+.pd-opt .chip:hover { border-color: var(--ink); color: var(--ink); }
+.pd-opt .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 /* Danh sách sản phẩm */
 .plist-intro { max-width: 620px; margin: 12px 0 0; }
@@ -1656,7 +1663,7 @@ html[data-plist-wait] .pb .pgrid { visibility: hidden; }
 .sp-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0; font: inherit; font-size: 20px; font-weight: 500; color: var(--ink); }
 .sp-bar input::placeholder { color: var(--muted); font-weight: 400; }
 .sp-bar input::-webkit-search-cancel-button { display: none; }
-.sp-clear { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.sp-clear { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .sp-clear:hover { color: var(--ink); }
 @media (max-width: 1023px) { .sp-bar { height: 52px; } .sp-bar input { font-size: 18px; } }
 
@@ -2001,9 +2008,9 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .header-actions .icon-btn { width: 44px; }
   .header-in .logo { order: 3; flex: 1 1 auto; justify-content: center; }
   .header-actions .nav-narrow { order: 1; margin: 0 0 0 -11px; }
-  .header-actions .hsearch { order: 2; margin-left: -15px; }
+  .header-actions .hsearch { order: 2; margin-left: -8px; }
   .header-actions .wish-btn { order: 4; }
-  .header-actions .cart-btn:not(.wish-btn) { order: 5; margin: 0 -11px 0 -14px; }
+  .header-actions .cart-btn:not(.wish-btn) { order: 5; margin: 0 -11px 0 -8px; }
   .topbar-in { justify-content: center; }
   .topbar-line { text-align: center; }
   .topbar-right { display: none; }
@@ -2555,7 +2562,10 @@ html { background: var(--footer-bg); }
   .vct-value-desc { font-size: 14.5px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .vct-showroom { padding-block: 40px; }
   .vct-showroom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .vct-showroom-actions .btn { padding: 0 12px; font-size: 15px; }
+  .vct-showroom-actions .btn:not(.btn-ghost):not(.btn-outline-light) { padding: 0 12px; font-size: 15px; }
+  /* Chống iOS tự phóng to khi focus: chữ gõ >= 16px (placeholder vẫn 14px). */
+  .form-grid input, .notfound-search input, .co-field input, .co-field textarea, .hsearch-form input, .drawer-search input { font-size: 16px; }
+  .chips-row .chip { min-height: 40px; }
 }
 
 /* Placeholder ô nhập: var(--muted) 14px Regular (Figma Row/Select/Search) */

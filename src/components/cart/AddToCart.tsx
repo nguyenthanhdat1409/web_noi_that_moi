@@ -89,7 +89,7 @@ export default function AddToCart({ p, variant, image, compact = false }: { p: P
           <Icon name="bag" size={18} /> {t.addToCart}
         </button>
       </div>
-      <button type="button" className="btn btn-ghost btn-square" onClick={() => doAdd(true)} disabled={available <= 0 && inCart === 0}>
+      <button type="button" className="btn btn-buy-now btn-square" onClick={() => doAdd(true)} disabled={available <= 0 && inCart === 0}>
         {t.buyNow}
       </button>
       {(notice || (available <= 0 && inCart > 0)) && <p className="small pd-note" role="status">{notice || t.maxReached(max)}</p>}

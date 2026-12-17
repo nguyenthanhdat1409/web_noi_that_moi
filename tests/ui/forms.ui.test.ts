@@ -61,3 +61,14 @@ describe('Ô nhập kiểu gạch chân', () => {
     await p.close();
   });
 });
+
+describe('Ô nhập trên điện thoại (chống iOS tự phóng to)', () => {
+  it('390px: chữ gõ trong ô tìm 404 và ô tìm trên header là 16px', async () => {
+    const p = await openPage('/khong-co-trang-nay', 390, 844);
+    expect((await css(p, '.notfound-search input', ['font-size']))['font-size']).toBe('16px');
+    await p.locator('.header .hsearch .icon-btn').click();
+    await p.waitForSelector('.hsearch-form input');
+    expect((await css(p, '.hsearch-form input', ['font-size']))['font-size']).toBe('16px');
+    await p.close();
+  });
+});

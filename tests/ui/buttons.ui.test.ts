@@ -62,3 +62,20 @@ describe('Nút phụ dạng link gạch chân', () => {
     await p.close();
   });
 });
+
+describe('Nút "Mua ngay"', () => {
+  it('/san-pham/ban-an-c852: giữ dạng nút viền 1px', async () => {
+    const p = await openPage('/san-pham/ban-an-c852');
+    const s = await css(p, '.btn-buy-now', ['border-top-width', 'text-decoration-line']);
+    expect(s['border-top-width']).toBe('1px');
+    expect(s['text-decoration-line']).toBe('none');
+    await p.close();
+  });
+  it('/ve-chung-toi 390px: nút phụ giữ 13px, giãn chữ .18em', async () => {
+    const p = await openPage('/ve-chung-toi', 390, 844);
+    const s = await css(p, '.vct-showroom-actions .btn-ghost, .vct-showroom-actions .btn-outline-light', ['font-size', 'letter-spacing']);
+    expect(s['font-size']).toBe('13px');
+    expect(s['letter-spacing']).toBe('2.34px');
+    await p.close();
+  });
+});
