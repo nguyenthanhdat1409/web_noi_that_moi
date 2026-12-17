@@ -114,6 +114,7 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     homepage: Homepage;
+    'room-images': RoomImage;
     navigation: Navigation;
     footer: Footer;
     'email-settings': EmailSetting;
@@ -121,6 +122,7 @@ export interface Config {
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    'room-images': RoomImagesSelect<false> | RoomImagesSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
@@ -2248,6 +2250,37 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
+ * Cover image for each room type, shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Empty = empty frame. The site updates about 1 minute after saving.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "room-images".
+ */
+export interface RoomImage {
+  id: number;
+  /**
+   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
+   */
+  phongKhach?: (number | null) | Media;
+  /**
+   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
+   */
+  phongNgu?: (number | null) | Media;
+  /**
+   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
+   */
+  phongAn?: (number | null) | Media;
+  /**
+   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
+   */
+  phongLamViec?: (number | null) | Media;
+  /**
+   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
+   */
+  phongTho?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "navigation".
  */
@@ -2264,7 +2297,7 @@ export interface Navigation {
       }[]
     | null;
   /**
-   * CHANGE ROOM IMAGES HERE: "Room image" is used in the "Rooms" menu, the homepage "Shop by room" tiles and the room page header. Empty = empty frame. Rooms are matched by URL (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Categories in this room" = type categories (/danh-muc/<slug>); the room page lists their products.
+   * Room images are now edited in Site config → Room images. Rooms are matched by URL (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Categories in this room" = type categories (/danh-muc/<slug>); the room page lists their products.
    */
   megaMenu?:
     | {
@@ -2522,6 +2555,20 @@ export interface HomepageSelect<T extends boolean = true> {
         image?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "room-images_select".
+ */
+export interface RoomImagesSelect<T extends boolean = true> {
+  phongKhach?: T;
+  phongNgu?: T;
+  phongAn?: T;
+  phongLamViec?: T;
+  phongTho?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

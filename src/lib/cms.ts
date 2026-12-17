@@ -7,6 +7,7 @@ import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { mapsLinks } from './maps';
+import { roomImageField } from './roomImageFields';
 import { PRODUCT_GROUPS } from '@/data/catalog';
 import { footerColumns, roomNote } from '@/data/menu';
 import {
@@ -115,6 +116,7 @@ const _getGlobal = cache(async (slug: string, locale: Locale, draft: boolean, de
 
 export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 1); // depth 1: ảnh logo Bộ Công Thương
 export const getNavigation = (locale: Locale = 'vi') => _getGlobal('navigation', locale, false, 1);
+export const getRoomImages = (locale: Locale = 'vi') => _getGlobal('room-images', locale, false, 1);
 export const getFooter = (locale: Locale = 'vi') => _getGlobal('footer', locale, false, 0);
 export const getHomepage = ({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}) =>
   _getGlobal('homepage', locale, draft, 2);
@@ -295,7 +297,11 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
 
 export type NavigationData = { nav: NavItem[]; mega: MegaGroup[]; brands: BrandLink[] };
 
-export function mapNavigation(doc: Doc | null): NavigationData {
+/**
+ * roomImages = global "Ảnh loại phòng". Đọc được global → ảnh phòng lấy ở đó (để trống = ô trống).
+ * Không đọc được (lỗi / chưa migrate) → dùng ảnh cũ trong Menu điều hướng.
+ */
+export function mapNavigation(doc: Doc | null, roomImages: Doc | null = null): NavigationData {
   const nav = arr(doc?.mainNav)
     .map((i) => ({ label: s(i.label), href: s(i.href) }))
     .filter((i): i is NavItem => !!i.label && !!i.href);
@@ -310,9 +316,11 @@ export function mapNavigation(doc: Doc | null): NavigationData {
         .filter((it) => !!it.label)
         .map((it) => (it.href ? { label: it.label!, href: it.href } : it.label!));
       // Ảnh trống → để trống (không lấy ảnh khác thay). Menu / trang chủ / trang phòng dùng ảnh trong src/data/menu.ts.
-      const img = mediaUrl(g.image, 'thumbnail');
-      const imgCard = mediaUrl(g.image, 'card');
-      const imgLarge = mediaUrl(g.image, 'large');
+      const field = roomImageField(href);
+      const image = roomImages && field ? roomImages[field] : g.image;
+      const img = mediaUrl(image, 'thumbnail');
+      const imgCard = mediaUrl(image, 'card');
+      const imgLarge = mediaUrl(image, 'large');
       return { title, href, img, imgCard, imgLarge, note: roomNote(href), items };
     })
     .filter((g): g is MegaGroup => !!g);
@@ -576,7 +584,8 @@ const NAV_EN: Record<string, string> = {
 };
 const navEn = (label: string) => NAV_EN[label] ?? label;
 export const getNavigationData = cache(async (locale: Locale = 'vi'): Promise<NavigationData> => {
-  const data = mapNavigation(await getNavigation(locale));
+  const [nav, rooms] = await Promise.all([getNavigation(locale), getRoomImages(locale)]);
+  const data = mapNavigation(nav, rooms);
   if (locale !== 'en') return data;
   return {
     nav: data.nav.map((i) => ({ ...i, label: navEn(i.label) })),

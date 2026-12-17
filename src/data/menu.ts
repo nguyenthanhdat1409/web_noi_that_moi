@@ -1,7 +1,7 @@
 // CẤU HÌNH MENU HEADER – nguồn duy nhất cho thanh thông tin + 5 mục menu (máy tính & điện thoại).
 //   Sản phẩm ▾ · Theo phòng ▾ · Bộ sưu tập ▾ · Cảm hứng · Về chúng tôi ▾
 // Sửa chữ / link / thứ tự menu: chỉ sửa file này. Phần lấy từ CMS lúc chạy:
-//   - ảnh phòng: admin đặt trong CMS (Menu điều hướng → "Phòng: ảnh & danh mục"), trống → ô trống;
+//   - ảnh phòng: admin đặt trong CMS (Cấu hình web → "Ảnh loại phòng"), trống → ô trống;
 //   - đếm sản phẩm để ẩn mục Bộ sưu tập có < MENU_MIN_PRODUCTS sản phẩm (src/lib/menu.ts);
 //   - "Thương hiệu khác" (CMS: Menu điều hướng → Thương hiệu khác) và số điện thoại (Cài đặt doanh nghiệp).
 
@@ -92,7 +92,7 @@ export const PRODUCT_MENU = {
 
 /**
  * 2. THEO PHÒNG – đúng 5 thẻ ảnh 4:3, không banner.
- * Ảnh phòng: admin thay trong CMS (Menu điều hướng → "Phòng: ảnh & danh mục"), nhận theo đường dẫn phòng.
+ * Ảnh phòng: admin thay trong CMS (Cấu hình web → "Ảnh loại phòng"), nhận theo đường dẫn phòng.
  * Dùng chung cho menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng. Trống → ô trống.
  * Phòng ↔ danh mục loại: ROOM_GROUPS trong src/data/catalog.ts.
  */
