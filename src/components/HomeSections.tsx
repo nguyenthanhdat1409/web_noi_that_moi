@@ -179,7 +179,7 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
             <p className="kicker accent"><Tr k="home.newKicker" /></p>
             <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
           </div>
-          <Link href={data.viewAll.href} className="link-more">{data.viewAll.label}</Link>
+          <Link href={data.viewAll.href} className="link-more new-head-more">{data.viewAll.label}</Link>
         </div>
       </RevealSection>
       <NewArrivalsRail items={data.items} />

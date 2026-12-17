@@ -2649,3 +2649,4 @@ html { background: var(--footer-bg); }
 @media (max-width: 767px) {
   .home-faq-list summary { font-size: 15px; }
 }
+@media (max-width: 1023px) { .new-head-more { display: none; } } /* điện thoại: chỉ nút "Xem tất cả" dưới carousel */

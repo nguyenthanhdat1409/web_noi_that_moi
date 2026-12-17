@@ -110,6 +110,8 @@ describe('Sản phẩm mới – điện thoại', () => {
     near(next.x + next.width, 374, 2);
     expect((await css(p, '.new-rail-nav button[data-dir="next"]', ['border-top-left-radius', 'background-color'])))
       .toEqual({ 'border-top-left-radius': '20px', 'background-color': WHITE });
+    // Figma điện thoại: chỉ 1 nút "Xem tất cả hàng mới" dưới carousel, không lặp link ở đầu khối.
+    expect(await p.locator('main section:has(.new-rail-nav) .section-head .link-more').isVisible()).toBe(false);
     await p.close();
   });
 });
