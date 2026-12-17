@@ -1,10 +1,10 @@
 'use client';
 // "Sản phẩm mới" trên trang chủ.
-//   - Máy tính (≥ 1024px): lưới 4 thẻ/hàng như cũ + nút "Xem tất cả hàng mới" bên dưới.
-//   - Điện thoại / tablet: carousel cuộn ngang có snap, mỗi lần 1 thẻ (~88vw, lộ mép thẻ kế tiếp),
-//     thẻ cuối "Xem tất cả hàng mới →", chỉ báo "n / tổng", vuốt bằng bàn phím (← →).
+//   - Máy tính (≥ 1024px): 1 hàng 4 thẻ (Figma Hi-fi 17/12), link "Xem tất cả hàng mới" ở đầu khối.
+//   - Điện thoại / tablet: carousel cuộn ngang có snap, mỗi lần 1 thẻ (lộ mép thẻ kế tiếp); bên dưới là
+//     "n / tổng" + 2 nút tròn ‹ › (Figma), rồi nút "Xem tất cả hàng mới". Bàn phím: ← →.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import Link from '@/components/i18n/Link';
+import Icon from '@/components/Icon';
 import { useT } from '@/components/i18n/LocaleProvider';
 import type { ProductCard } from '@/data/home';
 import type { CardProduct } from '@/lib/product';
@@ -12,11 +12,11 @@ import ProductCell from './ProductCard';
 
 const SIZES = '(max-width: 767px) 88vw, (max-width: 1023px) 40vw, 25vw';
 
-export default function NewArrivalsRail({ items, viewAll }: { items: (CardProduct | ProductCard)[]; viewAll: { label: string; href: string } }) {
+export default function NewArrivalsRail({ items }: { items: (CardProduct | ProductCard)[] }) {
   const t = useT();
   const railRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  const total = items.length + 1; // + thẻ "Xem tất cả"
+  const total = items.length;
 
   // Thẻ đang hiện = thẻ hiện nhiều nhất trong khung carousel.
   useEffect(() => {
@@ -68,15 +68,18 @@ export default function NewArrivalsRail({ items, viewAll }: { items: (CardProduc
         {items.map((p, i) => (
           <ProductCell key={p.id} p={p} priority={i === 0} sizes={SIZES} hideNewTag ariaLabel={`${p.name}, ${t.home.railPos(i + 1, total)}`} />
         ))}
-        <Link href={viewAll.href} className="pcell new-rail-all" aria-label={`${viewAll.label}, ${t.home.railPos(total, total)}`}>
-          <span className="new-rail-all-in">
-            {viewAll.label} <span aria-hidden="true">→</span>
-          </span>
-        </Link>
       </div>
-      <p className="new-rail-pos" aria-hidden="true">
-        {current + 1} / {total}
-      </p>
+      <div className="new-rail-nav">
+        <p className="new-rail-pos" aria-hidden="true">
+          {current + 1} / {total}
+        </p>
+        <button type="button" className="new-rail-btn" data-dir="prev" onClick={() => step(-1)} disabled={current === 0} aria-label={t.home.railPrev}>
+          <Icon name="left" size={18} stroke={1.6} />
+        </button>
+        <button type="button" className="new-rail-btn" data-dir="next" onClick={() => step(1)} disabled={current >= total - 1} aria-label={t.home.railNext}>
+          <Icon name="right" size={18} stroke={1.6} />
+        </button>
+      </div>
     </>
   );
 }

@@ -169,7 +169,7 @@ export function ShopBySpace({ data = SPACES_DEFAULT }: { data?: SpacesData }) {
   );
 }
 
-/** "Sản phẩm mới": 4 thẻ/hàng trên máy tính; điện thoại / tablet: carousel 1 thẻ mỗi lần (NewArrivalsRail). */
+/** "Sản phẩm mới": 1 hàng 4 thẻ trên máy tính; điện thoại / tablet: carousel 1 thẻ mỗi lần + nút "Xem tất cả" bên dưới (NewArrivalsRail). */
 export function NewArrivals({ data }: { data: NewArrivalsData }) {
   return (
     <section className="wrap section">
@@ -179,10 +179,10 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
             <p className="kicker accent"><Tr k="home.newKicker" /></p>
             <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
           </div>
-          <Link href={data.viewAll.href} className="link-more">{data.viewAll.label}</Link>
+          <Link href={data.viewAll.href} className="link-more new-head-more">{data.viewAll.label}</Link>
         </div>
       </RevealSection>
-      <NewArrivalsRail items={data.items} viewAll={data.viewAll} />
+      <NewArrivalsRail items={data.items} />
       <div className="new-more">
         <Link href={data.viewAll.href} className="btn btn-ghost">{data.viewAll.label}</Link>
       </div>

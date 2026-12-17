@@ -252,14 +252,14 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
           <p className="kicker small">{data.picksHeading}</p>
           <div className="hero-picks-row">
             {data.picks.map((p, i) => (
-              <Link key={`${p.code}-${i}`} href={p.href} className="pick card">
+              <Link key={`${p.code}-${i}`} href={p.href} className="pick">
                 {p.img ? (
                   <span className="pick-img">
-                    <Image src={p.img} alt={p.alt || p.name} fill sizes="150px" unoptimized={isRemote(p.img)} />
+                    <Image src={p.img} alt={p.alt || p.name} fill sizes="56px" unoptimized={isRemote(p.img)} />
                   </span>
                 ) : (
                   <span className="pick-img pick-img-placeholder">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="14" rx="2" />
                       <circle cx="12" cy="12" r="3" />
                       <path d="M8.5 5 L9.5 3 h5 l1 2" />
@@ -267,7 +267,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
                   </span>
                 )}
                 <span className="pick-name">{p.name}</span>
-                <span className="muted xsmall">{p.code} · {p.price ? <>{t.common.priceFrom} <b className="pick-price">{p.price}</b></> : t.common.contactPrice}</span>
+                <span className="pick-meta">{p.price ? <>{t.common.priceFrom} <b className="pick-price">{p.price}</b></> : t.common.contactPrice}</span>
               </Link>
             ))}
           </div>
