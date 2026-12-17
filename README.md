@@ -41,6 +41,8 @@ npm run dev
 - Sau khi sửa schema trong `src/payload/**`: `npm run generate:types` (sinh `src/payload-types.ts`) và `npm run generate:importmap` nếu thêm component admin.
 - Dừng DB: `npm run db:down` (dữ liệu vẫn giữ trong volume `pgdata`).
 
+- Test giao diện (Playwright, đo style/vị trí đã tính): `npm run test:ui`. Cần dev server đang chạy ở http://localhost:3000 (đổi bằng `UI_BASE_URL`) và Playwright có sẵn trên máy: `npx playwright install chromium` hoặc cài global. Playwright không nằm trong `package.json`.
+
 Không có Docker: tạo database `noithat` trong Postgres của máy và sửa `DATABASE_URL` trong `.env`.
 
 ## Chạy toàn bộ bằng Docker (web + database)

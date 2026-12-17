@@ -48,10 +48,18 @@ describe('Header điện thoại (390px)', () => {
     const p = await openPage('/', 390, 844);
     const menu = await box(p, '.header button.nav-narrow');
     const logo = await box(p, '.header .logo');
-    const cart = await box(p, '.header a[href*="gio-hang"], .header button[aria-label*="iỏ"]');
+    const cart = await box(p, '.header .cart-btn:not(.wish-btn)');
     expect(menu.x).toBeLessThan(60);
     expect(Math.abs(logo.x + logo.width / 2 - 195)).toBeLessThan(12);
     expect(cart.x).toBeGreaterThan(300);
+    // Lề ngang 16px theo Figma: tính theo icon (svg), không theo nút 44px.
+    const menuIcon = await box(p, '.header button.nav-narrow svg');
+    const cartIcon = await box(p, '.header .cart-btn:not(.wish-btn) svg');
+    expect(menuIcon.x).toBeGreaterThanOrEqual(10);
+    expect(menuIcon.x).toBeLessThanOrEqual(22);
+    const right = 390 - (cartIcon.x + cartIcon.width);
+    expect(right).toBeGreaterThanOrEqual(10);
+    expect(right).toBeLessThanOrEqual(22);
     await p.close();
   });
 });

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import type { Browser, Page } from 'playwright';
 
 const require = createRequire(import.meta.url);
-// playwright không nằm trong package.json: dùng bản cài sẵn trên máy (global / NODE_PATH).
+// playwright không nằm trong package.json: dùng bản cài sẵn trên máy (global / NODE_PATH) hoặc `npx playwright install chromium`; xem README.
 const { chromium } = require('playwright') as typeof import('playwright');
 
 export const BASE = process.env.UI_BASE_URL ?? 'http://localhost:3000';

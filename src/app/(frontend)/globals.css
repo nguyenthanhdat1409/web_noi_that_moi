@@ -1975,20 +1975,21 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 @media (max-width: 1023px) {
   /* Header: logo trái; tìm kiếm · yêu thích · giỏ hàng · ba gạch bên phải. Thanh thông tin không sticky → tự cuộn đi. */
   /* Thứ tự Figma: [menu, tìm kiếm] trái · logo giữa · [yêu thích, giỏ hàng] phải (header-actions trải phẳng để sắp bằng order). */
-  .header-in { height: 56px; padding: 0; gap: 8px; flex-direction: row; justify-content: center; }
+  .header-in { height: 56px; padding-block: 0; gap: 8px; flex-direction: row; justify-content: center; }
   .header-actions { display: contents; }
   .header-actions .icon-btn { width: 44px; }
   .header-in .logo { order: 3; flex: 1 1 auto; justify-content: center; }
-  .header-actions .nav-narrow { order: 1; margin: 0 0 0 -10px; }
-  .header-actions .hsearch { order: 2; margin-left: -12px; }
+  .header-actions .nav-narrow { order: 1; margin: 0 0 0 -11px; }
+  .header-actions .hsearch { order: 2; margin-left: -15px; }
   .header-actions .wish-btn { order: 4; }
-  .header-actions .cart-btn:not(.wish-btn) { order: 5; margin-right: -10px; }
+  .header-actions .cart-btn:not(.wish-btn) { order: 5; margin: 0 -11px 0 -14px; }
   .topbar-in { justify-content: center; }
   .topbar-line { text-align: center; }
   .topbar-right { display: none; }
   .logo { flex-shrink: 1; min-width: 0; }
   .logo img { width: 100%; max-width: 160px; height: auto; }
-  .hsearch-panel { position: fixed; left: 16px; right: 16px; top: 64px; width: auto; }
+  .hsearch { position: static; }
+  .hsearch-panel { position: absolute; left: 16px; right: 16px; top: calc(100% + 8px); width: auto; }
 }
 
 /* Bảng menu: phủ màn hình (máy tính bảng: tối đa 480px + nền tối), trượt từ phải 200ms. 100dvh cho iOS Safari. */
