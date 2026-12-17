@@ -14,7 +14,8 @@ import { useCards } from '../wishlist/useCards';
  */
 const MIN_SHOWN = 3;
 
-export default function RecentlyViewed({ currentId, limit = 8 }: { currentId?: string; limit?: number }) {
+/** `home`: trang chủ theo Figma 17/12 – 4 thẻ, điện thoại lưới 2 cột thay vì carousel. */
+export default function RecentlyViewed({ currentId, limit = 8, variant }: { currentId?: string; limit?: number; variant?: 'home' }) {
   const t = useT().product;
   const [ids, update] = useIdList(recentStore);
   const [mounted, setMounted] = useState(false);
@@ -29,7 +30,7 @@ export default function RecentlyViewed({ currentId, limit = 8 }: { currentId?: s
 
   if (!mounted || items.length < MIN_SHOWN) return null;
   return (
-    <section className="wrap section recent" aria-labelledby="recent-h">
+    <section className={`wrap section recent${variant === 'home' ? ' recent-home' : ''}`} aria-labelledby="recent-h">
       <div className="section-head split">
         <h2 id="recent-h" className="h2">{t.recentlyViewed}</h2>
         <button type="button" className="link-more small" onClick={() => update((prev) => prev.filter((x) => x === currentId))}>{t.clearRecent}</button>

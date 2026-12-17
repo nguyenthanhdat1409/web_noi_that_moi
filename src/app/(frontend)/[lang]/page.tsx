@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import SectionRenderer from '@/components/SectionRenderer';
+import HomeFaq from '@/components/home/HomeFaq';
+import HomeShowroom from '@/components/home/HomeShowroom';
 import RecentlyViewed from '@/components/recent/RecentlyViewed';
-import { getHomepage, mediaUrl } from '@/lib/cms';
+import { getHomepage, getSiteData, mediaUrl } from '@/lib/cms';
+import { getHeaderMenu } from '@/lib/menu';
 import { getHomeView } from '@/lib/home';
 import type { Locale } from '@/lib/i18n/config';
 import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
@@ -51,12 +54,15 @@ export default async function HomePage({ params }: LangProps) {
   const locale = await localeOf(params);
   const { isEnabled: draft } = await draftMode();
   // CMS trống / lỗi → HOME_SECTIONS_DEFAULT. "Sản phẩm mới", "Chọn theo phòng", dải Bộ sưu tập + Phong cách: src/lib/home.ts.
-  const sections = await getHomeView({ draft, locale });
+  const [sections, siteData, menu] = await Promise.all([getHomeView({ draft, locale }), getSiteData(locale), getHeaderMenu(locale)]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(locale)) }} />
       {sections.map((s, i) => <SectionRenderer key={`${s.type}-${i}`} section={s} />)}
-      <RecentlyViewed />
+      <RecentlyViewed limit={4} variant="home" />
+      {/* Figma Hi-fi 17/12: sau "Đã xem gần đây" là "Ghé showroom" rồi "Câu hỏi thường gặp". Ảnh showroom dùng chung với mega menu "Về chúng tôi". */}
+      <HomeShowroom data={siteData} img={menu.about.showroom.img} locale={locale} />
+      <HomeFaq items={FAQ[locale]} locale={locale} />
     </>
   );
 }
