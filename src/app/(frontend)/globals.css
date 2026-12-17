@@ -2230,9 +2230,10 @@ html { background: var(--footer-bg); }
 .footer-brands-label { font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 600; color: var(--muted); }
 .footer-legal { border-top: 1px solid var(--line-2); }
 .footer-legal-in { padding-top: 20px; padding-bottom: 24px; }
-/* Dòng pháp lý (công ty · MST · ©) một dòng trên máy tính; ô huy hiệu Bộ Công Thương ở hàng dưới ẩn (Figma 17/12). */
+/* Dòng pháp lý (công ty · MST · ©) một dòng trên máy tính (Figma 17/12).
+   Figma ẩn ô huy hiệu Bộ Công Thương, nhưng huy hiệu là nội dung pháp lý do admin quản lý (Cấu hình site → logo BCT):
+   không ẩn bằng CSS; muốn bỏ thì xoá logo trong admin. */
 .footer-legal-in > span:first-child { white-space: nowrap; }
-.footer-moit { display: none; }
 @media (max-width: 767px) { .footer-legal-in > span:first-child { white-space: normal; } }
 @media (hover: hover) and (pointer: fine) {
   .footer-col-links a:hover, .footer-info a:hover, .footer-brands a:hover { color: var(--wood-brown); text-decoration-line: underline; }
