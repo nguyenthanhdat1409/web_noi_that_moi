@@ -2,7 +2,10 @@
 // Import sản phẩm từ file Excel (.xlsx) theo cấu trúc mẫu cố định.
 // - buildTemplate(): sinh file mẫu (sheet SanPham + HuongDan + DanhMuc).
 // - runProductImport(): đọc file, kiểm tra từng dòng, tạo/cập nhật sản phẩm theo "Mã sản phẩm".
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+
+// exceljs nặng (~350 ms để nạp): chỉ tải khi thật sự đọc / tạo file Excel, không nạp lúc khởi động mọi API admin.
+const loadExcel = async () => (await import('exceljs')).default;
 import type { Payload, TypedUser } from 'payload';
 import { slug as toSlug } from '../../data/site';
 import { COLORS, MATERIALS, type FacetOption } from '../../lib/catalog/facets';
@@ -92,7 +95,7 @@ for (const c of COLUMNS) {
 // ---------- File mẫu ----------
 
 export async function buildTemplate(payload: Payload): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
+  const wb = new (await loadExcel()).Workbook();
   wb.creator = "Linh's Furniture Admin";
   wb.created = new Date();
 
@@ -193,7 +196,7 @@ function cellText(v: ExcelJS.CellValue): string {
 }
 
 export async function readRows(buffer: Buffer): Promise<RawRow[]> {
-  const wb = new ExcelJS.Workbook();
+  const wb = new (await loadExcel()).Workbook();
   try {
     await wb.xlsx.load(buffer as any);
   } catch {

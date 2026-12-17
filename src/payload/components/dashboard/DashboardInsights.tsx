@@ -659,7 +659,7 @@ function TodayAppointments({ data }: { data: DashboardStats }) {
   );
 }
 
-function Skeleton() {
+export function Skeleton() {
   return (
     <div className="lf-skeleton" aria-label="Đang tải số liệu">
       <div className="lf-dash__kpis">

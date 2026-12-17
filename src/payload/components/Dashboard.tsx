@@ -1,7 +1,7 @@
 import type { Payload, TypedUser } from 'payload';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Icon } from './admin/icons';
-import { DashboardInsights } from './dashboard/DashboardInsights';
+import { DashboardInsights, Skeleton as InsightsSkeleton } from './dashboard/DashboardInsights';
 import { getDashboardStats, parseDashboardQuery, type DashboardStats } from '../dashboard/stats';
 
 type Props = { payload: Payload; user?: TypedUser | null };
@@ -39,27 +39,10 @@ function imageUrl(img: ProductDoc['featuredImage']) {
   return img.sizes?.card?.url || img.sizes?.thumbnail?.url || img.url || null;
 }
 
-export async function Dashboard({ payload, user }: Props) {
+export function Dashboard({ payload, user }: Props) {
   if (!user) return null;
   const roles = ((user as { roles?: string[] | null }).roles ?? []) as string[];
   const isAdmin = roles.includes('admin');
-  const opts = { overrideAccess: false, user } as const;
-
-  // Số liệu ban đầu (bộ lọc mặc định 7 ngày) render sẵn trên server; đổi bộ lọc / làm mới do DashboardInsights đảm nhận.
-  let initial: DashboardStats | null = null;
-  try {
-    initial = await getDashboardStats(payload, user, parseDashboardQuery({}));
-  } catch (err) {
-    payload.logger.error({ err, msg: 'Dashboard query failed' });
-  }
-
-  let products: ProductDoc[] = [];
-  try {
-    const res = await payload.find({ collection: 'products', sort: '-updatedAt', limit: 6, depth: 1, draft: true, ...opts });
-    products = res.docs as unknown as ProductDoc[];
-  } catch (err) {
-    payload.logger.error({ err, msg: 'Dashboard products query failed' });
-  }
 
   const today = new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   const firstName = ((user as { name?: string }).name ?? '').trim().split(/\s+/).pop() || '';
@@ -91,7 +74,48 @@ export async function Dashboard({ payload, user }: Props) {
         <div className="lf-dash__hero-media" aria-hidden="true" />
       </section>
 
+      {/* Phần lời chào hiện ngay; số liệu + sản phẩm (truy vấn DB) đổ về sau, không chặn cả trang. */}
+      <Suspense fallback={<InsightsSkeleton />}>
+        <DashboardData payload={payload} user={user} />
+      </Suspense>
+
+      <h2 className="lf-dash__section-title">Quản lý nội dung</h2>
+    </div>
+  );
+}
+
+async function DashboardData({ payload, user }: { payload: Payload; user: TypedUser }) {
+  // Số liệu ban đầu (bộ lọc mặc định 7 ngày) và sản phẩm gần đây truy vấn SONG SONG (trước đây chạy lần lượt);
+  // đổi bộ lọc / làm mới do DashboardInsights đảm nhận.
+  const [initial, products] = await Promise.all([
+    getDashboardStats(payload, user, parseDashboardQuery({})).catch((err) => {
+      payload.logger.error({ err, msg: 'Dashboard query failed' });
+      return null as DashboardStats | null;
+    }),
+    payload
+      .find({
+        collection: 'products',
+        sort: '-updatedAt',
+        limit: 6,
+        depth: 1,
+        draft: true,
+        overrideAccess: false,
+        user,
+        // Chỉ các trường thẻ sản phẩm dùng; ảnh chỉ lấy URL cỡ card / thumbnail.
+        select: { name: true, code: true, price: true, availability: true, _status: true, featuredImage: true },
+        populate: { media: { url: true, sizes: { card: { url: true }, thumbnail: { url: true } } } },
+      })
+      .then((res) => res.docs as unknown as ProductDoc[])
+      .catch((err) => {
+        payload.logger.error({ err, msg: 'Dashboard products query failed' });
+        return [] as ProductDoc[];
+      }),
+  ]);
+
+  return (
+    <>
       <DashboardInsights initial={initial} initialError={!initial} />
+
 
       {products.length ? (
         <section className="lf-card lf-dash__products">
@@ -128,9 +152,7 @@ export async function Dashboard({ payload, user }: Props) {
           </div>
         </section>
       ) : null}
-
-      <h2 className="lf-dash__section-title">Quản lý nội dung</h2>
-    </div>
+    </>
   );
 }
 

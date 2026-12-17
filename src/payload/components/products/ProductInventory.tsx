@@ -11,6 +11,24 @@ import { ViewSwitch, type ViewMode } from './ViewSwitch';
 
 const PAGE_SIZE = 24;
 
+// Chỉ lấy đúng các trường trang này dùng (Product trong ./shared) thay vì cả tài liệu:
+// không kéo mô tả rich text, SEO, mọi cỡ ảnh, người cập nhật… → JSON mỗi trang nhỏ hơn ~8 lần.
+const PRODUCT_FIELDS = [
+  'name', 'code', 'slug', 'price', 'salePrice', 'availability', 'featured', 'sortOrder', 'material',
+  'shortDescription', '_status', 'featuredImage', 'gallery', 'categories', 'collections', 'specs', 'variants',
+  'updatedAt', 'createdAt',
+];
+const MEDIA_FIELDS = ['url', 'thumbnailURL', 'alt', 'filename', 'width', 'height', 'mimeType', 'sizes.thumbnail.url', 'sizes.card.url', 'sizes.large.url'];
+
+/** Thêm select/populate gọn cho /api/products (dùng chung cho danh sách và thao tác hàng loạt). */
+function addProductSelect(p: URLSearchParams) {
+  for (const f of PRODUCT_FIELDS) p.set(`select[${f}]`, 'true');
+  for (const f of MEDIA_FIELDS) p.set(`populate[media][${f}]`, 'true');
+  p.set('populate[categories][title]', 'true');
+  p.set('populate[product-collections][title]', 'true');
+  return p;
+}
+
 const SORTS: { value: string; label: string }[] = [
   { value: 'sortOrder', label: 'Thứ tự hiển thị' },
   { value: '-createdAt', label: 'Mới nhất' },
@@ -36,7 +54,7 @@ type Filters = { category: string; collection: string; status: '' | 'published' 
 const EMPTY_FILTERS: Filters = { category: '', collection: '', status: '', min: '', max: '', featuredOnly: false };
 
 function buildParams(opts: { q: string; quick: Quick; filters: Filters; sort: string; page: number; locale: string }) {
-  const p = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(opts.page), depth: '1', draft: 'true', sort: opts.sort, locale: opts.locale });
+  const p = addProductSelect(new URLSearchParams({ limit: String(PAGE_SIZE), page: String(opts.page), depth: '1', draft: 'true', sort: opts.sort, locale: opts.locale }));
   let i = 0;
   const and = (field: string, op: string, value: string) => {
     p.set(`where[and][${i}][${field}][${op}]`, value);
@@ -111,12 +129,13 @@ export function ProductInventory({
   // Danh mục & bộ sưu tập cho bộ lọc
   useEffect(() => {
     const load = async (slug: string) => {
-      const json = await fetchJSON<{ docs: { id: string | number; title?: string }[] }>(`/api/${slug}?limit=200&depth=0&sort=title&locale=${localeCode}`);
+      const json = await fetchJSON<{ docs: { id: string | number; title?: string }[] }>(`/api/${slug}?limit=200&depth=0&sort=title&select[title]=true&locale=${localeCode}`);
       return (json.docs ?? []).map((d) => ({ value: String(d.id), label: d.title || String(d.id) }));
     };
     load('categories').then(setCategories).catch(() => setCategories([]));
     load('product-collections').then(setCollections).catch(() => setCollections([]));
-    fetchJSON<{ totalDocs: number }>(`/api/products?limit=0&depth=0&draft=true`)
+    // Chỉ cần con số tổng: limit=1 + select id (limit=0 nghĩa là tải TOÀN BỘ sản phẩm).
+    fetchJSON<{ totalDocs: number }>(`/api/products?limit=1&depth=0&draft=true&select[id]=true`)
       .then((j) => setGrandTotal(j.totalDocs))
       .catch(() => setGrandTotal(null));
   }, [localeCode, reloadKey]);
