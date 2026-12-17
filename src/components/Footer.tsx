@@ -49,8 +49,8 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
           <a href={site.directions} target="_blank" rel="noopener" className="link-more footer-dir">{t.directions}</a>
           {/* Điện thoại: hai nút cạnh nhau [Gọi] [Chỉ đường] */}
           <div className="footer-btns">
-            <a href={`tel:${site.phone}`} className="btn btn-primary"><Icon name="phone" size={18} /> {t.call}</a>
-            <a href={site.directions} target="_blank" rel="noopener" className="btn btn-ghost">{t.directionsShort}</a>
+            <a href={`tel:${site.phone}`} className="btn btn-ghost"><Icon name="phone" size={18} /> {t.call}</a>
+            <a href={site.directions} target="_blank" rel="noopener" className="btn btn-ghost"><Icon name="pin" size={18} /> {t.directionsShort}</a>
           </div>
         </div>
         <FooterNav columns={footer.columns} />

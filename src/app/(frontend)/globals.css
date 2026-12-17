@@ -64,10 +64,16 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: .6; cursor: default; transform: none; box-shadow: none; }
 .btn-primary { background: var(--jade); color: #fff; }
 .btn-primary:hover { color: #fff; filter: brightness(.9); }
-.btn-ghost { border: 1px solid var(--ink); background: transparent; color: var(--ink); }
-.btn-ghost:hover { background: var(--ink); color: #fff; }
-.btn-outline-light { border: 1.5px solid #fff; color: #fff; background: transparent; }
-.btn-outline-light:hover { background: #fff; color: var(--ink); }
+/* Nút phụ = link chữ gạch chân (Figma "Button/…", 17/12/2026): không viền/nền, bo 0, 13px/500 IN HOA, letter-spacing .18em.
+   `.btn.btn-ghost` (2 class) thắng .btn-square/.btn-sm mà không cần !important. */
+.btn.btn-ghost, .btn.btn-outline-light { border: 0; border-radius: 0; background: transparent; padding: 14px 16px; gap: 8px; min-height: 46px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .18em; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.btn.btn-ghost { color: var(--ink); }
+.btn.btn-outline-light { color: #fff; }
+.btn.btn-ghost:hover, .btn.btn-outline-light:hover { background: transparent; transform: none; box-shadow: none; }
+.btn.btn-ghost:hover { color: var(--terra); }
+.btn.btn-outline-light:hover { color: #fff; opacity: .8; }
+.btn.btn-ghost.btn-square::after, .btn.btn-outline-light.btn-square::after { content: none; }
+.btn.btn-ghost:focus-visible, .btn.btn-outline-light:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
 .btn-square { border-radius: 2px; text-transform: uppercase; letter-spacing: 1.5px; font-size: 14px; padding: 17px 28px; }
 .btn-square::after { content: '→'; }
 .btn-block { width: 100%; height: 52px; }
@@ -2226,8 +2232,8 @@ html { background: var(--footer-bg); }
   .footer-showroom { order: 2; padding: 20px 0 24px; border-top: 1px solid var(--line-2); }
   .footer-info { gap: 10px; }
   .footer-dir { display: none; }
-  .footer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-  .footer-btns .btn { min-height: 48px; padding: 0 16px; gap: 8px; font-size: 15px; }
+  .footer-btns { display: flex; justify-content: flex-start; gap: 24px; margin-top: 16px; }
+  .footer-btns .btn { flex: none; min-height: 0; padding: 10px 0; }
   .footer-col { order: 3; border-top: 1px solid var(--line-2); }
   .footer-col:last-of-type { border-bottom: 1px solid var(--line-2); }
   .footer-h-desk { display: none; }
