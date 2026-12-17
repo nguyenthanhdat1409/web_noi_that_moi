@@ -400,9 +400,9 @@ a.mega-title:hover { color: var(--wood-brown); }
 .pcell-top { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 .tag { font-size: 11px; font-weight: 600; letter-spacing: .5px; border: 1px solid currentColor; padding: 2px 8px; border-radius: 2px; }
 .tag-jade { color: var(--jade); } .tag-ink { color: var(--ink); } .tag-terra { color: var(--terra); }
-.pcell-img { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin: 8px 0 14px; overflow: hidden; }
+.pcell-img { position: relative; border-radius: 0; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin: 8px 0 14px; overflow: hidden; }
 .pcell-img img { object-fit: cover; } /* ảnh sản phẩm: khung 1:1 lấp đầy, đồng bộ kích thước (vị trí cắt theo tiêu điểm trong Thư viện media) */
-.pcell-img-placeholder { background: var(--sand-2); border: 1.5px dashed var(--line-2); border-radius: 2px; color: var(--line-2); }
+.pcell-img-placeholder { background: var(--sand-2); border: 1.5px dashed var(--line-2); border-radius: 0; color: var(--line-2); }
 .pcell-name { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
 .pcell p { margin: 3px 0 0; }
 .pcell-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: auto; padding-top: 12px; }
@@ -1770,7 +1770,7 @@ html[data-plist-wait] .pb .pgrid { visibility: hidden; }
 @keyframes shimmer { to { background-position: -150% 0; } }
 .pb-more { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 32px; }
 .pb-more p { margin: 0; }
-.pb-state, .pb-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 56px 16px; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--cream); }
+.pb-state, .pb-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 56px 16px; border: 0; border-radius: 0; background: transparent; }
 .pb-state p, .pb-empty p { margin: 0; max-width: 460px; }
 .pb-empty-title { font-family: var(--display); font-size: 26px; }
 .pb-empty-sub { margin-top: 28px !important; font-weight: 600; }
@@ -1888,7 +1888,7 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .new-rail .pcell-top { position: absolute; z-index: 2; top: 20px; left: 20px; right: 20px; min-height: 0; pointer-events: none; }
   .new-rail .pcell-top > * { pointer-events: auto; }
   .new-rail .pcell-top .tag { background: rgba(255,255,255,.92); }
-  .new-rail .pcell-img { aspect-ratio: 4 / 5; width: 100%; margin: 0 0 12px; border-radius: 4px; }
+  .new-rail .pcell-img { aspect-ratio: 4 / 5; width: 100%; margin: 0 0 12px; border-radius: 0; }
   /* Cả thẻ là một link tới trang sản phẩm (link tên phủ toàn thẻ); tim + giỏ hàng nằm trên. */
   .new-rail .pcell-name .card-title::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   /* Giá ngay dưới tên, không đẩy xuống đáy; bỏ "Xem chi tiết" + nút "Thêm vào giỏ" to. */
@@ -2189,9 +2189,11 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 /* Nút: không viền / vệt màu khi chạm; viền focus chỉ khi dùng bàn phím (:focus-visible). */
 .btn, .icon-btn, .cbub-main, .mnav-row, .mnav-caret { -webkit-tap-highlight-color: transparent; }
 .btn:focus:not(:focus-visible), .icon-btn:focus:not(:focus-visible), .mnav-row:focus:not(:focus-visible), .mnav-caret:focus:not(:focus-visible) { outline: none; }
-/* Icon tim trên ảnh thẻ sản phẩm: nằm trong vòng tròn trắng mờ cho dễ thấy trên mọi nền ảnh. */
-.pcell-top .heart { background: rgba(255,255,255,.86); box-shadow: 0 1px 4px rgba(35,28,23,.12); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.pcell-top .heart:hover { background: #fff; }
+/* Icon tim trên thẻ sản phẩm (Figma 17/12): 32px, không nền trắng, icon 16px màu --ink. */
+.pcell-top .heart { width: 32px; height: 32px; background: transparent; box-shadow: none; color: var(--ink); }
+.pcell-top .heart:hover { background: transparent; color: var(--wood-brown); }
+.pcell-top .heart svg { width: 16px; height: 16px; }
+.pcell-top .heart.is-on { color: var(--wood-brown); }
 @media (max-width: 1023px) {
   /* Carousel "Sản phẩm mới" / "Đã xem gần đây": ảnh vuông 1:1 → thấy cả ảnh, tên và giá trong một màn hình. */
   .new-rail .pcell-img { aspect-ratio: 1 / 1; }
@@ -2228,6 +2230,10 @@ html { background: var(--footer-bg); }
 .footer-brands-label { font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 600; color: var(--muted); }
 .footer-legal { border-top: 1px solid var(--line-2); }
 .footer-legal-in { padding-top: 20px; padding-bottom: 24px; }
+/* Dòng pháp lý (công ty · MST · ©) một dòng trên máy tính; ô huy hiệu Bộ Công Thương ở hàng dưới ẩn (Figma 17/12). */
+.footer-legal-in > span:first-child { white-space: nowrap; }
+.footer-moit { display: none; }
+@media (max-width: 767px) { .footer-legal-in > span:first-child { white-space: normal; } }
 @media (hover: hover) and (pointer: fine) {
   .footer-col-links a:hover, .footer-info a:hover, .footer-brands a:hover { color: var(--wood-brown); text-decoration-line: underline; }
 }
