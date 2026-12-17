@@ -25,6 +25,7 @@ import { AuditLogs } from './payload/collections/AuditLogs';
 import { EmailLogs } from './payload/collections/EmailLogs';
 import { SiteSettings } from './payload/globals/SiteSettings';
 import { Navigation } from './payload/globals/Navigation';
+import { RoomImages } from './payload/globals/RoomImages';
 import { Footer } from './payload/globals/Footer';
 import { Homepage } from './payload/globals/Homepage';
 import { EmailSettings } from './payload/globals/EmailSettings';
@@ -93,7 +94,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [Products, ProductImports, Categories, ProductCollections, Media, Pages, Posts, Leads, Appointments, Orders, EmailLogs, Users, AuditLogs],
-  globals: [SiteSettings, Homepage, Navigation, Footer, EmailSettings],
+  globals: [SiteSettings, Homepage, RoomImages, Navigation, Footer, EmailSettings],
   // Dashboard admin: /api/dashboard/stats (JSON) và /api/dashboard/export (Excel).
   endpoints: dashboardEndpoints,
   // Hàng đợi gửi email (Payload Jobs): job được chạy ngay sau mỗi request (next/server `after`);

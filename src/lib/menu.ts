@@ -1,5 +1,5 @@
 // Chỉ dùng ở server. Dựng menu header từ cấu hình src/data/menu.ts + vài số liệu lúc chạy:
-//   - ảnh phòng (CMS: Menu điều hướng → "Phòng: ảnh & danh mục"),
+//   - ảnh phòng (CMS: Cấu hình web → "Ảnh loại phòng"),
 //   - ẩn mục Bộ sưu tập có < MENU_MIN_PRODUCTS sản phẩm; nhóm "Dòng thiết kế" ẩn khi < DESIGN_LINES_MIN dòng,
 //   - ảnh "Mới về" mới nhất cho cột ảnh của Bộ sưu tập.
 // Lỗi CMS / DB → staticMenu() (không ảnh, chỉ Phong cách trong Bộ sưu tập).
@@ -91,7 +91,7 @@ export function visibleCollectionColumns(counts: Map<string, number>, locale: Lo
 }
 
 type RoomImgs = { img: string; imgCard: string; imgLarge: string };
-/** Ảnh phòng do admin đặt (Menu điều hướng → "Phòng: ảnh & danh mục"), theo đường dẫn phòng. */
+/** Ảnh phòng do admin đặt (Cấu hình web → "Ảnh loại phòng"), theo đường dẫn phòng. */
 async function roomImages(locale: Locale): Promise<Map<string, RoomImgs>> {
   const { mega } = await getNavigationData(locale);
   return new Map(mega.map((g) => [g.href.replace(/\/$/, ''), { img: g.img, imgCard: g.imgCard || '', imgLarge: g.imgLarge || '' }]));

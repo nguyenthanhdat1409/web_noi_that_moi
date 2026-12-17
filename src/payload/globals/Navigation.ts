@@ -38,12 +38,12 @@ export const Navigation: GlobalConfig = {
     {
       name: 'megaMenu',
       type: 'array',
-      label: { vi: 'Phòng: ảnh & danh mục ("Theo phòng")', en: 'Rooms: images & categories' },
+      label: { vi: 'Phòng: danh mục ("Theo phòng")', en: 'Rooms: categories' },
       labels: { singular: { vi: 'Phòng', en: 'Room' }, plural: { vi: 'Phòng', en: 'Rooms' } },
       admin: {
         description: {
-          vi: 'THAY ẢNH PHÒNG Ở ĐÂY: "Ảnh phòng" dùng cho menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ và ảnh đầu trang phòng. Để trống = ô trống (không tự lấy ảnh khác). Phòng nhận ra theo "Đường dẫn" (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Danh mục thuộc phòng" = danh mục loại, đường dẫn /danh-muc/<slug> – trang phòng hiện sản phẩm của đúng các danh mục này.',
-          en: 'CHANGE ROOM IMAGES HERE: "Room image" is used in the "Rooms" menu, the homepage "Shop by room" tiles and the room page header. Empty = empty frame. Rooms are matched by URL (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Categories in this room" = type categories (/danh-muc/<slug>); the room page lists their products.',
+          vi: 'Ảnh phòng giờ thay ở Cấu hình web → Ảnh loại phòng. Phòng nhận ra theo "Đường dẫn" (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Danh mục thuộc phòng" = danh mục loại, đường dẫn /danh-muc/<slug> – trang phòng hiện sản phẩm của đúng các danh mục này.',
+          en: 'Room images are now edited in Site config → Room images. Rooms are matched by URL (/phong-khach, /phong-an, /phong-ngu, /phong-lam-viec, /phong-tho). "Categories in this room" = type categories (/danh-muc/<slug>); the room page lists their products.',
         },
       },
       fields: [
@@ -58,8 +58,9 @@ export const Navigation: GlobalConfig = {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          label: { vi: 'Ảnh phòng', en: 'Room image' },
-          admin: { description: { vi: 'Ảnh chụp trong không gian thật của phòng, ngang (tỉ lệ ~4:3). Để trống = ô trống.', en: 'A real room photo, landscape (~4:3). Empty = empty frame.' } },
+          label: { vi: 'Ảnh phòng (cũ)', en: 'Room image (legacy)' },
+          // Đã chuyển sang global Ảnh loại phòng (room-images); giữ cột để chỉ thêm, không xoá dữ liệu.
+          admin: { hidden: true, description: { vi: 'Ảnh chụp trong không gian thật của phòng, ngang (tỉ lệ ~4:3). Để trống = ô trống.', en: 'A real room photo, landscape (~4:3). Empty = empty frame.' } },
         },
         {
           name: 'items',
