@@ -12,6 +12,9 @@ import { flashTitle, pickNewOrders, type OrderAlert, type OrderLite } from './ne
 // - Mở nhiều tab: mốc lưu chung trong localStorage → tab nào thấy trước thì báo, tab khác bỏ qua.
 
 const POLL_MS = 20_000;
+// Thời điểm hỏi gần nhất, giữ ở cấp module: admin mount lại thanh trên ở mỗi lần chuyển trang,
+// nên không hỏi lại ngay nếu vừa hỏi chưa đủ POLL_MS (vẫn hỏi đều 20 giây/lần như cũ).
+let lastPollAt = 0;
 const LAST_KEY = 'lf-order-watch-last-v1';
 const PREF_KEY = 'lf-order-alerts-v1';
 const TOAST_MS = 20_000;
@@ -168,6 +171,7 @@ export function useNewOrderAlerts(onNew?: () => void) {
     const poll = async () => {
       if (busy || stopped) return;
       busy = true;
+      lastPollAt = Date.now();
       try {
         const stored = read<number | null>(LAST_KEY, null);
         if (stored === null) {
@@ -210,8 +214,12 @@ export function useNewOrderAlerts(onNew?: () => void) {
       }
     };
 
-    void poll();
-    const t = setInterval(() => void poll(), POLL_MS);
+    let t: ReturnType<typeof setInterval> | undefined;
+    const wait = Math.max(0, POLL_MS - (Date.now() - lastPollAt));
+    const first = setTimeout(() => {
+      void poll();
+      t = setInterval(() => void poll(), POLL_MS);
+    }, wait);
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
         setUnseen(0);
@@ -223,6 +231,7 @@ export function useNewOrderAlerts(onNew?: () => void) {
     window.addEventListener('focus', onFocus);
     return () => {
       stopped = true;
+      clearTimeout(first);
       clearInterval(t);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onFocus);

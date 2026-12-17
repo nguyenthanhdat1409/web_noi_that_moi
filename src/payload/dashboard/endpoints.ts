@@ -1,10 +1,11 @@
 // GET /api/dashboard/stats   → số liệu Dashboard (JSON) theo bộ lọc thời gian.
 // GET /api/dashboard/export  → cùng số liệu, xuất file Excel (.xlsx).
-import ExcelJS from 'exceljs';
+// GET /api/admin-notifications → chuông thông báo (xem ./notifications.ts).
 import type { Endpoint, PayloadRequest, TypedUser } from 'payload';
 import { fmtBucket, fmtRange, PRESET_LABELS } from '../../lib/dashboard/period';
 import type { Comparison } from '../../lib/dashboard/metrics';
 import { getDashboardStats, parseDashboardQuery, type DashboardStats } from './stats';
+import { notificationsEndpoint } from './notifications';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -27,6 +28,7 @@ async function load(req: PayloadRequest): Promise<Loaded> {
 }
 
 export const dashboardEndpoints: Endpoint[] = [
+  notificationsEndpoint,
   {
     path: '/dashboard/stats',
     method: 'get',
@@ -43,6 +45,8 @@ export const dashboardEndpoints: Endpoint[] = [
       const r = await load(req);
       if (!r.ok) return r.error;
       const s = r.stats;
+      // exceljs nặng: chỉ nạp khi xuất file, không nạp lúc khởi động mọi API admin.
+      const ExcelJS = (await import('exceljs')).default;
       const wb = new ExcelJS.Workbook();
       wb.creator = "Linh's Furniture Admin";
       wb.created = new Date(s.generatedAt);

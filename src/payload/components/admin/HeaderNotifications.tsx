@@ -34,100 +34,98 @@ const dateFmt = new Intl.DateTimeFormat('vi-VN', {
   minute: '2-digit',
 });
 
-function todayRange() {
-  const ymd = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-  const start = new Date(`${ymd}T00:00:00+07:00`);
-  return {
-    start: start.toISOString(),
-    end: new Date(start.getTime() + 86_400_000).toISOString(),
-  };
+type Doc = Record<string, unknown> & { id: string | number };
+type List = { docs: Doc[]; totalDocs: number };
+type Payload = { leads: List; orders: List; appointments: List };
+
+// Admin dựng lại thanh trên ở mỗi lần chuyển trang → component này mount lại liên tục.
+// Giữ kết quả gần nhất ở cấp module để chuyển trang không phải gọi API lại ngay (làm mới sau FRESH_MS,
+// mỗi 60 giây, khi bấm chuông hoặc khi có đơn mới). Cả 3 mục lấy qua MỘT request /api/admin-notifications.
+const FRESH_MS = 30_000;
+let cache: { at: number; sections: Section[] } | null = null;
+let inflight: Promise<Section[]> | null = null;
+
+function toSections(data: Payload): Section[] {
+  const { leads, orders, appointments: appts } = data;
+  return [
+    {
+      key: 'leads',
+      label: 'Khách hàng mới',
+      total: leads.totalDocs,
+      href: '/admin/collections/leads?where[status][equals]=new',
+      items: leads.docs.map((d) => ({
+        id: d.id,
+        icon: 'userPlus',
+        title: String(d.name ?? 'Khách hàng'),
+        sub: [d.phone, d.createdAt ? dateFmt.format(new Date(String(d.createdAt))) : null].filter(Boolean).join(' · '),
+        href: `/admin/collections/leads/${d.id}`,
+      })),
+    },
+    {
+      key: 'orders',
+      label: 'Đơn chờ thanh toán',
+      total: orders.totalDocs,
+      href: '/admin/collections/orders?where[paymentStatus][equals]=pending',
+      items: orders.docs.map((d) => ({
+        id: d.id,
+        icon: 'wallet',
+        title: String(d.orderNumber ?? 'Đơn hàng'),
+        sub: [(d.customer as { name?: string } | undefined)?.name, typeof d.total === 'number' ? new Intl.NumberFormat('vi-VN').format(d.total) + ' ₫' : null]
+          .filter(Boolean)
+          .join(' · '),
+        href: `/admin/collections/orders/${d.id}`,
+      })),
+    },
+    {
+      key: 'appointments',
+      label: 'Lịch hẹn hôm nay',
+      total: appts.totalDocs,
+      href: '/admin/collections/appointments?sort=scheduledAt',
+      items: appts.docs.map((d) => ({
+        id: d.id,
+        icon: 'calendar',
+        title: String(d.customerName ?? 'Lịch hẹn'),
+        sub: d.scheduledAt ? `${timeFmt.format(new Date(String(d.scheduledAt)))}${d.phone ? ' · ' + d.phone : ''}` : undefined,
+        href: `/admin/collections/appointments/${d.id}`,
+      })),
+    },
+  ];
 }
 
-type Doc = Record<string, unknown> & { id: string | number };
-
-async function load(path: string, params: Record<string, string>) {
-  const p = new URLSearchParams({ limit: '4', depth: '0', ...params });
-  const res = await fetch(`/api/${path}?${p}`, { credentials: 'include' });
-  if (!res.ok) return { docs: [] as Doc[], totalDocs: 0 };
-  return (await res.json()) as { docs: Doc[]; totalDocs: number };
+function fetchSections(): Promise<Section[]> {
+  // Nhiều nơi gọi cùng lúc (mount + đơn mới) → dùng chung một request.
+  inflight ??= fetch('/api/admin-notifications', { credentials: 'include', cache: 'no-store' })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      const sections = toSections((await res.json()) as Payload);
+      cache = { at: Date.now(), sections };
+      return sections;
+    })
+    .finally(() => {
+      inflight = null;
+    });
+  return inflight;
 }
 
 export function HeaderNotifications() {
   const [open, setOpen] = useState(false);
-  const [sections, setSections] = useState<Section[] | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
-  const refresh = useCallback(async () => {
+  const [sections, setSectionsState] = useState<Section[] | null>(() => cache?.sections ?? null);
+  const refresh = useCallback(async (force = true) => {
+    if (!force && cache && Date.now() - cache.at < FRESH_MS) {
+      setSectionsState(cache.sections);
+      return;
+    }
     try {
-      const { start, end } = todayRange();
-      const [leads, orders, appts] = await Promise.all([
-        load('leads', { 'where[status][equals]': 'new', sort: '-createdAt' }),
-        load('orders', {
-          'where[paymentStatus][equals]': 'pending',
-          sort: '-createdAt',
-        }),
-        load('appointments', {
-          'where[and][0][scheduledAt][greater_than_equal]': start,
-          'where[and][1][scheduledAt][less_than]': end,
-          'where[and][2][status][not_equals]': 'cancelled',
-          sort: 'scheduledAt',
-        }),
-      ]);
-      setSections([
-        {
-          key: 'leads',
-          label: 'Khách hàng mới',
-          total: leads.totalDocs,
-          href: '/admin/collections/leads?where[status][equals]=new',
-          items: leads.docs.map((d) => ({
-            id: d.id,
-            icon: 'userPlus',
-            title: String(d.name ?? 'Khách hàng'),
-            sub: [d.phone, d.createdAt ? dateFmt.format(new Date(String(d.createdAt))) : null].filter(Boolean).join(' · '),
-            href: `/admin/collections/leads/${d.id}`,
-          })),
-        },
-        {
-          key: 'orders',
-          label: 'Đơn chờ thanh toán',
-          total: orders.totalDocs,
-          href: '/admin/collections/orders?where[paymentStatus][equals]=pending',
-          items: orders.docs.map((d) => ({
-            id: d.id,
-            icon: 'wallet',
-            title: String(d.orderNumber ?? 'Đơn hàng'),
-            sub: [(d.customer as { name?: string } | undefined)?.name, typeof d.total === 'number' ? new Intl.NumberFormat('vi-VN').format(d.total) + ' ₫' : null]
-              .filter(Boolean)
-              .join(' · '),
-            href: `/admin/collections/orders/${d.id}`,
-          })),
-        },
-        {
-          key: 'appointments',
-          label: 'Lịch hẹn hôm nay',
-          total: appts.totalDocs,
-          href: '/admin/collections/appointments?sort=scheduledAt',
-          items: appts.docs.map((d) => ({
-            id: d.id,
-            icon: 'calendar',
-            title: String(d.customerName ?? 'Lịch hẹn'),
-            sub: d.scheduledAt ? `${timeFmt.format(new Date(String(d.scheduledAt)))}${d.phone ? ' · ' + d.phone : ''}` : undefined,
-            href: `/admin/collections/appointments/${d.id}`,
-          })),
-        },
-      ]);
+      setSectionsState(await fetchSections());
     } catch {
-      setSections([]);
+      setSectionsState((prev) => prev ?? []);
     }
   }, []);
 
   useEffect(() => {
-    void refresh();
+    void refresh(false);
     const t = setInterval(() => void refresh(), 60_000);
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
