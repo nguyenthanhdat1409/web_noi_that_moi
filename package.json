@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config vitest.int.config.mts",
+    "test:ui": "vitest run --config vitest.ui.config.mts",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "npm run payload generate:types",
     "generate:importmap": "npm run payload generate:importmap",
