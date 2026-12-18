@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import { getSiteData } from '@/lib/cms';
-import { dayRangeLabel, fmtHour, groupHours, hoursLines } from '@/lib/hours';
+import { dayRangeLabel, fmtHour, groupHours } from '@/lib/hours';
 import { contactJsonLd } from '@/lib/jsonld';
 import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
 
@@ -98,26 +98,7 @@ export default async function LienHePage({ params }: LangProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Topbar nhanh */}
-      <div className="lienhe-topbar">
-        <div className="wrap lienhe-topbar-in">
-          <span className="lienhe-topbar-item">
-            <span>📍</span>
-            <strong>{site.address}</strong>
-          </span>
-          <span className="lienhe-topbar-item">
-            <span>🕐</span>
-            <span>{hoursLines(hoursText).map((l, i) => <span key={l}>{i > 0 && <br />}{l}</span>)}</span>
-          </span>
-          <span className="lienhe-topbar-item">
-            <span>📞</span>
-            <a href={`tel:${site.phone}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <strong>{site.phoneDisplay}</strong>
-            </a>
-          </span>
-        </div>
-      </div>
-
+      {/* Bỏ dải "topbar" địa chỉ / giờ / điện thoại ở đầu trang: lặp y hệt khối thông tin bên dưới (bug sheet: "mục liên hệ làm tới 2 lần"). */}
       <div className="wrap section lienhe-wrap">
         {/* Grid chính */}
         <div className="lienhe-grid">
@@ -161,7 +142,12 @@ export default async function LienHePage({ params }: LangProps) {
               </div>
               <div className="lienhe-row">
                 <span className="lienhe-label">Email</span>
-                <a href={`mailto:${site.email}`}>{site.email}</a>
+                <span>
+                  <a href={`mailto:${site.email}`}>{site.email}</a>
+                  {site.emailAlt && site.emailAlt !== site.email && (
+                    <><br /><a href={`mailto:${site.emailAlt}`}>{site.emailAlt}</a></>
+                  )}
+                </span>
               </div>
             </address>
 

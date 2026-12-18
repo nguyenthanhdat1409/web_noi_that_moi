@@ -443,7 +443,7 @@ async function seedGlobals(
         ].map(([label, href]) => ({ label, href })),
       },
     ],
-    copyright: `${SITE.company} · MST ${SITE.taxId} · © 2016 – {year} ${SITE.name}`,
+    copyright: `${SITE.company} · MST ${SITE.taxId} · © 2016–{year} ${SITE.name}`,
     socialLinks: [
       { platform: 'facebook', url: SITE.facebook, label: "Facebook Linh's Furniture" },
       { platform: 'instagram', url: SITE.instagram, label: 'Instagram linhfurniture67' },

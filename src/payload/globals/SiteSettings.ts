@@ -47,7 +47,18 @@ export const SiteSettings: GlobalConfig = {
                 { name: 'phoneDisplay', type: 'text', label: { vi: 'Số điện thoại hiển thị', en: 'Phone (display)' }, admin: { width: '50%', placeholder: '0902 317 767' } },
               ],
             },
-            { name: 'email', type: 'email', label: { vi: 'Email', en: 'Email' } },
+            {
+              type: 'row',
+              fields: [
+                { name: 'email', type: 'email', label: { vi: 'Email', en: 'Email' }, admin: { width: '50%' } },
+                {
+                  name: 'emailAlt',
+                  type: 'email',
+                  label: { vi: 'Email phụ', en: 'Secondary email' },
+                  admin: { width: '50%', description: { vi: 'Hiện thêm ở trang Liên hệ. Để trống = ẩn.', en: 'Also shown on the Contact page. Empty = hidden.' } },
+                },
+              ],
+            },
             { name: 'zalo', type: 'text', label: { vi: 'Link Zalo', en: 'Zalo URL' } },
             { name: 'facebook', type: 'text', label: { vi: 'Facebook', en: 'Facebook' } },
             { name: 'instagram', type: 'text', label: { vi: 'Instagram', en: 'Instagram' } },

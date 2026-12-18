@@ -13,6 +13,8 @@ export const SITE = {
   phone: '0902317767',
   phoneDisplay: '0902 317 767',
   email: 'linhnguyen@linhfurniture.com',
+  /** Email phụ (CMS: Cài đặt doanh nghiệp → Liên hệ → Email phụ), hiện thêm ở trang Liên hệ. Trống = ẩn. */
+  emailAlt: '',
   zalo: 'https://zalo.me/0902317767',
   maps: 'https://www.google.com/maps/place/Linh%27s+Furniture/@10.803745,106.7313128,17z',
   address: '67 Xuân Thuỷ, Phường An Khánh, TP.HCM',

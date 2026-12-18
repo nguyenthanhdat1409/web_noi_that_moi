@@ -2180,6 +2180,10 @@ export interface SiteSetting {
   phone: string;
   phoneDisplay?: string | null;
   email?: string | null;
+  /**
+   * Also shown on the Contact page. Empty = hidden.
+   */
+  emailAlt?: string | null;
   zalo?: string | null;
   facebook?: string | null;
   instagram?: string | null;
@@ -2250,32 +2254,17 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
- * Cover image for each room type, shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Empty = empty frame. The site updates about 1 minute after saving.
+ * Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. The site updates about 1 minute after saving.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "room-images".
  */
 export interface RoomImage {
   id: number;
-  /**
-   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
-   */
   phongKhach?: (number | null) | Media;
-  /**
-   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
-   */
   phongNgu?: (number | null) | Media;
-  /**
-   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
-   */
   phongAn?: (number | null) | Media;
-  /**
-   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
-   */
   phongLamViec?: (number | null) | Media;
-  /**
-   * Pick from the media library or upload a new image. Click × to remove. Use a real room photo, landscape (~4:3), at least 1600px wide.
-   */
   phongTho?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2492,6 +2481,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   phoneDisplay?: T;
   email?: T;
+  emailAlt?: T;
   zalo?: T;
   facebook?: T;
   instagram?: T;
