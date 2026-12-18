@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_GROUPS, ROOM_SLUGS } from './catalog';
-import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, staticMenu } from './menu';
+import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, staticMenu } from './menu';
 import { visibleCollectionColumns } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
@@ -58,5 +58,15 @@ describe('visibleCollectionColumns (ẩn mục < 3 sản phẩm)', () => {
     const styles = visibleCollectionColumns(new Map(), 'vi').find((c) => c.key === 'styles')!;
     expect(styles.items.map((i) => i.label)).toEqual(['Đương đại', 'Mộc mạc', 'Tối giản']);
     expect(staticMenu('vi').collections.columns.flatMap((c) => c.items).some((i) => i.href === '/phong-cach/dong-duong')).toBe(false);
+  });
+});
+
+describe('footerColumns (footer 4 cột)', () => {
+  it('cột Sản phẩm + Hỗ trợ khách hàng, không lặp "Về Linh\'s", Liên hệ cuối', () => {
+    const [products, support] = footerColumns('vi');
+    expect(products.links.map((l) => l.label)).toEqual(['Tất cả sản phẩm', 'Sofa & ghế', 'Bàn', 'Giường & tủ đầu giường', 'Tủ & kệ', 'Bàn thờ', 'Đèn & trang trí']);
+    expect(support.title).toBe('Hỗ trợ khách hàng');
+    expect(support.links.map((l) => l.label)).toEqual(['Giao hàng & lắp đặt', 'Thanh toán', 'Đổi trả', 'Bảo hành', 'Liên hệ']);
+    expect(footerColumns('en')[1].title).toBe('Customer support');
   });
 });

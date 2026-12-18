@@ -6,8 +6,8 @@ import Icon from './Icon';
 import { compactHours } from '@/lib/hours';
 import FooterNav from './FooterNav';
 
-const SOCIAL_ICON: Record<string, string> = { facebook: 'fb', instagram: 'ig' };
-const SOCIAL_TEXT: Record<string, string> = { zalo: 'Z', tiktok: 'TT', youtube: 'YT', pinterest: 'P' };
+const SOCIAL_ICON: Record<string, string> = { facebook: 'fb', instagram: 'ig', zalo: 'zalo' };
+const SOCIAL_TEXT: Record<string, string> = { tiktok: 'TT', youtube: 'YT', pinterest: 'P' };
 
 type Props = { site?: Site; hoursText?: string; footer?: FooterData; locale?: Locale; brands?: BrandLink[] };
 
@@ -16,7 +16,7 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
   const year = new Date().getFullYear();
   const legal = footer.copyright
     ? footer.copyright.replace(/\{year\}/g, String(year))
-    : `${site.company} · ${t.taxId} ${site.taxId} · © 2016 – ${year} ${site.name}`;
+    : `${site.company} · ${t.taxId} ${site.taxId} · © 2016–${year} ${site.name}`;
   const hours = compactHours(hoursText);
   return (
     <footer className="footer">

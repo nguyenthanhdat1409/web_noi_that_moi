@@ -191,20 +191,23 @@ export const ABOUT_MENU = {
 /**
  * FOOTER – 2 cột liên kết dựng từ CÙNG cấu hình menu ở trên (bug sheet STT 34): cùng đường dẫn, cùng tên mục.
  *   "Sản phẩm": Tất cả sản phẩm + 6 nhóm loại (tiêu đề cột menu Sản phẩm).
- *   "Về Linh's & hỗ trợ": các mục menu Về chúng tôi (Về Linh's, Liên hệ, Giao hàng & lắp đặt, Thanh toán, Đổi trả, Bảo hành).
+ *   "Hỗ trợ khách hàng": Giao hàng & lắp đặt, Thanh toán, Đổi trả, Bảo hành, Liên hệ (thứ tự như menu Về chúng tôi trên điện thoại).
+ *   Không lặp "Về Linh's": cột thương hiệu đã giới thiệu ngắn và trang này có trên menu chính (bug sheet: footer 4 cột).
  */
 export function footerColumns(locale: 'vi' | 'en' = 'vi'): { title: string; ariaLabel?: string; links: { label: string; href: string }[] }[] {
   const L = (x: Text) => (locale === 'en' ? x.en : x.vi);
   const products = PRODUCT_MENU.columns.filter((c) => !c.hidden && c.href);
-  const about = ABOUT_MENU.columns.flatMap((c) => c.items.filter((i) => !i.hidden));
+  const support = ABOUT_MENU.columns.flatMap((c) => c.items.filter((i) => !i.hidden && i.href !== '/ve-chung-toi'));
+  // Liên hệ xuống cuối (sau các trang chính sách).
+  const ordered = [...support.filter((i) => i.href !== '/lien-he'), ...support.filter((i) => i.href === '/lien-he')];
   return [
     {
       title: L(MENU_BAR[0].label),
       links: [{ label: L(PRODUCT_MENU.all.label), href: PRODUCT_MENU.all.href }, ...products.map((c) => ({ label: L(c.title), href: c.href! }))],
     },
     {
-      title: locale === 'en' ? "About Linh's & support" : "Về Linh's & hỗ trợ",
-      links: about.map((i) => ({ label: L(i.label), href: i.href })),
+      title: locale === 'en' ? 'Customer support' : 'Hỗ trợ khách hàng',
+      links: ordered.map((i) => ({ label: L(i.label), href: i.href })),
     },
   ];
 }

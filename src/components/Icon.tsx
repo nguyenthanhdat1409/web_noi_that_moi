@@ -19,6 +19,8 @@ const P: Record<string, string> = {
   calendar: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
   check: 'M5 12l5 5 9-10',
   fb: 'M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z',
+  // Zalo: bong bóng chat + chữ Z (nét mảnh như các icon khác, không dùng logo thương hiệu dạng ảnh).
+  zalo: 'M12 3.5c5 0 9 3.3 9 7.4s-4 7.4-9 7.4c-.9 0-1.8-.1-2.6-.3L5 20l.9-3.5C4.1 15.1 3 13.1 3 10.9 3 6.8 7 3.5 12 3.5zM9.5 8.5h5l-5 5h5',
   ig: 'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
 };
 export default function Icon({ name, size = 20, stroke = 1.6 }: { name: keyof typeof P | string; size?: number; stroke?: number }) {

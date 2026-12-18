@@ -267,7 +267,7 @@ export type SiteData = { site: Site; hours: Hours; hoursText: string };
 
 export function mapSiteSettings(doc: Doc | null): SiteData {
   const site = mergeStrings(SITE, doc, [
-    'name', 'company', 'taxId', 'promo', 'phone', 'phoneDisplay', 'email', 'zalo', 'facebook', 'instagram', 'address', 'addressShort', 'maps',
+    'name', 'company', 'taxId', 'promo', 'phone', 'phoneDisplay', 'email', 'emailAlt', 'zalo', 'facebook', 'instagram', 'address', 'addressShort', 'maps',
   ]);
   site.geo = { lat: n(doc?.geo?.lat) ?? SITE.geo.lat, lng: n(doc?.geo?.lng) ?? SITE.geo.lng };
   // Link Google Maps luôn tính từ tên + địa chỉ (đúng địa điểm doanh nghiệp trên Google), xem src/lib/maps.ts.
