@@ -44,6 +44,7 @@ import { AccountMenu as AccountMenu_c42adc1312d35a6ddfd494b5f24a0f8d } from '../
 import { LoginPasswordToggle as LoginPasswordToggle_34e3e23adc3366c57a657626b1ad88f8 } from '../../../payload/components/admin/LoginPasswordToggle'
 import { NavWikiLink as NavWikiLink_0f4ac08e3c9e467a8a398be2030cca49 } from '../../../payload/components/admin/NavWikiLink'
 import { Dashboard as Dashboard_85b72bc5c0d30238d51de444df4399a6 } from '../../../payload/components/Dashboard'
+import { LoginIntro as LoginIntro_87936ea97acbc77f55d193763bd57a1f } from '../../../payload/components/admin/LoginIntro'
 import { NavBrand as NavBrand_1f199613b9251316a7090eb0e30dbd0c } from '../../../payload/components/admin/Brand'
 import { NavDashboardLink as NavDashboardLink_7d370d14039a14fd58de76d72aa0f98c } from '../../../payload/components/admin/NavDashboardLink'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -97,6 +98,7 @@ export const importMap = {
   "/payload/components/admin/LoginPasswordToggle#LoginPasswordToggle": LoginPasswordToggle_34e3e23adc3366c57a657626b1ad88f8,
   "/payload/components/admin/NavWikiLink#NavWikiLink": NavWikiLink_0f4ac08e3c9e467a8a398be2030cca49,
   "/payload/components/Dashboard#Dashboard": Dashboard_85b72bc5c0d30238d51de444df4399a6,
+  "/payload/components/admin/LoginIntro#LoginIntro": LoginIntro_87936ea97acbc77f55d193763bd57a1f,
   "/payload/components/admin/Brand#NavBrand": NavBrand_1f199613b9251316a7090eb0e30dbd0c,
   "/payload/components/admin/NavDashboardLink#NavDashboardLink": NavDashboardLink_7d370d14039a14fd58de76d72aa0f98c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
