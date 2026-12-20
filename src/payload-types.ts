@@ -2254,7 +2254,7 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
- * Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. The site updates about 1 minute after saving.
+ * Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. Reload the website after saving to see your changes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "room-images".
