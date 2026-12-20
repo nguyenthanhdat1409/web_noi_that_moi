@@ -31,6 +31,7 @@ import { Homepage } from './payload/globals/Homepage';
 import { EmailSettings } from './payload/globals/EmailSettings';
 import { sendEmailTask } from './payload/email/task';
 import { emailEnv, isMockEmail } from './payload/email/env';
+import { publicCache } from './payload/plugins/publicCache';
 import { ADMIN_DATE_FORMAT, adminList } from './payload/plugins/adminList';
 import { dashboardEndpoints } from './payload/dashboard/endpoints';
 
@@ -126,6 +127,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   plugins: [
     adminList,
+    publicCache,
     s3Storage({
       enabled: useS3,
       collections: { media: true, 'product-imports': { prefix: 'imports' } },

@@ -22,8 +22,8 @@ export const RoomImages: GlobalConfig = {
   admin: {
     group: { vi: 'Cấu hình web', en: 'Site config' },
     description: {
-      vi: 'Ảnh hiện ở menu "Theo phòng", ô "Chọn theo phòng" trên trang chủ và ảnh đầu trang từng phòng. Thêm ảnh: "Tạo mới" (tải lên) hoặc "Chọn từ thư viện". Thay ảnh: bấm × rồi chọn ảnh khác. Để trống = khung trống. Nên dùng ảnh chụp không gian thật, khổ ngang (~4:3), rộng từ 1600px. Bấm Lưu, web cập nhật sau khoảng 1 phút.',
-      en: 'Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. The site updates about 1 minute after saving.',
+      vi: 'Ảnh hiện ở menu "Theo phòng", ô "Chọn theo phòng" trên trang chủ và ảnh đầu trang từng phòng. Thêm ảnh: "Tạo mới" (tải lên) hoặc "Chọn từ thư viện". Thay ảnh: bấm × rồi chọn ảnh khác. Để trống = khung trống. Nên dùng ảnh chụp không gian thật, khổ ngang (~4:3), rộng từ 1600px. Sau khi lưu, tải lại trang web để xem thay đổi.',
+      en: 'Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. Reload the website after saving to see your changes.',
     },
   },
   access: { read: anyone, update: isAdmin },
