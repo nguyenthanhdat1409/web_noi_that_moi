@@ -41,6 +41,7 @@ import { BrandLogo as BrandLogo_1f199613b9251316a7090eb0e30dbd0c } from '../../.
 import { HeaderSearch as HeaderSearch_6e25286e7fa66f5d6abd5bd2bd0becbc } from '../../../payload/components/admin/HeaderSearch'
 import { HeaderNotifications as HeaderNotifications_6bec7a6662ee0315f400d2c7732ca95c } from '../../../payload/components/admin/HeaderNotifications'
 import { AccountMenu as AccountMenu_c42adc1312d35a6ddfd494b5f24a0f8d } from '../../../payload/components/admin/AccountMenu'
+import { LoginPasswordToggle as LoginPasswordToggle_34e3e23adc3366c57a657626b1ad88f8 } from '../../../payload/components/admin/LoginPasswordToggle'
 import { NavWikiLink as NavWikiLink_0f4ac08e3c9e467a8a398be2030cca49 } from '../../../payload/components/admin/NavWikiLink'
 import { Dashboard as Dashboard_85b72bc5c0d30238d51de444df4399a6 } from '../../../payload/components/Dashboard'
 import { NavBrand as NavBrand_1f199613b9251316a7090eb0e30dbd0c } from '../../../payload/components/admin/Brand'
@@ -93,6 +94,7 @@ export const importMap = {
   "/payload/components/admin/HeaderSearch#HeaderSearch": HeaderSearch_6e25286e7fa66f5d6abd5bd2bd0becbc,
   "/payload/components/admin/HeaderNotifications#HeaderNotifications": HeaderNotifications_6bec7a6662ee0315f400d2c7732ca95c,
   "/payload/components/admin/AccountMenu#AccountMenu": AccountMenu_c42adc1312d35a6ddfd494b5f24a0f8d,
+  "/payload/components/admin/LoginPasswordToggle#LoginPasswordToggle": LoginPasswordToggle_34e3e23adc3366c57a657626b1ad88f8,
   "/payload/components/admin/NavWikiLink#NavWikiLink": NavWikiLink_0f4ac08e3c9e467a8a398be2030cca49,
   "/payload/components/Dashboard#Dashboard": Dashboard_85b72bc5c0d30238d51de444df4399a6,
   "/payload/components/admin/Brand#NavBrand": NavBrand_1f199613b9251316a7090eb0e30dbd0c,
