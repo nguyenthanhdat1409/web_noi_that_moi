@@ -3686,6 +3686,45 @@ a {
   margin-top: 6px;
 }
 
+.login__form > a {
+  display: block;
+  width: fit-content;
+  margin: 6px 0 0 auto;
+  align-self: flex-end;
+}
+
+.login__form div:has(> .lf-password-toggle) {
+  position: relative;
+}
+
+.login__form #field-password {
+  padding-right: 44px;
+}
+
+.login__form #field-password::-ms-reveal {
+  display: none;
+}
+
+.login__form .lf-password-toggle {
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lf-radius-sm);
+  background: transparent;
+  color: var(--lf-wood);
+  cursor: pointer;
+
+  &:hover { background: rgba(139, 84, 47, 0.08); }
+  &:focus-visible { outline: 2px solid var(--lf-wood); outline-offset: -3px; }
+}
+
 .template-minimal a {
   color: var(--lf-wood);
 }

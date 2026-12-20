@@ -35,7 +35,7 @@ const dateFmt = new Intl.DateTimeFormat('vi-VN', {
 });
 
 type Doc = Record<string, unknown> & { id: string | number };
-type List = { docs: Doc[]; totalDocs: number };
+type List = { docs: Doc[]; totalDocs: number; href: string };
 type Payload = { leads: List; orders: List; appointments: List };
 
 // Admin dựng lại thanh trên ở mỗi lần chuyển trang → component này mount lại liên tục.
@@ -52,7 +52,7 @@ function toSections(data: Payload): Section[] {
       key: 'leads',
       label: 'Khách hàng mới',
       total: leads.totalDocs,
-      href: '/admin/collections/leads?where[status][equals]=new',
+      href: leads.href,
       items: leads.docs.map((d) => ({
         id: d.id,
         icon: 'userPlus',
@@ -65,7 +65,7 @@ function toSections(data: Payload): Section[] {
       key: 'orders',
       label: 'Đơn chờ thanh toán',
       total: orders.totalDocs,
-      href: '/admin/collections/orders?where[paymentStatus][equals]=pending',
+      href: orders.href,
       items: orders.docs.map((d) => ({
         id: d.id,
         icon: 'wallet',
@@ -80,7 +80,7 @@ function toSections(data: Payload): Section[] {
       key: 'appointments',
       label: 'Lịch hẹn hôm nay',
       total: appts.totalDocs,
-      href: '/admin/collections/appointments?sort=scheduledAt',
+      href: appts.href,
       items: appts.docs.map((d) => ({
         id: d.id,
         icon: 'calendar',
