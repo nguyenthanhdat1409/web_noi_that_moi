@@ -79,6 +79,7 @@ export default buildConfig({
         '/payload/components/admin/HeaderNotifications#HeaderNotifications',
         '/payload/components/admin/AccountMenu#AccountMenu',
       ],
+      beforeLogin: ['/payload/components/admin/LoginIntro#LoginIntro'],
       afterLogin: ['/payload/components/admin/LoginPasswordToggle#LoginPasswordToggle'],
       beforeDashboard: ['/payload/components/Dashboard#Dashboard'],
       // Đăng xuất → về trang chủ website thay vì màn hình đăng nhập admin.
