@@ -90,7 +90,7 @@ async function updatePolicy({ payload, req }: Pick<MigrateUpArgs, 'payload' | 'r
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "site_settings" ADD COLUMN "email_alt" varchar;`)
+   ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "email_alt" varchar;`)
   await db.execute(sql`UPDATE "site_settings" SET "email_alt" = ${EMAIL_ALT} WHERE "email_alt" IS NULL OR "email_alt" = '';`)
 
   // 65 – Dòng bản quyền footer theo spec "© 2016–2026" (bỏ khoảng trắng quanh gạch nối), chỉ đổi đúng cụm này.

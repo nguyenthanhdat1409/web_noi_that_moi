@@ -1,5 +1,6 @@
 // Số liệu Dashboard admin. Mọi truy vấn chạy với quyền của người đang đăng nhập (overrideAccess: false),
 // nên Sale chỉ thấy khách / lịch hẹn / đơn hàng được giao cho mình. Không có số liệu giả hay hardcode.
+import { appointmentWhere, listHref, PENDING_WHERE } from './filters';
 import type { Payload, TypedUser, Where } from 'payload';
 import {
   CHART_RANGES,
@@ -103,8 +104,6 @@ const between = (field: string, start: string, end: string): Where => ({
 
 // Đơn được ghi nhận doanh thu: đã xác nhận thanh toán và không bị huỷ (đơn hoàn tiền / chờ thanh toán không tính).
 export const REVENUE_WHERE: Where = { and: [{ paymentStatus: { equals: 'confirmed' } }, { status: { not_equals: 'cancelled' } }] };
-// Đơn chờ thanh toán còn hiệu lực (bỏ đơn đã huỷ).
-export const PENDING_WHERE: Where = { and: [{ paymentStatus: { equals: 'pending' } }, { status: { not_equals: 'cancelled' } }] };
 
 export async function getDashboardStats(payload: Payload, user: TypedUser, query: DashboardQuery, now: Date = new Date()): Promise<DashboardStats> {
   const roles = ((user as { roles?: string[] | null }).roles ?? []) as string[];
@@ -123,6 +122,7 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
   const todayEnd = vnStartOf(addDays(todayYmd, 1)).toISOString();
   const nowIso = now.toISOString();
   const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
+  const upcomingWhere = appointmentWhere(nowIso, in24h, 'upcoming');
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
 
   // Đơn doanh thu của cả kỳ hiện tại + kỳ trước (của biểu đồ) trong một truy vấn, chỉ lấy 3 cột cần thiết.
@@ -196,7 +196,7 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
     // Cảnh báo: khách mới chưa được liên hệ sau 24 giờ.
     count('leads', scope({ and: [{ status: { equals: 'new' } }, { createdAt: { less_than: dayAgo } }] })),
     // Cảnh báo: lịch hẹn trong 24 giờ tới (chưa đến / chưa huỷ).
-    count('appointments', scope({ and: [{ status: { in: ['scheduled', 'confirmed'] } }, between('scheduledAt', nowIso, in24h)] })),
+    count('appointments', scope(upcomingWhere)),
     isAdmin ? count('products', { featuredImage: { exists: false } }) : Promise.resolve(0),
     isAdmin ? count('products', { _status: { equals: 'draft' } }) : Promise.resolve(0),
     // Biểu đồ hoạt động / nguồn khách / trạng thái đơn: chỉ lấy các cột cần đếm.
@@ -238,7 +238,7 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
       count: backlog.docs.length,
       title: 'Đơn hàng chờ thanh toán',
       description: 'Kiểm tra chuyển khoản và xác nhận thanh toán.',
-      href: '/admin/collections/orders?where[and][0][paymentStatus][equals]=pending&where[and][1][status][not_equals]=cancelled&sort=createdAt',
+      href: listHref('orders', PENDING_WHERE, 'createdAt'),
       tone: 'warning',
     });
   if (upcoming)
@@ -247,7 +247,7 @@ export async function getDashboardStats(payload: Payload, user: TypedUser, query
       count: upcoming,
       title: 'Lịch hẹn sắp diễn ra',
       description: 'Trong 24 giờ tới – nhắc khách và chuẩn bị showroom.',
-      href: `/admin/collections/appointments?where[and][0][scheduledAt][greater_than_equal]=${enc(nowIso)}&where[and][1][scheduledAt][less_than]=${enc(in24h)}&sort=scheduledAt`,
+      href: listHref('appointments', upcomingWhere, 'scheduledAt'),
       tone: 'info',
     });
   if (leadsFollowUp)
