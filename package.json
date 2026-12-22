@@ -23,6 +23,8 @@
     "ci": "npm run migrate && npm run build"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "@fontsource/playfair-display": "5.3.1",
     "@gsap/react": "^2.1.2",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/email-resend": "3.94.2",

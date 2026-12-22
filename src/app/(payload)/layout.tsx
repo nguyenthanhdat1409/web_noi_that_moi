@@ -3,15 +3,10 @@ import config from '@payload-config';
 import '@payloadcms/next/css';
 import type { ServerFunctionClient } from 'payload';
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
-import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google';
+import '@/app/fonts.css';
 import React from 'react';
 import { importMap } from './admin/importMap.js';
 import './custom.scss';
-
-// Cùng bộ font với website: Be Vietnam Pro (giao diện) + Playfair Display (chỉ dùng cho tên thương hiệu).
-const sans = Be_Vietnam_Pro({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['400', '500', '600'], display: 'swap' });
-const display = Playfair_Display({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['500'], style: ['normal', 'italic'], display: 'swap' });
-const fontVars = `:root{--lf-font-sans:${sans.style.fontFamily};--lf-font-display:${display.style.fontFamily};}`;
 
 type Args = { children: React.ReactNode };
 
@@ -22,7 +17,6 @@ const serverFunction: ServerFunctionClient = async function (args) {
 
 const Layout = ({ children }: Args) => (
   <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-    <style dangerouslySetInnerHTML={{ __html: fontVars }} />
     {children}
   </RootLayout>
 );

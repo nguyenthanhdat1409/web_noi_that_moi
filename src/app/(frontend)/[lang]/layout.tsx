@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
-import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google';
+import '@/app/fonts.css';
 import { BookingProvider } from '@/components/Booking';
 import { CartProvider } from '@/components/cart/CartProvider';
 import MiniCart from '@/components/cart/MiniCart';
@@ -23,11 +23,7 @@ import { localeAlternates } from '@/lib/i18n/routing';
 import { storeJsonLd } from '@/lib/jsonld';
 import '../globals.css';
 
-// Font tiêu đề không preload: 8 file (2 độ đậm × thường/nghiêng × 2 bộ chữ) preload cùng lúc tranh băng thông với ảnh hero (LCP).
 // Tiêu đề hiện ngay bằng font dự phòng đã chỉnh cỡ (adjustFontFallback) rồi đổi sang Playfair → không nhảy bố cục.
-const display = Playfair_Display({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap', preload: false });
-// latin-ext: chứa đ, ơ, ư (U+0100–02BA) – thiếu thì phần chữ này tải font muộn, cả trang dàn lại (CLS ~0,2–0,4).
-const body = Be_Vietnam_Pro({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
 
 // Hai ngôn ngữ được build tĩnh (ISR); giá trị khác (VD /xx/...) → 404 trong RootLayout.
 // KHÔNG đặt dynamicParams = false ở đây: cấu hình này kế thừa xuống các route con ([slug] sản phẩm, bài viết...)
@@ -101,7 +97,7 @@ export default async function RootLayout({ children, params }: Props) {
   const bookingSite = { phoneDisplay: site.phoneDisplay, addressShort: site.addressShort, directions: site.directions };
   const fabSite = { zalo: site.zalo, phone: site.phone, phoneDisplay: site.phoneDisplay };
   return (
-    <html lang={locale} className={`${display.variable} ${body.variable}`}>
+    <html lang={locale}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a href="#main" className="skip">{t.common.skipToContent}</a>
