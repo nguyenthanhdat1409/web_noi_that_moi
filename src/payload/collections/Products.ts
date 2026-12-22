@@ -1,3 +1,5 @@
+import { validateProduct } from '../hooks/productValidation';
+import { type EditorProduct, validateVariantCode } from '../components/productEditor/model';
 import { moneyComponents } from '../fields/money';
 import type { CollectionConfig, Field } from 'payload';
 import { adminFieldOnly, isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access';
@@ -50,7 +52,9 @@ const derivedFields: Field[] = [
   { name: 'searchText', type: 'text', admin: { hidden: true } },
 ];
 
-const priceFields = (): Field[] => [
+const editor = '/payload/components/productEditor';
+const productMoney = { ...moneyComponents, Field: `${editor}/Pricing#ProductMoney` };
+const priceFields = (variant = false): Field[] => [
   {
     type: 'row',
     fields: [
@@ -60,7 +64,7 @@ const priceFields = (): Field[] => [
         min: 0,
         label: { vi: 'Giá (VNĐ)', en: 'Price (VND)' },
         access: priceAccess,
-        admin: { components: moneyComponents, width: '50%', description: { vi: 'Để trống = "Liên hệ"', en: 'Empty = "Contact us"' } },
+        admin: { components: productMoney, width: '50%', description: variant ? undefined : { vi: 'Giá phải lớn hơn 0 nếu chưa có giá cho từng biến thể.', en: 'Enter a positive price unless all variants are priced.' } },
       },
       {
         name: 'salePrice',
@@ -68,7 +72,7 @@ const priceFields = (): Field[] => [
         min: 0,
         label: { vi: 'Giá khuyến mãi (VNĐ)', en: 'Sale price (VND)' },
         access: priceAccess,
-        admin: { components: moneyComponents, width: '50%' },
+        admin: { components: productMoney, width: '50%' },
       },
     ],
   },
@@ -83,7 +87,7 @@ export const Products: CollectionConfig = {
   admin: {
     group: { vi: 'Sản phẩm', en: 'Catalog' },
     useAsTitle: 'name',
-    defaultColumns: ['featuredImage', 'name', 'code', 'price', 'availability', '_status'],
+    defaultColumns: ['featuredImage', 'name', 'code', 'priceType', 'price', 'availability', '_status'],
     listSearchableFields: ['name', 'code'],
     components: {
       beforeList: ['/payload/components/ProductImportHelp#ProductImportBar'],
@@ -116,15 +120,10 @@ export const Products: CollectionConfig = {
   },
   fields: [
     {
-      name: 'code',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      label: { vi: 'Mã sản phẩm', en: 'Product code' },
-      admin: { position: 'sidebar', description: { vi: 'VD: C815C', en: 'E.g. C815C' } },
+      name: 'publishChecklist',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: `${editor}/Checklist#Checklist` } },
     },
-    slugField('name'),
     {
       name: 'availability',
       type: 'select',
@@ -156,29 +155,10 @@ export const Products: CollectionConfig = {
         description: { vi: 'Đánh dấu để sản phẩm đứng đầu khi khách chọn "Bán chạy" (menu Sản phẩm / sắp xếp).', en: 'Shown first when customers pick "Best sellers".' },
       },
     },
-    {
-      name: 'sortOrder',
-      type: 'number',
-      defaultValue: 0,
-      index: true,
-      label: { vi: 'Thứ tự sắp xếp', en: 'Sort order' },
-      admin: { position: 'sidebar' },
-    },
-    {
-      name: 'popularity',
-      type: 'number',
-      defaultValue: 0,
-      index: true,
-      label: { vi: 'Đã bán trên web', en: 'Sold online' },
-      admin: {
-        position: 'sidebar',
-        readOnly: true,
-        description: { vi: 'Tự cộng khi có đơn web; dùng cho sắp xếp "Phổ biến".', en: 'Increments with web orders; used for "Most popular" sorting.' },
-      },
-    },
     ...derivedFields,
     {
       type: 'tabs',
+      admin: { className: 'product-editor-tabs' },
       tabs: [
         {
           label: { vi: 'Thông tin', en: 'Details' },
@@ -190,11 +170,83 @@ export const Products: CollectionConfig = {
               required: true,
               label: { vi: 'Tên sản phẩm', en: 'Name' },
             },
+            {
+              name: 'code',
+              type: 'text',
+              required: true,
+              unique: true,
+              index: true,
+              label: { vi: 'Mã sản phẩm', en: 'Product code' },
+              admin: { description: { vi: 'VD: C815C', en: 'E.g. C815C' } },
+            },
+            {
+              name: 'featuredImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: { vi: 'Ảnh đại diện *', en: 'Featured image *' },
+              admin: { description: { vi: 'Một ảnh chính, bắt buộc khi xuất bản. Thêm ảnh phụ ở tab Hình ảnh & video.', en: 'One main image, required for publishing.' } },
+            },
+            {
+              name: 'priceType',
+              type: 'radio',
+              index: true,
+              label: { vi: 'Kiểu giá', en: 'Price type' },
+              access: priceAccess,
+              options: [
+                { value: 'fixed', label: { vi: 'Giá cụ thể', en: 'Fixed price' } },
+                { value: 'range', label: { vi: 'Khoảng giá', en: 'Price range' } },
+                { value: 'contact', label: { vi: 'Liên hệ', en: 'Contact' } },
+              ],
+              admin: { layout: 'horizontal', components: { Field: `${editor}/Pricing#PriceTypeField` } },
+            },
             ...priceFields(),
+            {
+              type: 'row',
+              fields: [
+                { name: 'priceFrom', type: 'number', min: 0, access: priceAccess, label: { vi: 'Giá từ (VNĐ)', en: 'From (VND)' }, admin: { components: productMoney, width: '50%' } },
+                { name: 'priceTo', type: 'number', min: 0, access: priceAccess, label: { vi: 'Giá đến (VNĐ)', en: 'To (VND)' }, admin: { components: productMoney, width: '50%' } },
+              ],
+            },
+            { name: 'pricePreview', type: 'ui', admin: { components: { Field: `${editor}/Pricing#PricePreview` } } },
             stockField({
               vi: 'Số lượng còn bán trên web (sản phẩm không có biến thể). Để trống = không giới hạn. Đơn web tự trừ.',
               en: 'Units available online (products without variants). Empty = unlimited. Web orders deduct automatically.',
             }),
+            {
+              name: 'categories',
+              type: 'relationship',
+              relationTo: 'categories',
+              hasMany: true,
+              label: { vi: 'Danh mục', en: 'Categories' },
+              admin: { components: { Field: `${editor}/Categories#CategoryPicker` } },
+            },
+            {
+              name: 'primaryCategory',
+              filterOptions: ({ data }) => data?.categories?.length ? { id: { in: data.categories } } : false,
+              type: 'relationship',
+              relationTo: 'categories',
+              label: { vi: 'Danh mục chính', en: 'Primary category' },
+            },
+            {
+              name: 'rooms',
+              type: 'select',
+              hasMany: true,
+              label: { vi: 'Phòng', en: 'Rooms' },
+              options: [
+                { value: 'phong-khach', label: { vi: 'Phòng khách', en: 'Living room' } },
+                { value: 'phong-an', label: { vi: 'Phòng ăn', en: 'Dining room' } },
+                { value: 'phong-ngu', label: { vi: 'Phòng ngủ', en: 'Bedroom' } },
+                { value: 'phong-lam-viec', label: { vi: 'Phòng làm việc', en: 'Home office' } },
+                { value: 'phong-tho', label: { vi: 'Phòng thờ', en: 'Worship room' } },
+              ],
+            },
+            {
+              name: 'collections',
+              type: 'relationship',
+              relationTo: 'product-collections',
+              hasMany: true,
+              label: { vi: 'Bộ sưu tập', en: 'Collections' },
+            },
             {
               name: 'material',
               type: 'text',
@@ -270,18 +322,12 @@ export const Products: CollectionConfig = {
           label: { vi: 'Hình ảnh & video', en: 'Images & video' },
           fields: [
             {
-              name: 'featuredImage',
-              type: 'upload',
-              relationTo: 'media',
-              required: false,
-              label: { vi: 'Ảnh đại diện', en: 'Featured image' },
-            },
-            {
               name: 'gallery',
               type: 'upload',
               relationTo: 'media',
               hasMany: true,
               label: { vi: 'Bộ ảnh', en: 'Gallery' },
+              admin: { description: { vi: 'Các ảnh phụ trong trang chi tiết sản phẩm.', en: 'Additional images on the product page.' } },
             },
             {
               name: 'video',
@@ -300,6 +346,7 @@ export const Products: CollectionConfig = {
         {
           label: { vi: 'Biến thể', en: 'Variants' },
           fields: [
+            { name: 'variantTable', type: 'ui', admin: { components: { Field: `${editor}/Variants#VariantTable` } } },
             {
               name: 'variants',
               type: 'array',
@@ -308,12 +355,14 @@ export const Products: CollectionConfig = {
                 singular: { vi: 'Biến thể', en: 'Variant' },
                 plural: { vi: 'Biến thể', en: 'Variants' },
               },
-              admin: { initCollapsed: true },
+              admin: { initCollapsed: true, components: { RowLabel: `${editor}/Variants#VariantLabel` } },
               fields: [
                 {
                   name: 'code',
                   type: 'text',
                   required: true,
+                  validate: (value: string | null | undefined, { data }: { data: unknown }) =>
+                    validateVariantCode(value, (data as EditorProduct)?.variants),
                   label: { vi: 'Mã biến thể', en: 'Variant code' },
                 },
                 {
@@ -332,7 +381,7 @@ export const Products: CollectionConfig = {
                   ],
                 },
                 dimensionFields(),
-                ...priceFields(),
+                ...priceFields(true),
                 {
                   name: 'image',
                   type: 'upload',
@@ -357,20 +406,6 @@ export const Products: CollectionConfig = {
           label: { vi: 'Liên kết', en: 'Relations' },
           fields: [
             {
-              name: 'categories',
-              type: 'relationship',
-              relationTo: 'categories',
-              hasMany: true,
-              label: { vi: 'Danh mục', en: 'Categories' },
-            },
-            {
-              name: 'collections',
-              type: 'relationship',
-              relationTo: 'product-collections',
-              hasMany: true,
-              label: { vi: 'Bộ sưu tập', en: 'Collections' },
-            },
-            {
               name: 'relatedProducts',
               type: 'relationship',
               relationTo: 'products',
@@ -387,14 +422,35 @@ export const Products: CollectionConfig = {
           ],
         },
         {
-          label: 'SEO',
-          fields: [seoGroup],
+          label: { vi: 'Nâng cao', en: 'Advanced' },
+          fields: [
+            { ...slugField('name'), admin: { description: 'Để trống sẽ tự sinh từ tên sản phẩm.' } } as Field,
+            {
+              name: 'sortOrder',
+              type: 'number',
+              defaultValue: 0,
+              index: true,
+              label: { vi: 'Thứ tự sắp xếp', en: 'Sort order' },
+            },
+            {
+              name: 'popularity',
+              type: 'number',
+              defaultValue: 0,
+              index: true,
+              label: { vi: 'Đã bán trên web', en: 'Sold online' },
+              admin: {
+                readOnly: true,
+                description: { vi: 'Tự cộng khi có đơn web; dùng cho sắp xếp "Phổ biến".', en: 'Increments with web orders; used for "Most popular" sorting.' },
+              },
+            },
+            seoGroup,
+          ],
         },
       ],
     },
   ],
   hooks: {
-    beforeChange: [productDerivedBeforeChange],
+    beforeChange: [validateProduct, productDerivedBeforeChange],
     afterChange: [auditAfterChange],
     afterDelete: [auditAfterDelete],
   },

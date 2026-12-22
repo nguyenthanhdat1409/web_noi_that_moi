@@ -4,20 +4,19 @@ import { SITE, type Site } from '@/data/site';
 import { useBooking } from './Booking';
 import { useT } from './i18n/LocaleProvider';
 import Icon from './Icon';
+import './contact-fab.css';
 
 export default function ContactFab({ site = SITE }: { site?: Pick<Site, 'zalo' | 'phone' | 'phoneDisplay'> }) {
   const [open, setOpen] = useState(false);
   const booking = useBooking();
   const f = useT().fab;
-  const fabRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
     {/* Điện thoại (< 768px): bong bóng "Liên hệ" nổi góc phải dưới (bug sheet STT 33). Tablet / máy tính: nút nổi bên dưới. */}
     <ContactBubble site={site} />
-    <div ref={fabRef} className="fab">
-      {/* Menu – dùng visibility+opacity thay vì conditional render để tránh layout jump */}
-      <div className={`fab-menu${open ? ' fab-menu-open' : ''}`} aria-hidden={!open}>
+    <div className="fab">
+      <div className={`fab-menu${open ? ' fab-menu-open' : ''}`} inert={!open} aria-hidden={!open}>
         <a className="fab-item" href={site.zalo} target="_blank" rel="noopener noreferrer">
           {f.zalo}
           <span className="fab-dot zalo" aria-hidden="true">Z</span>
@@ -53,15 +52,12 @@ export default function ContactFab({ site = SITE }: { site?: Pick<Site, 'zalo' |
 
 /**
  * Bong bóng liên hệ trên điện thoại.
- *   Đóng: viên thuốc xanh "Liên hệ"; cuộn xuống → thu thành nút tròn chỉ còn icon điện thoại, cuộn lên / về đầu trang → hiện lại chữ.
- *   Bảng menu điện thoại đang mở: bong bóng vẫn nằm góc phải dưới (trên đáy bảng menu), bấm mới xổ Gọi / Zalo.
  *   Mở: "Gọi 0902 317 767" + "Chat Zalo" xếp dọc phía trên, lớp phủ mờ (không khoá cuộn).
  *   Đóng khi: bấm X, bấm ra ngoài, Esc, nút Back (history state), cuộn trang, chọn một lựa chọn.
  */
 function ContactBubble({ site }: { site: Pick<Site, 'zalo' | 'phone' | 'phoneDisplay'> }) {
   const f = useT().fab;
   const [open, setOpen] = useState(false);
-  const [compact, setCompact] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLAnchorElement>(null);
   const pushed = useRef(false);
@@ -79,7 +75,6 @@ function ContactBubble({ site }: { site: Pick<Site, 'zalo' | 'phone' | 'phoneDis
   const show = () => {
     window.history.pushState({ ...(window.history.state ?? {}), cbub: true }, '');
     pushed.current = true;
-    setCompact(false);
     setOpen(true);
   };
 
@@ -100,22 +95,8 @@ function ContactBubble({ site }: { site: Pick<Site, 'zalo' | 'phone' | 'phoneDis
     };
   }, [open, close]);
 
-  // Thu gọn khi cuộn xuống; hiện đủ chữ khi ở gần đầu trang (scrollY < 50) hoặc khi cuộn lên (bug sheet STT 43).
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y < 50) { setCompact(false); last = y; return; }
-      if (Math.abs(y - last) < 6) return;
-      setCompact(y > last);
-      last = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
-    <div className={`cbub${open ? ' is-open' : ''}${compact && !open ? ' is-compact' : ''}`}>
+    <div className={`cbub is-compact${open ? ' is-open' : ''}`}>
       {open && <button type="button" className="cbub-veil" aria-label={f.close} tabIndex={-1} onClick={() => close()} />}
       <div id="cbub-menu" className="cbub-menu" hidden={!open}>
         <a ref={firstRef} className="cbub-item cbub-call" href={`tel:${site.phone}`} onClick={() => close({ viaLink: true })}>
@@ -135,7 +116,6 @@ function ContactBubble({ site }: { site: Pick<Site, 'zalo' | 'phone' | 'phoneDis
         onClick={() => (open ? close({ focus: true }) : show())}
       >
         <span className="cbub-icon" aria-hidden="true"><Icon name={open ? 'close' : 'phone'} size={24} stroke={open ? 2 : 1.7} /></span>
-        {!open && <span className="cbub-label" aria-hidden="true">{f.label}</span>}
       </button>
     </div>
   );

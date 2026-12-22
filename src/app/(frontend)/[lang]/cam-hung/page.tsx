@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/Link';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import PostGrid from '@/components/PostGrid';
 import { getPostCards } from '@/lib/catalog';
 import type { Locale } from '@/lib/i18n/config';
@@ -45,7 +45,7 @@ export const revalidate = 60;
 export default async function CamHungPage({ params }: LangProps) {
   const locale = await localeOf(params);
   const c = COPY[locale];
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const { items } = await getPostCards(draft, locale);
   return (
     <>

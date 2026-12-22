@@ -1,26 +1,37 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { statusText } from '@/lib/i18n/dict';
-import { STATUS_TONE, variantPriceParts, vnd, type ProductDetailView, type ProductImage } from '@/lib/product';
+import { STATUS_TONE, displayPrice, isSoldOut, vnd, type ProductDetailView, type ProductImage } from '@/lib/product';
 import { useLocale, useT } from './i18n/LocaleProvider';
 import WishlistHeart from './wishlist/WishlistHeart';
 import { useBooking } from './Booking';
 import AddToCart from './cart/AddToCart';
-import { maxOrderable } from '@/lib/cart/pricing';
+import { canBuyDirect, priceMode } from '@/lib/priceMode';
+import Link from './i18n/Link';
+import ProductQuote from './ProductQuote';
+import ProductSpecs, { type Spec } from './ProductSpecs';
+import styles from './ProductOffer.module.css';
 import CmsImage, { CameraGlyph } from './CmsImage';
 import Icon from './Icon';
 
-type Dim = 'size' | 'color' | 'material';
+type Dim = 'size' | 'color' | 'material' | 'code';
 const DIMS: { key: Dim }[] = [{ key: 'size' }, { key: 'color' }, { key: 'material' }];
 
 type ContactSite = { zalo: string; phone: string; phoneDisplay: string };
 
-export default function ProductDetail({ p, site }: { p: ProductDetailView; site: ContactSite }) {
+export default function ProductDetail({ p, site, specs = [], children }: { p: ProductDetailView; site: ContactSite; specs?: Spec[]; children?: React.ReactNode }) {
   const { open } = useBooking();
   const locale = useLocale();
   const t = useT();
   const tp = t.product;
-  const [vi, setVi] = useState<number>(p.variants.length ? Math.max(0, p.variants.findIndex((v) => v.inStock)) : -1);
+  const direct = canBuyDirect(p);
+  const custom = p.availability === 'made-to-order';
+  const quoteLabel = custom ? tp.customOrder : tp.quote;
+  const [quoting, setQuoting] = useState(false);
+  const [vi, setVi] = useState(() => {
+    if (!p.variants.length || (direct && priceMode(p) === 'range' && p.variants.length > 1 && !isSoldOut(p))) return -1;
+    return Math.max(0, p.variants.findIndex((v) => !isSoldOut(p, v)));
+  });
 
   // Ảnh: ảnh đại diện + bộ ảnh + ảnh riêng của biến thể (không trùng).
   const images = useMemo(() => {
@@ -37,11 +48,20 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
 
   const variant = vi >= 0 ? p.variants[vi] : undefined;
   const code = variant?.code || p.code;
-  const { now, was } = variantPriceParts(p, variant);
-  // Thanh đáy điện thoại: mua ngay được → "Thêm vào giỏ"; còn lại (liên hệ giá, chưa chọn biến thể, hết hàng) → "Đặt lịch xem".
-  const canBuyNow = now !== undefined && (!p.variants.length || !!variant) && maxOrderable({ stock: p.stock }, variant ? { inStock: variant.inStock, stock: variant.stock } : null) > 0;
-
-  const dims = DIMS.map((d) => ({ ...d, label: tp[d.key], values: [...new Set(p.variants.map((v) => v[d.key]).filter((x): x is string => !!x))] })).filter((d) => d.values.length > 0);
+  const { price, was, now } = displayPrice(p, variant);
+  const soldOut = isSoldOut(p, variant);
+  const needsChoice = direct && p.variants.length > 0 && !variant;
+  const leadTime = specs.find((s) => /thời gian đặt làm|lead time/i.test(s.label))?.value;
+  const duration = locale === 'en' && leadTime?.includes('ngày')
+    ? leadTime.match(/^[0-9–— -]+ngày/)?.[0].replace('ngày', 'days')
+    : leadTime;
+  const dims = DIMS.map(({ key }) => ({
+    key, label: key === 'code' ? t.common.code : tp[key],
+    values: [...new Set(p.variants.map((v) => v[key]).filter((x): x is string => !!x))],
+  })).filter((d) => d.values.length > 0);
+  if (new Set(p.variants.map((v) => JSON.stringify(DIMS.map(({ key }) => v[key])))).size < p.variants.length) {
+    dims.push({ key: 'code', label: t.common.code, values: p.variants.map((v) => v.code) });
+  }
 
   const choose = (dim: Dim, value: string) => {
     const cur = variant;
@@ -49,7 +69,7 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
     let bestScore = -1;
     p.variants.forEach((v, i) => {
       if (v[dim] !== value) return;
-      const score = DIMS.filter((d) => d.key !== dim && cur && v[d.key] === cur[d.key]).length * 2 + (v.inStock ? 1 : 0);
+      const score = DIMS.filter((d) => d.key !== dim && cur && v[d.key] === cur[d.key]).length * 2 + (isSoldOut(p, v) ? 0 : 1);
       if (score > bestScore) { best = i; bestScore = score; }
     });
     if (best < 0) return;
@@ -65,6 +85,7 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
   const step = (d: number) => setIi((i) => (i + d + images.length) % images.length);
 
   return (
+    <>
     <div className="pd">
       <div className="pd-gallery">
         <div className="pd-main">
@@ -102,7 +123,9 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
 
       <div className="pd-info">
         <div className="pd-meta">
-          <span className={`tag ${STATUS_TONE[p.status]}`}>{statusText(p.status, locale)}</span>
+          <span className={`tag ${soldOut ? 'tag-out' : STATUS_TONE[p.status]}`} aria-live="polite">
+            {soldOut ? t.common.soldOut : statusText(p.status, locale)}
+          </span>
           <span className="muted small">{t.common.code} <b className="pd-code">{code}</b></span>
         </div>
         <div className="pd-title-row">
@@ -112,37 +135,48 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
         {p.material && <p className="muted pd-material">{variant?.material || p.material}</p>}
 
         <div className="pd-price" aria-live="polite">
-          {now !== undefined ? (
+          {price ? (
             <>
-              <b>{vnd(now)}</b>
+              <b>{price}</b>
               {was !== undefined && <s className="price-old">{vnd(was)}</s>}
-              {was !== undefined && <span className="tag tag-terra pd-sale">-{Math.round((1 - now / was) * 100)}%</span>}
+              {was !== undefined && now !== undefined && <span className="tag tag-terra pd-sale">-{Math.round((1 - now / was) * 100)}%</span>}
             </>
           ) : (
             <b>{t.common.contactPrice}</b>
           )}
         </div>
 
-        {dims.map((d) => (
-          <div key={d.key} className="pd-opt">
-            <p className="pd-opt-label small">
-              {d.label}{variant?.[d.key] ? <>: <b>{variant[d.key]}</b></> : null}
-            </p>
-            <div className="chips" role="group" aria-label={d.label}>
-              {d.values.map((val) => (
-                <button key={val} type="button" className="chip chip-sm" aria-pressed={variant?.[d.key] === val} onClick={() => choose(d.key, val)}>
-                  {val}
-                </button>
-              ))}
+        {dims.length > 0 && <div id="pd-options" className={styles.options} tabIndex={-1}>
+          {dims.map((d) => (
+            <div key={d.key} className="pd-opt">
+              <p className="pd-opt-label small">
+                {d.label}{variant?.[d.key] ? <>: <b>{variant[d.key]}</b></> : null}
+              </p>
+              <div className="chips" role="group" aria-label={d.label}>
+                {d.values.map((val) => (
+                  <button key={val} type="button" className="chip chip-sm" aria-pressed={variant?.[d.key] === val} onClick={() => choose(d.key, val)}>
+                    {val}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-
+          ))}
+        </div>}
         {p.shortDescription && <p className="pd-short">{p.shortDescription}</p>}
 
         <div className="pd-actions">
-          <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} />
-          <button type="button" className={`btn ${now !== undefined ? 'btn-ghost' : 'btn-primary'} btn-square`} onClick={() => open(`${p.name} – ${code}`)}>
+          {custom && (
+            <p className={`small ${styles.policy}`}>
+              {tp.deposit} {tp.leadTime}: {duration || tp.defaultTime}{' '}
+              <Link href="/chinh-sach/thanh-toan">{tp.policy}</Link>
+            </p>
+          )}
+          {direct ? (
+            <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} />
+          ) : (
+            <button type="button" className="btn btn-primary btn-square" onClick={() => setQuoting(true)}>{quoteLabel}</button>
+          )}
+          <button type="button" className="btn btn-ghost btn-square" onClick={() => open(`${p.name} – ${code}`)}>
             {tp.bookVisit}
           </button>
           <div className="pd-actions-row">
@@ -151,12 +185,15 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
           </div>
         </div>
 
-        {/* Điện thoại: "Thêm vào giỏ" (hoặc "Đặt lịch xem" khi liên hệ giá / hết hàng) + Zalo cố định ở đáy màn hình. */}
         <div className="pd-mbar">
-          {canBuyNow ? (
-            <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} compact />
+          {!direct ? (
+            <button type="button" className={`btn btn-primary pd-mbar-add ${styles.sticky}`} onClick={() => setQuoting(true)}>{quoteLabel}</button>
+          ) : soldOut ? (
+            <button type="button" className="btn btn-primary pd-mbar-add" disabled>{t.common.soldOut}</button>
+          ) : needsChoice ? (
+            <a href="#pd-options" className="btn btn-primary pd-mbar-add">{tp.choose}</a>
           ) : (
-            <button type="button" className="btn btn-primary pd-mbar-add" onClick={() => open(`${p.name} – ${code}`)}>{tp.bookVisit}</button>
+            <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} compact />
           )}
           <a className="btn btn-ghost pd-mbar-zalo" href={site.zalo} target="_blank" rel="noopener"><span className="mnav-zalo" aria-hidden="true">Z</span> {t.fab.zalo}</a>
         </div>
@@ -166,5 +203,8 @@ export default function ProductDetail({ p, site }: { p: ProductDetailView; site:
         </ul>
       </div>
     </div>
+    {quoting && <ProductQuote p={p} variant={variant} phoneDisplay={site.phoneDisplay} onClose={() => setQuoting(false)} />}
+    <ProductSpecs p={p} variant={variant} specs={specs}>{children}</ProductSpecs>
+    </>
   );
 }

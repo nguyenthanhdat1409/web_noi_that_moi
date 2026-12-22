@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
   const type: LeadType = LEAD_TYPES.includes(data.type) ? data.type : 'showroom-booking';
   const name = str(data.name, 200) || 'Khách hàng';
-  const product = str(data.product, 300);
+  let product = str(data.product, 300);
   const email = str(data.email, 200);
   const message = str(data.message);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(data.date || '')) ? String(data.date) : '';
@@ -36,6 +36,27 @@ export async function POST(req: Request) {
 
   try {
     const payload = await getPayload({ config });
+
+    // Form báo giá sản phẩm chỉ gửi ID + mã phiên bản. Tên hiển thị lấy từ bản đã xuất bản.
+    let productId: number | undefined;
+    if (type === 'quote' && data.productId != null) {
+      const id = Number(data.productId);
+      if (!Number.isSafeInteger(id) || id < 1 || !str(data.name)) {
+        return NextResponse.json({ ok: false }, { status: 400 });
+      }
+      const { docs } = await payload.find({
+        collection: 'products', overrideAccess: false, depth: 0, limit: 1,
+        locale: language, fallbackLocale: 'vi',
+        where: { and: [{ id: { equals: id } }, { _status: { equals: 'published' } }] },
+        select: { name: true, code: true, variants: true },
+      });
+      const item = docs[0];
+      const variantCode = str(data.variantCode, 200);
+      const variant = item?.variants?.find((v) => v.code === variantCode);
+      if (!item || (variantCode && !variant)) return NextResponse.json({ ok: false }, { status: 400 });
+      productId = item.id;
+      product = [item.name, item.code, variant?.code, variant?.size, variant?.color, variant?.material].filter(Boolean).join(' · ');
+    }
 
     const lead = await payload.create({
       collection: 'leads',
@@ -50,6 +71,7 @@ export async function POST(req: Request) {
         phone,
         ...(validEmail ? { email: validEmail } : {}),
         ...(message ? { message } : {}),
+        ...(productId ? { product: productId } : {}),
         ...(product ? { productText: product } : {}),
         ...(date ? { preferredDate: new Date(`${date}T00:00:00+07:00`).toISOString() } : {}),
         ...(time ? { preferredTime: time } : {}),

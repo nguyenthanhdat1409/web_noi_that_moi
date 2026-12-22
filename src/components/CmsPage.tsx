@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/Link';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import { getPageDoc, getPolicyDoc } from '@/lib/catalog';
 import { getLatestPosts, getSiteData, mapHomepage, mediaUrl } from '@/lib/cms';
@@ -19,7 +19,7 @@ const loadDoc = (ref: PageRef, draft: boolean, locale: Locale) =>
   'policy' in ref ? getPolicyDoc(ref.policy, draft, locale) : getPageDoc(ref.slugsKey, draft, locale);
 
 export async function cmsPageMetadata(ref: PageRef, viPath: string, locale: Locale): Promise<Metadata> {
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const doc = await loadDoc(ref, draft, locale);
   if (!doc) return { title: getDict(locale).page.notFound, robots: { index: false } };
   const title = doc.seo?.title || doc.title;
@@ -29,7 +29,7 @@ export async function cmsPageMetadata(ref: PageRef, viPath: string, locale: Loca
 }
 
 export default async function CmsPage({ page, crumb, locale }: { page: PageRef; crumb?: { label: string; href: string }; locale: Locale }) {
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const doc = await loadDoc(page, draft, locale);
   if (!doc) notFound();
   const t = getDict(locale);

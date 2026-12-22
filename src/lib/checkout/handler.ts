@@ -1,5 +1,6 @@
 // Xử lý request POST /api/checkout – tách khỏi route để test được (truyền deps giả).
 import type { PlaceOrderResult } from './server';
+import { approvedBank, type BankInfo } from './bankTransfer';
 import { checkoutSchema, fieldErrors, type CheckoutData } from './schema';
 import { clientIp, type RateLimiter } from './rateLimit';
 
@@ -13,6 +14,7 @@ export type CheckoutErrorCode =
   | 'SERVER_ERROR';
 
 export type CheckoutDeps = {
+  getBank: (locale: CheckoutData['locale']) => Promise<BankInfo | null | undefined>;
   placeOrder: (data: CheckoutData) => Promise<PlaceOrderResult>;
   limiter: RateLimiter;
   /** Làm mới cache ISR trang sản phẩm vừa bán (tồn kho đổi). */
@@ -50,6 +52,9 @@ export async function handleCheckout(request: Request, deps: CheckoutDeps): Prom
   if (data.website) return json({ ok: true, orderNumber: '', total: 0, paymentMethod: data.paymentMethod }, 201);
 
   try {
+    if (data.paymentMethod === 'bank-transfer' && !approvedBank(await deps.getBank(data.locale))) {
+      return fail('VALIDATION', 400, { fields: { paymentMethod: 'payment' } });
+    }
     const result = await deps.placeOrder(data);
     if (!result.ok) return fail(result.code, 409, { quote: result.quote });
     if (!result.duplicate && result.slugs.length) {

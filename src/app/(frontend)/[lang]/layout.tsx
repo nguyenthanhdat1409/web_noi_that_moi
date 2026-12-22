@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google';
 import { BookingProvider } from '@/components/Booking';
@@ -94,7 +94,7 @@ export default async function RootLayout({ children, params }: Props) {
     getNavigationData(locale),
     getHeaderMenu(locale),
     getFooterData(locale),
-    draftMode().then((d) => d.isEnabled),
+    isDraftPreview(),
   ]);
   const jsonLd = storeJsonLd(site, hours, locale);
   // Chỉ truyền các field cần thiết (dữ liệu thuần, serializable) cho client component.

@@ -85,9 +85,13 @@ export const EmailSettings: GlobalConfig = {
       method: 'post',
       handler: async (req) => {
         if (!isAdminUser(req)) return Response.json({ message: 'Không có quyền.' }, { status: 403 });
-        const body = (await req.json?.().catch(() => null)) as { to?: string } | null;
+        const body = (await req.json?.().catch(() => null)) as { to?: string; mock?: boolean } | null;
         const to = String(body?.to || req.user?.email || '').trim();
         if (!/^\S+@\S+\.\S+$/.test(to)) return Response.json({ message: 'Email không hợp lệ.' }, { status: 400 });
+        const mock = isMockEmail();
+        if (body?.mock === true && !mock) {
+          return Response.json({ message: 'Chế độ giả lập đã tắt. Hãy tải lại trang để kiểm tra cấu hình.' }, { status: 409 });
+        }
         const brand = await getBrand(req, 'vi');
         const ids = await queueEmail({
           req,
@@ -99,14 +103,16 @@ export const EmailSettings: GlobalConfig = {
           props: {
             locale: 'vi',
             brand,
-            preview: 'Email thử – cấu hình gửi mail hoạt động',
+            preview: mock ? 'Email thử – giả lập, chưa gửi' : 'Email thử từ ' + brand.name,
             heading: 'Email thử',
-            intro: `Nếu bạn đọc được email này thì cấu hình gửi mail của ${brand.name} đã hoạt động.\n\nGửi bởi: ${req.user?.email ?? 'admin'}`,
-            rows: [{ label: 'Chế độ', value: isMockEmail() ? 'Mock (không gửi thật)' : 'Resend' }],
+            intro: mock
+              ? 'Đây là bản giả lập chỉ lưu trong Lịch sử email. Người nhận sẽ không nhận được thư.'
+              : `Đây là email thử từ ${brand.name}.\n\nGửi bởi: ${req.user?.email ?? 'admin'}`,
+            rows: [{ label: 'Chế độ', value: mock ? 'Mock (không gửi thật)' : 'Resend' }],
           },
           force: true,
         });
-        return Response.json({ ok: true, logIds: ids, mock: isMockEmail() });
+        return Response.json({ ok: true, logIds: ids, mock });
       },
     },
   ],

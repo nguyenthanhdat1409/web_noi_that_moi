@@ -6,6 +6,7 @@ import { JOURNAL, PRODUCTS } from '@/data/home';
 import { categoryPath } from '@/data/catalog';
 import { slug as toSlug } from '@/data/site';
 import { arr, getPayloadClient, mapPost, mapProductCard, mediaAlt, mediaUrl, num, obj, str, warn, type Locale } from '../cms';
+import { priceMode } from '../priceMode';
 import { STATUS_CODE, STATUS_LABEL, type CardProduct, type ProductDetailView, type ProductImage } from '../product';
 import { getRelatedProducts } from './related.server';
 
@@ -120,7 +121,7 @@ export const getAllProductCards = cache(async (draft = false, locale: Locale = '
         limit: 500,
         sort: 'sortOrder',
         where: published(draft),
-        select: { name: true, code: true, slug: true, material: true, availability: true, price: true, salePrice: true, featuredImage: true, gallery: true, variants: true, categories: true, sortOrder: true },
+        select: { name: true, code: true, slug: true, material: true, availability: true, price: true, salePrice: true, priceType: true, priceFrom: true, priceTo: true, stock: true, inStockAny: true, featuredImage: true, gallery: true, variants: true, categories: true, sortOrder: true },
       } as any),
       getCategories(locale),
     ]);
@@ -195,7 +196,7 @@ export async function getProductPage(slug: string, draft = false, locale: Locale
     if (!card) return null;
     const img = card.img ? { src: card.img, thumb: card.img, alt: card.alt || card.name } : null;
     return {
-      view: { id: card.id, slug, name: card.name, code: card.code, material: card.material, status: card.status, images: img ? [img] : [], variants: [] },
+      view: { id: card.id, slug, name: card.name, code: card.code, material: card.material, status: card.status, availability: card.availability, images: img ? [img] : [], variants: [] },
       description: null,
       specs: card.material ? [{ label: locale === 'en' ? 'Material' : 'Chất liệu', value: card.material }] : [],
       seo: {},
@@ -229,17 +230,21 @@ export async function getProductPage(slug: string, draft = false, locale: Locale
         image,
         inStock: v.inStock !== false,
         stock: num(v.stock),
+        lengthCm: num(v.lengthCm),
+        widthCm: num(v.widthCm),
+        heightCm: num(v.heightCm),
       };
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
 
   const availability = STATUS_LABEL[doc.availability as string] ? (doc.availability as string) : 'in-stock';
 
-  // Breadcrumb: danh mục loại cụ thể nhất (mục con, vd. "Bàn ăn"), không có thì nhóm (vd. "Bàn").
+  // Ưu tiên danh mục chính. Dữ liệu cũ hoặc quan hệ đã xoá thì ưu tiên mục con như trước.
   const cats = await getCategories(locale);
   const catIds = (Array.isArray(doc.categories) ? doc.categories : []).map(idOf).filter((x: string | null): x is string => !!x);
   const nodes = catIds.map((id: string) => cats?.get(id)).filter((c: CategoryNode | undefined): c is CategoryNode => !!c);
-  const node = nodes.find((c: CategoryNode) => c.parentId) ?? nodes[0];
+  const primaryId = idOf(doc.primaryCategory);
+  const node = nodes.find((c: CategoryNode) => c.id === primaryId) ?? nodes.find((c: CategoryNode) => c.parentId) ?? nodes[0];
   const crumb = node ? { label: node.title, href: categoryPath(node.slug) } : null;
 
   // Liên quan: admin chọn trong CMS; trống → tự gợi ý (cùng danh mục / bộ sưu tập / chất liệu, giá gần, bỏ hết hàng).
@@ -254,6 +259,13 @@ export async function getProductPage(slug: string, draft = false, locale: Locale
       code: str(doc.code) || '',
       material: str(doc.material) || '',
       status: STATUS_LABEL[availability],
+      availability,
+      priceType: priceMode(doc),
+      priceFrom: num(doc.priceFrom),
+      priceTo: num(doc.priceTo),
+      lengthCm: num(doc.lengthCm),
+      widthCm: num(doc.widthCm),
+      heightCm: num(doc.heightCm),
       price: num(doc.price),
       salePrice: num(doc.salePrice),
       shortDescription: str(doc.shortDescription),

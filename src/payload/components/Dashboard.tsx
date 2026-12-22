@@ -3,6 +3,7 @@ import React, { Suspense } from 'react';
 import { Icon } from './admin/icons';
 import { DashboardInsights, Skeleton as InsightsSkeleton } from './dashboard/DashboardInsights';
 import { getDashboardStats, parseDashboardQuery, type DashboardStats } from '../dashboard/stats';
+import { isMockEmail } from '../email/env';
 
 type Props = { payload: Payload; user?: TypedUser | null };
 
@@ -49,6 +50,13 @@ export function Dashboard({ payload, user }: Props) {
 
   return (
     <div className="lf-dash">
+      {isMockEmail() ? (
+        <div role="alert" style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+          <strong>Email đang ở chế độ giả lập.</strong> Showroom và khách hàng sẽ không nhận được email thông báo.
+          Hãy kiểm tra trực tiếp đơn hàng, lịch hẹn và yêu cầu tư vấn.{' '}
+          {isAdmin ? <a href="/admin/globals/email-settings" style={{ color: 'inherit', textDecoration: 'underline' }}>Kiểm tra cấu hình email</a> : null}
+        </div>
+      ) : null}
       <section className="lf-dash__hero">
         <div className="lf-dash__hero-text">
           <span className="lf-eyebrow">{today}</span>

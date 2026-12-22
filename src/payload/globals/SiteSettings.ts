@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { approvedBank } from '../../lib/checkout/bankTransfer';
 import { anyone, isAdmin } from '../access';
 import { auditGlobalAfterChange } from '../hooks/auditLog';
 
@@ -157,9 +158,9 @@ export const SiteSettings: GlobalConfig = {
               name: 'bankTransfer',
               type: 'group',
               label: { vi: 'Chuyển khoản ngân hàng', en: 'Bank transfer' },
-              admin: { description: 'Hiển thị cho khách khi đặt hàng chọn chuyển khoản.' },
+              admin: { description: '⚠ Chuyển khoản và VietQR bị tắt nếu tài khoản chưa duyệt, thiếu thông tin hoặc có dữ liệu demo. Kiểm tra đúng ngân hàng, số tài khoản và người nhận trước khi duyệt.' },
               fields: [
-                { name: 'bankName', type: 'text', label: { vi: 'Ngân hàng', en: 'Bank' } },
+                { name: 'bankName', type: 'text', label: { vi: 'Ngân hàng', en: 'Bank' }, admin: { description: 'Nhập tên ngắn VietQR, ví dụ Vietcombank, ACB, BIDV, Techcombank hoặc MBBank.' } },
                 { name: 'accountNumber', type: 'text', label: { vi: 'Số tài khoản', en: 'Account number' } },
                 { name: 'accountName', type: 'text', label: { vi: 'Chủ tài khoản', en: 'Account name' } },
                 {
@@ -168,6 +169,14 @@ export const SiteSettings: GlobalConfig = {
                   localized: true,
                   label: { vi: 'Hướng dẫn / nội dung chuyển khoản', en: 'Transfer note' },
                   admin: { description: 'Có thể dùng {orderNumber} để chèn mã đơn.' },
+                },
+                {
+                  name: 'approved',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: { vi: 'Đã xác minh tài khoản và cho phép chuyển khoản', en: 'Account verified and bank transfer enabled' },
+                  validate: (value, { siblingData }) => !value || !!approvedBank({ ...siblingData, approved: true })
+                    || 'Không thể duyệt. Kiểm tra tên ngắn VietQR, số tài khoản (6–19 chữ số), chủ tài khoản và xoá thông tin demo.',
                 },
               ],
             },

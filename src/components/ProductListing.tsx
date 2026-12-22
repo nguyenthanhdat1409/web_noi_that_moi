@@ -12,7 +12,7 @@ import type { ProductPresets } from './catalog/useProductQuery';
  * Chạy trước khi lưới mặc định hiện: URL có tham số bộ lọc / sắp xếp → tạm ẩn lưới mặc định (html[data-plist-wait])
  * tới khi ProductBrowser đọc được URL (SearchParamsSync bỏ cờ); quá 4 giây (JS lỗi / tắt) thì hiện lại.
  */
-const FILTER_KEYS = ['q', 'cat', 'mat', 'color', 'size', 'min', 'max', 'stock', 'avail', 'sale', 'sort', 'page'];
+const FILTER_KEYS = ['q', 'cat', 'room', 'mat', 'color', 'size', 'min', 'max', 'stock', 'avail', 'sale', 'sort', 'page'];
 const FILTER_GUARD = `(function(){try{var s=new URLSearchParams(location.search),k=${JSON.stringify(FILTER_KEYS)},d=document.documentElement;if(k.some(function(x){return s.has(x)})){d.setAttribute('data-plist-wait','');setTimeout(function(){d.removeAttribute('data-plist-wait')},4000)}}catch(e){}})()`;
 
 export default async function ProductListing({

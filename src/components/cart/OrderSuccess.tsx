@@ -2,11 +2,10 @@
 import Link from '@/components/i18n/Link';
 import { useEffect, useState } from 'react';
 import { formatVnd } from '@/lib/cart/i18n';
+import { approvedBank, vietQrUrl, type BankInfo } from '@/lib/checkout/bankTransfer';
 import Icon from '../Icon';
 import { LAST_ORDER_STORAGE, type LastOrder } from './CheckoutView';
 import { useCart } from './CartProvider';
-
-export type BankInfo = { bankName?: string; accountNumber?: string; accountName?: string; transferNote?: string };
 
 function CopyButton({ text }: { text: string }) {
   const { t } = useCart();
@@ -31,7 +30,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 /** Trang /dat-hang-thanh-cong: mã đơn, tóm tắt, thông tin chuyển khoản. Giỏ đã được xoá khi đặt thành công. */
-export default function OrderSuccess({ code, bank }: { code: string; bank: BankInfo | null }) {
+export default function OrderSuccess({ code, bank: settings }: { code: string; bank: BankInfo | null }) {
   const { t, locale, hydrated, cart, clear } = useCart();
   const [order, setOrder] = useState<LastOrder | null>(null);
   const [ready, setReady] = useState(false);
@@ -40,9 +39,9 @@ export default function OrderSuccess({ code, bank }: { code: string; bank: BankI
     try {
       const raw = sessionStorage.getItem(LAST_ORDER_STORAGE);
       const data = raw ? (JSON.parse(raw) as LastOrder) : null;
-      if (data && (!code || data.orderNumber === code)) setOrder(data);
+      setOrder(data && (!code || data.orderNumber === code) ? data : null);
     } catch {
-      /* bỏ qua */
+      setOrder(null);
     }
     setReady(true);
   }, [code]);
@@ -66,8 +65,9 @@ export default function OrderSuccess({ code, bank }: { code: string; bank: BankI
     );
   }
 
-  const isBank = order?.paymentMethod === 'bank-transfer';
-  const hasBank = !!bank?.accountNumber;
+  const isBank = order?.paymentMethod === 'bank-transfer' && (!code || code === order.orderNumber);
+  const bank = approvedBank(settings);
+  const qr = isBank && order ? vietQrUrl(bank, orderNumber, order.total) : null;
   const guide = bank?.transferNote ? bank.transferNote.replace(/\{orderNumber\}/g, orderNumber) : '';
 
   return (
@@ -86,18 +86,24 @@ export default function OrderSuccess({ code, bank }: { code: string; bank: BankI
       {isBank && (
         <div className="success-bank">
           <h2 className="co-legend">{t.bankTitle}</h2>
-          {hasBank ? (
-            <dl>
-              {bank?.bankName && <><dt>{t.bankName}</dt><dd>{bank.bankName}</dd></>}
-              <dt>{t.accountNumber}</dt><dd><b>{bank!.accountNumber}</b> <CopyButton text={bank!.accountNumber!} /></dd>
-              {bank?.accountName && <><dt>{t.accountName}</dt><dd>{bank.accountName}</dd></>}
-              {order && <><dt>{t.amount}</dt><dd><b>{formatVnd(order.total, locale)}</b></dd></>}
-              <dt>{t.transferContent}</dt><dd><b>{orderNumber}</b> <CopyButton text={orderNumber} /></dd>
-            </dl>
+          {bank && qr ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={qr} width={232} height={232} alt={`VietQR · ${orderNumber}`} referrerPolicy="no-referrer"
+                style={{ display: 'block', maxWidth: '100%', height: 'auto', margin: '0 auto 16px' }}
+                onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              <dl>
+                <dt>{t.bankName}</dt><dd>{bank.bankName}</dd>
+                <dt>{t.accountNumber}</dt><dd><b>{bank.accountNumber}</b> <CopyButton text={bank.accountNumber} /></dd>
+                <dt>{t.accountName}</dt><dd>{bank.accountName}</dd>
+                {order && <><dt>{t.amount}</dt><dd><b>{formatVnd(order.total, locale)}</b></dd></>}
+                <dt>{t.transferContent}</dt><dd><b>{orderNumber}</b> <CopyButton text={orderNumber} /></dd>
+              </dl>
+              {guide && <p className="muted small success-guide">{guide}</p>}
+            </>
           ) : (
             <p className="muted small">{t.bankFallback}</p>
           )}
-          {hasBank && guide && <p className="muted small success-guide">{guide}</p>}
         </div>
       )}
 

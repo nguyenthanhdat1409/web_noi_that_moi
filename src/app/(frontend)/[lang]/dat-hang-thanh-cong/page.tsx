@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import OrderSuccess, { type BankInfo } from '@/components/cart/OrderSuccess';
+import OrderSuccess from '@/components/cart/OrderSuccess';
+import { approvedBank } from '@/lib/checkout/bankTransfer';
 import { CART_DICT } from '@/lib/cart/i18n';
-import { getSiteSettings, str } from '@/lib/cms';
+import { getSiteSettings } from '@/lib/cms';
 import { asLocale } from '@/lib/i18n/config';
 import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
 
@@ -18,10 +19,7 @@ export default async function OrderSuccessPage({ params, searchParams }: Props) 
   // Mã đơn chỉ để hiển thị lại cho chính khách (dạng LF-YYMMDD-XXXX); chuỗi lạ bị bỏ qua.
   const code = typeof ma === 'string' && /^LF-\d{6}-[A-Z0-9]{4}$/.test(ma) ? ma : '';
   const settings = await getSiteSettings(locale);
-  const b = settings?.bankTransfer;
-  const bank: BankInfo | null = b
-    ? { bankName: str(b.bankName), accountNumber: str(b.accountNumber), accountName: str(b.accountName), transferNote: str(b.transferNote) }
-    : null;
+  const bank = approvedBank(settings?.bankTransfer);
   return (
     <section className="wrap cart-page">
       <OrderSuccess code={code} bank={bank} />

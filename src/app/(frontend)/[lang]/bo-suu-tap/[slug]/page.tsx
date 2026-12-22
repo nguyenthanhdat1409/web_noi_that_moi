@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import Link from '@/components/i18n/Link';
 import ProductCell from '@/components/ProductCard';
@@ -36,7 +36,7 @@ export default async function CollectionPage({ params }: Props) {
   const { lang, slug } = await params;
   const locale = asLocale(lang);
   const c = COPY[locale];
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const col = await getCollectionPage(toSlug(decodeURIComponent(slug)), locale, draft);
   if (!col) notFound();
 

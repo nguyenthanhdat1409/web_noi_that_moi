@@ -3,7 +3,7 @@ import { useAuth } from '@payloadcms/ui';
 import React, { useState } from 'react';
 
 // Ô nhập email + nút "Gửi email thử" (dùng cấu hình người gửi đã lưu).
-export function EmailTestButton() {
+export function EmailTestButton({ mock }: { mock: boolean }) {
   const { user } = useAuth();
   const [to, setTo] = useState<string>((user?.email as string) || '');
   const [state, setState] = useState<{ busy: boolean; msg?: string; ok?: boolean }>({ busy: false });
@@ -15,7 +15,7 @@ export function EmailTestButton() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to }),
+        body: JSON.stringify({ to, mock }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || `Lỗi ${res.status}`);
@@ -23,7 +23,7 @@ export function EmailTestButton() {
         busy: false,
         ok: true,
         msg: json.mock
-          ? 'Đã tạo email thử (chế độ mock – không gửi thật). Xem nội dung ở Lịch sử email.'
+          ? 'Đã xếp hàng tạo bản giả lập, chưa gửi email. Xem nội dung ở Lịch sử email.'
           : 'Đã đưa email thử vào hàng đợi. Kiểm tra hộp thư và trang Lịch sử email.',
       });
     } catch (err) {
@@ -46,7 +46,7 @@ export function EmailTestButton() {
         disabled={state.busy || !to}
         style={{ padding: '6px 14px', borderRadius: 'var(--lf-radius-sm, 4px)', border: 'none', fontWeight: 500, cursor: 'pointer', background: 'var(--lf-wood, #111)', color: '#fff' }}
       >
-        {state.busy ? 'Đang gửi…' : 'Gửi email thử'}
+        {state.busy ? 'Đang xử lý…' : mock ? 'Tạo email giả lập' : 'Gửi email thử'}
       </button>
       <a href="/admin/collections/email-logs" style={{ fontSize: 13, textDecoration: 'underline' }}>
         Xem lịch sử email

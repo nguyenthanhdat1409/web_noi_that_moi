@@ -27,7 +27,7 @@ Bản chạy thật (nhanh hơn): `npm run build` rồi `npm start`.
 Yêu cầu: Node.js 20+ (khuyên dùng 22), Docker Desktop (hoặc Postgres 16 cài sẵn).
 
 ```bash
-cp .env.example .env          # rồi sửa PAYLOAD_SECRET, PAYLOAD_PREVIEW_SECRET
+cp .env.example .env          # rồi sửa PAYLOAD_SECRET
 npm install
 npm run db:up                 # bật Postgres trong Docker (cổng 5432)
 npm run seed                  # (tuỳ chọn) nạp dữ liệu mẫu từ src/data + tạo tài khoản admin/sale
@@ -48,7 +48,7 @@ Không có Docker: tạo database `noithat` trong Postgres của máy và sửa 
 ## Chạy toàn bộ bằng Docker (web + database)
 
 ```bash
-cp .env.example .env                              # điền PAYLOAD_SECRET, PAYLOAD_PREVIEW_SECRET
+cp .env.example .env                              # điền PAYLOAD_SECRET
 docker compose up -d --build                      # build image và chạy → http://localhost:3000
 docker compose --profile tools run --rm seed      # lần đầu (DB trống): tạo bảng + dữ liệu demo
 ```
@@ -129,7 +129,7 @@ Production dùng Neon Postgres (region `ap-southeast-1`, chuỗi **pooled**). Sc
 - Chạy migration: `npm run migrate`; xem trạng thái: `npm run migrate:status`.
 - Sau khi sửa schema trong `src/payload/**`: `npm run migrate:create <ten-thay-doi>` (chạy với DB đã ở migration mới nhất), commit file sinh ra trong `src/migrations/`, rồi `npm run migrate` trên production.
 - DB dev đang dùng `push` thì không cần migrate. Nếu muốn chạy migration lên một DB dev đã được push trước đó, Payload sẽ hỏi xác nhận; nên dùng DB trống.
-- Vercel: đặt `DATABASE_URL`, `PAYLOAD_SECRET`, `PAYLOAD_PREVIEW_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `PAYLOAD_DB_PUSH=false` trong Environment Variables, và Build Command = `npm run ci` (chạy migration rồi mới build).
+- Vercel: đặt `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `PAYLOAD_DB_PUSH=false` trong Environment Variables, và Build Command = `npm run ci` (chạy migration rồi mới build).
 - Ảnh: điền các biến `S3_*` (Cloudflare R2) để ảnh tự lưu lên R2.
 
 ## Cấu trúc thư mục

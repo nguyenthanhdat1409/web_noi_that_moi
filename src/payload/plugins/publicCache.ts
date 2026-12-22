@@ -4,7 +4,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterC
 const publicCollections = new Set(['products', 'product-collections', 'categories', 'media', 'pages', 'posts']);
 const publicGlobals = new Set(['homepage', 'navigation', 'footer', 'room-images', 'site-settings']);
 
-function refresh(req: PayloadRequest, slug: string) {
+export function refresh(req: PayloadRequest, slug: string) {
   try {
     if (slug === 'homepage') {
       // Middleware viết lại / thành /vi. Bản tiếng Anh có thể dùng nội dung dự phòng tiếng Việt.

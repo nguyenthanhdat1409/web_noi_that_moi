@@ -1,3 +1,5 @@
+import { productFixture } from '@/payload/products/testFixture';
+let fixture: Awaited<ReturnType<typeof productFixture>>;
 // Test tích hợp: Payload + Postgres thật (DATABASE_URL trong .env, đã chạy `npm run migrate`).
 // Chạy: npm run test:int
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -45,13 +47,14 @@ beforeAll(async () => {
   const { getPayload } = await import('payload');
   const config = (await import('@payload-config')).default;
   payload = await getPayload({ config });
+  fixture = await productFixture(payload, RUN);
   ({ placeOrder, quoteCart } = await import('./server'));
 
   const simple = await payload.create({
     collection: 'products',
     overrideAccess: true,
     context: { skipEmails: true },
-    data: { code: `${RUN}-S`, name: `Ghế test ${RUN}`, slug: `ghe-test-${RUN}`.toLowerCase(), price: 2_000_000, salePrice: 1_500_000, stock: 3, _status: 'published' } as never,
+    data: { code: `${RUN}-S`, name: `Ghế test ${RUN}`, slug: `ghe-test-${RUN}`.toLowerCase(), price: 2_000_000, salePrice: 1_500_000, stock: 3, _status: 'published', ...fixture.fields } as never,
   });
   const withVariants = await payload.create({
     collection: 'products',
@@ -61,7 +64,7 @@ beforeAll(async () => {
       name: `Giường test ${RUN}`,
       slug: `giuong-test-${RUN}`.toLowerCase(),
       price: 10_000_000,
-      _status: 'published',
+      _status: 'published', ...fixture.fields,
       variants: [
         { code: `${RUN}-V16`, size: '1m6', price: 10_000_000, stock: 1, inStock: true },
         { code: `${RUN}-V18`, size: '1m8', price: 12_000_000, inStock: true },
@@ -78,6 +81,7 @@ afterAll(async () => {
   if (!payload) return;
   await payload.delete({ collection: 'orders', where: { checkoutKey: { like: RUN } }, overrideAccess: true }).catch(() => {});
   for (const id of created.products) await payload.delete({ collection: 'products', id, overrideAccess: true, trash: false } as never).catch(() => {});
+  await fixture?.cleanup();
 });
 
 describe('placeOrder (Payload + Postgres)', () => {

@@ -1,3 +1,5 @@
+import { productFixture } from '@/payload/products/testFixture';
+let fixture: Awaited<ReturnType<typeof productFixture>>;
 // Test tích hợp: tồn kho theo đơn hàng, quy tắc trạng thái, tự giao Sale. Payload + Postgres thật.
 // Chạy: npm run test:int (DATABASE_URL trỏ tới DB test đã migrate – KHÔNG chạy với DB production).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -43,6 +45,7 @@ const update = (id: number | string, data: Doc, user: Doc = admin) =>
 beforeAll(async () => {
   const { getPayload } = await import('payload');
   payload = await getPayload({ config: (await import('@payload-config')).default });
+  fixture = await productFixture(payload, RUN);
 
   const mk = async (email: string, roles: string[]) => {
     const u = (await payload.create({ collection: 'users', overrideAccess: true, data: { email, password: `Pw-${RUN}-x1`, name: email, roles } as never })) as Doc;
@@ -56,13 +59,13 @@ beforeAll(async () => {
   const simple = (await payload.create({
     collection: 'products',
     overrideAccess: true,
-    data: { code: `${RUN}-S`, name: `Ghế ${RUN}`, slug: `ghe-${RUN}`.toLowerCase(), price: 1_000_000, stock: 5, _status: 'published' } as never,
+    data: { code: `${RUN}-S`, name: `Ghế ${RUN}`, slug: `ghe-${RUN}`.toLowerCase(), price: 1_000_000, stock: 5, _status: 'published', ...fixture.fields } as never,
   })) as Doc;
   const withV = (await payload.create({
     collection: 'products',
     overrideAccess: true,
     data: {
-      code: `${RUN}-V`, name: `Giường ${RUN}`, slug: `giuong-${RUN}`.toLowerCase(), price: 10_000_000, _status: 'published',
+      code: `${RUN}-V`, name: `Giường ${RUN}`, slug: `giuong-${RUN}`.toLowerCase(), price: 10_000_000, _status: 'published', ...fixture.fields,
       variants: [{ code: VCODE, size: '1m6', price: 10_000_000, stock: 2, inStock: true }],
     } as never,
   })) as Doc;
@@ -78,6 +81,7 @@ afterAll(async () => {
   for (const id of ids.leads) await payload.delete({ collection: 'leads', id, overrideAccess: true }).catch(() => {});
   for (const id of ids.products) await payload.delete({ collection: 'products', id, overrideAccess: true, trash: false } as never).catch(() => {});
   for (const id of ids.users) await payload.delete({ collection: 'users', id, overrideAccess: true }).catch(() => {});
+  await fixture?.cleanup();
 });
 
 describe('tồn kho theo đơn hàng tạo trong admin', () => {

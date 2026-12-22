@@ -1,6 +1,38 @@
 // Bộ lọc "Danh mục" của trang phòng chia nhóm (bug sheet STT 20). Thuần TypeScript để test được.
-import { MIN_ROOM_CAT_PRODUCTS, ROOM_FILTER_GROUPS, type RoomSlug } from '@/data/catalog';
+import { MIN_ROOM_CAT_PRODUCTS, ROOM_FILTER_GROUPS, ROOM_GROUPS, ROOM_SLUGS, roomFilterSlugs, type RoomSlug } from '@/data/catalog';
+import type { MegaGroup } from '@/data/site';
 import type { Locale } from '../i18n/config';
+
+/** Danh mục trong menu CMS, dùng mặc định khi phòng chưa cấu hình. */
+export function menuCategorySlugs(room: string, mega: Pick<MegaGroup, 'href' | 'items'>[]): string[] {
+  const group = mega.find((g) => g.href.replace(/\/$/, '') === `/${room}`);
+  const fromCms = (group?.items ?? [])
+    .map((it) => (typeof it === 'string' ? '' : it.href ?? ''))
+    .map((href) => /^\/danh-muc\/([a-z0-9-]+)\/?$/.exec(href)?.[1])
+    .filter((x): x is string => !!x);
+  return fromCms.length ? [...new Set(fromCms)] : ROOM_GROUPS.find((r) => r.slug === room)?.cats ?? [];
+}
+
+/** Quy tắc cũ bao gồm cả nhóm đi kèm và danh mục con. Dùng chung cho truy vấn và dry run. */
+export function legacyRoomCategories(mega: Pick<MegaGroup, 'href' | 'items'>[], bySlug: Record<string, number[]>) {
+  const result = {} as Record<RoomSlug, number[]>;
+  for (const room of ROOM_SLUGS) {
+    const slugs = [...menuCategorySlugs(room, mega), ...roomFilterSlugs(room)];
+    result[room] = [...new Set(slugs.flatMap((slug) => bySlug[slug] ?? []))];
+  }
+  return result;
+}
+
+/** null = bỏ qua sản phẩm đã gán phòng, [] = cần người duyệt chọn phòng. */
+export function suggestLegacyRooms(
+  product: { rooms?: unknown; categories?: unknown },
+  fallback: Record<RoomSlug, number[]>,
+): RoomSlug[] | null {
+  if (Array.isArray(product.rooms) && product.rooms.length) return null;
+  const categories: unknown[] = Array.isArray(product.categories) ? product.categories : [];
+  const ids = new Set(categories.map((c) => Number(c && typeof c === 'object' && 'id' in c ? c.id : c)));
+  return ROOM_SLUGS.filter((room) => fallback[room].some((id) => ids.has(id)));
+}
 
 export type FacetCategory = {
   slug: string;

@@ -3,6 +3,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import Icon from '@/components/Icon';
 import ProductCell from '@/components/ProductCard';
+import { ROOM_GROUPS } from '@/data/catalog';
 import { STATUS_LINKS } from '@/data/menu';
 import { COLORS, MATERIALS, facetLabel } from '@/lib/catalog/facets';
 import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/catalog/filters';
@@ -19,7 +20,7 @@ const statusLabel = (key: string, locale: string) => {
 };
 
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
-const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+const toggle = <T extends string>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 type FacetCat = Facets['categories'][number];
 /** Gom danh mục liền nhau cùng nhóm (trang phòng: "Sofa và ghế", "Bàn & kệ", "Đi kèm"…) – STT 20. */
@@ -55,6 +56,7 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
   const t = useT();
   const tf = t.filters;
   const locale = useLocale();
+  const rooms = ROOM_GROUPS.map((r) => ({ slug: r.slug, label: locale === 'en' ? r.en : r.title }));
   const [qs, setQs] = useState('');
   const { filters, data, status, update, loadMore, retry } = useProductQuery({ scope, initial, presets, qs });
   const [drawer, setDrawer] = useState(false);
@@ -97,21 +99,34 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
   // Chip "đang lọc" (bấm để bỏ).
   const chips: { key: string; label: string; patch: Partial<Filters> }[] = [
     ...filters.cats.map((c) => ({ key: `c-${c}`, label: facets.categories.find((x) => x.slug === c)?.title ?? c, patch: { cats: filters.cats.filter((x) => x !== c) } })),
+    ...filters.rooms.map((r) => ({ key: `room-${r}`, label: rooms.find((x) => x.slug === r)?.label ?? r, patch: { rooms: filters.rooms.filter((x) => x !== r) } })),
     ...filters.materials.map((m) => ({ key: `m-${m}`, label: facetLabel(MATERIALS, m, locale), patch: { materials: filters.materials.filter((x) => x !== m) } })),
     ...filters.colors.map((c) => ({ key: `co-${c}`, label: facetLabel(COLORS, c, locale), patch: { colors: filters.colors.filter((x) => x !== c) } })),
     ...filters.sizes.map((s) => ({ key: `s-${s}`, label: tf.sizeGroups[s] ?? s, patch: { sizes: filters.sizes.filter((x) => x !== s) } })),
     ...(filters.priceMin !== undefined || filters.priceMax !== undefined
       ? [{ key: 'price', label: `${filters.priceMin !== undefined ? fmt(filters.priceMin) : '0'} – ${filters.priceMax !== undefined ? fmt(filters.priceMax) : '∞'}₫`, patch: { priceMin: undefined, priceMax: undefined } }]
       : []),
+    ...(filters.contact ? [{ key: 'contact', label: locale === 'en' ? 'Contact for price' : 'Giá liên hệ', patch: { contact: false } }] : []),
     ...(filters.inStock ? [{ key: 'stock', label: tf.inStock, patch: { inStock: false } }] : []),
     // Lọc từ menu "Bộ sưu tập → Theo tình trạng hàng" / lối tắt "Giảm giá".
     ...filters.avail.map((a) => ({ key: `a-${a}`, label: statusLabel(a, locale), patch: { avail: filters.avail.filter((x) => x !== a) } })),
     ...(filters.sale ? [{ key: 'sale', label: statusLabel('sale', locale), patch: { sale: false } }] : []),
   ];
-  const clearAll = () => update({ cats: [], materials: [], colors: [], sizes: [], priceMin: undefined, priceMax: undefined, inStock: false, avail: [], sale: false });
+  const clearAll = () => update({ cats: [], rooms: [], materials: [], colors: [], sizes: [], priceMin: undefined, priceMax: undefined, contact: false, inStock: false, avail: [], sale: false });
 
   const panel = (
     <div className="pf-groups">
+      {!scope && (
+        <fieldset className="pf-group">
+          <legend>{locale === 'en' ? 'Room' : 'Phòng'}</legend>
+          {rooms.map(({ slug, label }) => (
+            <label key={slug} className="pf-check">
+              <input type="checkbox" checked={filters.rooms.includes(slug)} onChange={() => update({ rooms: toggle(filters.rooms, slug) })} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       {facets.categories.length > 1 && (
         <fieldset className="pf-group">
           <legend>{tf.category}</legend>
@@ -131,7 +146,7 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
       {facets.price && facets.price.max > facets.price.min && (
         <fieldset className="pf-group">
           <legend>{tf.price}</legend>
-          <PriceRange bounds={facets.price} min={filters.priceMin} max={filters.priceMax} onCommit={(min, max) => update({ priceMin: min, priceMax: max })} />
+          <PriceRange bounds={facets.price} min={filters.priceMin} max={filters.priceMax} onCommit={(min, max) => update({ priceMin: min, priceMax: max, contact:false })} />
         </fieldset>
       )}
       {facets.materials.length > 0 && (
@@ -184,6 +199,10 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
       </fieldset>
       <fieldset className="pf-group">
         <legend className="sr-only">{tf.inStock}</legend>
+        <label className="pf-check">
+          <input type="checkbox" checked={!!filters.contact} onChange={() => update({ contact: !filters.contact, priceMin:undefined,priceMax:undefined })} />
+          <span>{locale === 'en' ? 'Contact for price' : 'Giá liên hệ'}</span>
+        </label>
         <label className="pf-check pf-switch">
           <input type="checkbox" role="switch" checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
           <span>{tf.inStock}</span>

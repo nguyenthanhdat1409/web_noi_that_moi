@@ -267,7 +267,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
                   </span>
                 )}
                 <span className="pick-name">{p.name}</span>
-                <span className="pick-meta">{p.price ? <>{t.common.priceFrom} <b className="pick-price">{p.price}</b></> : t.common.contactPrice}</span>
+                <span className="pick-meta">{p.price ? <b className="pick-price">{p.price}</b> : t.common.contactPrice}</span>
               </Link>
             ))}
           </div>

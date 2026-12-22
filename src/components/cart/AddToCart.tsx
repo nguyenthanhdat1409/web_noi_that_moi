@@ -3,7 +3,8 @@ import { useRouter } from 'next/navigation';
 import { useLocalizedHref } from '@/components/i18n/LocaleProvider';
 import { useState } from 'react';
 import { lineKey, maxOrderable, variantLabel } from '@/lib/cart/pricing';
-import { variantPriceParts, type ProductDetailView, type ProductVariantView } from '@/lib/product';
+import { canBuyDirect } from '@/lib/priceMode';
+import { displayPrice, type ProductDetailView, type ProductVariantView } from '@/lib/product';
 import Icon from '../Icon';
 import { useCart } from './CartProvider';
 import QtyStepper from './QtyStepper';
@@ -28,9 +29,11 @@ export default function AddToCart({ p, variant, image, compact = false }: { p: P
     setNotice('');
   }
 
-  const { now, was } = variantPriceParts(p, variant);
-  if (now === undefined) return compact ? null : <p className="small pd-note">{t.contactPrice}</p>;
+  if (!canBuyDirect(p)) return null;
+  const { now, was } = displayPrice(p, variant);
   if (p.variants.length > 0 && !variant) return compact ? null : <p className="small pd-note">{t.chooseVariant}</p>;
+
+  if (now === undefined) return compact ? null : <p className="small pd-note">{t.contactPrice}</p>;
 
   const max = maxOrderable({ stock: p.stock }, variant ? { inStock: variant.inStock, stock: variant.stock } : null);
   const inCart = hydrated ? cart.lines.find((l) => l.key === lineKey(p.id, variant?.code))?.qty ?? 0 : 0;
