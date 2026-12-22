@@ -1,5 +1,8 @@
 import Link from '@/components/i18n/Link';
 import CmsImage, { CameraGlyph } from './CmsImage';
+import ImageSlot from './ImageSlot';
+import roomStyles from './RoomImages.module.css';
+import { roomImagesFor } from '@/lib/roomImages';
 import Tr from './i18n/Tr';
 import {
   BRAND_STORY_DEFAULT,
@@ -18,12 +21,10 @@ import {
   type StylesData,
 } from '@/data/home';
 import { withEm } from './Em';
-import BookingButton from './BookingButton';
 import {
   CountUp,
   DrawLine,
   ImageReveal,
-  ParallaxLayer,
   RevealHeading,
   RevealSection,
   StaggerReveal,
@@ -191,7 +192,7 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
 }
 
 /** "Chọn theo phòng": cùng dữ liệu với menu "Theo phòng"; hàng 2 ô lớn + hàng 3 ô (tự chia khi số phòng khác 5). */
-export function RoomsGrid({ data }: { data: RoomsData }) {
+export function RoomsGrid({ data, images = null }: { data: RoomsData; images?: Record<string, unknown> | null }) {
   // Hiện đủ các phòng (bug sheet STT 53); phòng chưa có ảnh → ô nền be có tên phòng, thêm ảnh sau.
   const rooms = data.rooms;
   const spans = roomSpans(rooms.length);
@@ -207,19 +208,23 @@ export function RoomsGrid({ data }: { data: RoomsData }) {
           {data.viewAll && <Link href={data.viewAll.href} className="link-more" {...(data.viewAll.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{data.viewAll.label}</Link>}
         </div>
       </RevealSection>
-      <div className="room-grid">
-        {rooms.map((r, i) => (
-          <Link key={r.href} href={r.href} className={`room-tile${spans[i] === 3 ? ' room-tile-lg' : ''}${r.img ? '' : ' room-tile-noimg'}`} style={{ '--span': spans[i] } as React.CSSProperties}>
-            <span className="room-tile-img">
-              {r.img && <CmsImage src={r.img} alt="" sizes={i === 0 ? '(max-width: 767px) 100vw, 50vw' : '(max-width: 767px) 50vw, 33vw'} />}
-            </span>
-            <span className="room-tile-text">
-              <span className="room-tile-name">{r.title}</span>
-              {r.note && <span className="room-tile-note">{r.note}</span>}
-              <span className="room-tile-cta"><Tr k="home.view" /> {r.title.toLocaleLowerCase()} <Icon name="right" size={14} stroke={1.8} /></span>
-            </span>
-          </Link>
-        ))}
+      <div className={`room-grid ${roomStyles.grid}`}>
+        {rooms.map((r, i) => {
+          const { tile } = roomImagesFor(images, r.href, { url: r.img });
+          return (
+            <Link key={r.href} href={r.href} className={`room-tile ${roomStyles.tile}${spans[i] === 3 ? ' room-tile-lg' : ''}`} style={{ '--span': spans[i] } as React.CSSProperties}>
+              <span className="room-tile-img">
+                <ImageSlot src={tile?.src} fallback={[tile?.original]} alt="" position={tile?.position}
+                  fit={tile?.portrait ? 'contain' : 'cover'} sizes={`(max-width: 767px) 100vw, ${spans[i] === 3 ? 50 : 33}vw`} />
+              </span>
+              <span className="room-tile-text">
+                <span className="room-tile-name">{r.title}</span>
+                {r.note && <span className="room-tile-note">{r.note}</span>}
+                <span className="room-tile-cta"><Tr k="home.view" /> {r.title.toLocaleLowerCase()} <Icon name="right" size={14} stroke={1.8} /></span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

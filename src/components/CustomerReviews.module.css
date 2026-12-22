@@ -1,0 +1,5 @@
+.grid { display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); margin-top:24px; }
+.grid figure { margin:0; border-top:1px solid var(--line); padding:24px 0; max-width:70ch; }
+.grid figure div { position:relative; aspect-ratio:4/3; }
+.grid blockquote { margin:20px 0; font:500 22px/1.55 var(--display); overflow-wrap:anywhere; }
+.grid figcaption { font-size:14px; color:var(--muted); }

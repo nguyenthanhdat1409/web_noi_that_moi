@@ -1,6 +1,7 @@
 'use client';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
+import Link from '@/components/i18n/Link';
 import Icon from '@/components/Icon';
 import ProductCell from '@/components/ProductCard';
 import { ROOM_GROUPS } from '@/data/catalog';
@@ -249,7 +250,7 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
           </button>
           <p className="muted small pb-count" aria-live="polite">{busy ? tf.loading : tf.count(total)}</p>
           <div className="pb-sort">
-            <SortMenu<SortKey> label={tf.sort} value={filters.sort} options={SORTS} labels={tf.sortOptions} onChange={(sort) => update({ sort })} />
+            <SortMenu<SortKey> label={tf.sort} value={filters.sort} options={SORTS.filter((s) => s !== 'sale')} labels={tf.sortOptions} onChange={(sort) => update({ sort })} />
           </div>
         </div>
 
@@ -287,12 +288,17 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
               {status === 'error' && <p className="form-error" role="alert">{tf.error} <button type="button" className="link-more small" onClick={retry}>{t.common.retry}</button></p>}
             </div>
           </>
+        ) : filters.sale && !busy && nActive === 1 && !filters.q ? (
+          <div className="pb-empty" role="status">
+            <p className="pb-empty-title">{locale === 'en' ? 'There are currently no products on sale.' : 'Hiện chưa có sản phẩm giảm giá'}</p>
+            <Link className="btn btn-ghost" href="/san-pham">{locale === 'en' ? 'View all products' : 'Xem tất cả sản phẩm'}</Link>
+          </div>
         ) : (
           <div className="pb-empty">
             <p className="pb-empty-title">{tf.emptyTitle}</p>
             <p className="muted">{tf.emptyText}</p>
             {nActive > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={clearAll}>{tf.clearAll}</button>}
-            {suggestions.length > 0 && (
+            {!filters.sale && suggestions.length > 0 && (
               <>
                 <p className="pb-empty-sub">{tf.emptySuggest}</p>
                 <div className="pgrid">{suggestions.slice(0, 4).map((p) => <ProductCell key={p.id} p={p} />)}</div>

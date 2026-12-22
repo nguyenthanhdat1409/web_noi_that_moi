@@ -7,7 +7,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_DEFAULT, type HeroData } from '@/data/home';
 import { withEm } from './Em';
 import BookingButton from './BookingButton';
-import Image from 'next/image';
+import ImageSlot from './ImageSlot';
+import { safeImageUrl } from '@/lib/roomImages';
+import styles from './HeroAnimated.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +25,7 @@ export function shortLead(text: string): string {
 
 /**
  * Dòng nhỏ (kicker) trên điện thoại: chỉ giữ ý đầu + "từ <năm>" (bug sheet STT 44),
- * vd. "Nội thất gỗ · Phường An Khánh, TP.HCM từ 2016" → "Nội thất gỗ · Từ 2016".
+ * vd. "Nội thất gỗ · Phường An Khánh, TP.HCM từ 2020" → "Nội thất gỗ · Từ 2020".
  */
 export function shortKicker(text: string): string {
   const parts = text.split('·').map((x) => x.trim()).filter(Boolean);
@@ -34,13 +36,10 @@ export function shortKicker(text: string): string {
   return `${parts[0]} · ${since} ${year[2]}`;
 }
 
-/** Ảnh tuyệt đối (CDN/S3) không qua tối ưu ảnh của Next để khỏi cần cấu hình remotePatterns. */
-const isRemote = (src: string) => /^https?:\/\//.test(src);
-
 export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData }) {
   const t = useT();
-  // Slide nền: placeholder mặc định; CMS có ảnh nền/slide sẽ thay src + alt.
-  const SLIDES = data.slides.length ? data.slides : HERO_DEFAULT.slides;
+  const valid = data.slides.filter(slide => safeImageUrl(slide?.src));
+  const SLIDES = valid.length ? valid : [{ src: '/images/hero.webp', alt: '' }];
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,22 +74,6 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       }
     };
   }, [SLIDES.length]);
-
-  // Chuyển slide – cross-fade mượt bằng GSAP
-  const goTo = (next: number) => {
-    const prev = current;
-    if (prev === next) return;
-    const prevEl = slidesRef.current[prev];
-    const nextEl = slidesRef.current[next];
-    if (!prevEl || !nextEl) return;
-
-    gsap.to(prevEl, { opacity: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' });
-    gsap.fromTo(nextEl,
-      { opacity: 0, scale: 1.06 },
-      { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.inOut' }
-    );
-    setCurrent(next);
-  };
 
   // Auto-play
   const startTimer = () => {
@@ -177,7 +160,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   };
 
   return (
-    <section ref={heroRef} className="hero">
+    <section ref={heroRef} className={`hero ${styles.hero}`}>
       {/* Slideshow background */}
       <div className="hero-slides" aria-hidden="true" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {SLIDES.map((slide, i) => (
@@ -186,19 +169,9 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             ref={(el) => { slidesRef.current[i] = el; }}
             className="hero-slide"
           >
-            {slide.src ? (
-              i === 0 || restReady || i === current ? (
-                <Image src={slide.src} alt={slide.alt} fill priority={i === 0} sizes="100vw" className="hero-img" unoptimized={isRemote(slide.src)} />
-              ) : null
-            ) : (
-              <div className="hero-slide-placeholder">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M8.5 5 L9.5 3 h5 l1 2" />
-                </svg>
-                <span>{slide.alt}</span>
-              </div>
+            {(i === 0 || restReady || i === current) && (
+              <ImageSlot src={slide.src} fallback={['/images/hero.webp']} alt={slide.alt}
+                priority={i === 0} sizes="100vw" className="hero-img" />
             )}
           </div>
         ))}
@@ -207,7 +180,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       <div className="hero-veil" aria-hidden="true" />
 
       {/* Dots */}
-      <div className="hero-dots" aria-label={t.home.chooseSlide}>
+      {SLIDES.length > 1 && <div className="hero-dots" aria-label={t.home.chooseSlide}>
         {SLIDES.map((_, i) => (
           <button
             key={i}
@@ -217,7 +190,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             aria-pressed={i === current}
           />
         ))}
-      </div>
+      </div>}
 
       {/* Content */}
       <div className="wrap hero-in">
@@ -253,19 +226,9 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
           <div className="hero-picks-row">
             {data.picks.map((p, i) => (
               <Link key={`${p.code}-${i}`} href={p.href} className="pick">
-                {p.img ? (
-                  <span className="pick-img">
-                    <Image src={p.img} alt={p.alt || p.name} fill sizes="56px" unoptimized={isRemote(p.img)} />
-                  </span>
-                ) : (
-                  <span className="pick-img pick-img-placeholder">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="5" width="18" height="14" rx="2" />
-                      <circle cx="12" cy="12" r="3" />
-                      <path d="M8.5 5 L9.5 3 h5 l1 2" />
-                    </svg>
-                  </span>
-                )}
+                <span className="pick-img">
+                  <ImageSlot src={p.img} alt={p.alt || p.name} sizes="56px" />
+                </span>
                 <span className="pick-name">{p.name}</span>
                 <span className="pick-meta">{p.price ? <b className="pick-price">{p.price}</b> : t.common.contactPrice}</span>
               </Link>

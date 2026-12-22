@@ -5,7 +5,7 @@ import { useDocumentInfo } from '@payloadcms/ui';
 import type { ProductImport } from '../../payload-types';
 import type { CheckedFile, RowResult } from '../import/productExcel';
 
-// Khung hướng dẫn + nút tải file mẫu: hiện ở danh sách "Lịch sử import" và đầu form tạo đợt import.
+// Khung hướng dẫn + nút tải file mẫu: hiện ở danh sách "Nhập từ Excel" và đầu form tạo đợt import.
 // Thêm `bar` để dùng dạng thanh gọn trên trang danh sách Sản phẩm.
 const box: React.CSSProperties = {
   border: '1px solid var(--lf-line, #e5e7eb)',
@@ -144,7 +144,7 @@ export function ProductImportBar() {
         File mẫu
       </a>
       <a href={HISTORY_URL} style={{ ...btn, marginRight: 0 }}>
-        Lịch sử import
+        Nhập từ Excel
       </a>
     </div>
   );

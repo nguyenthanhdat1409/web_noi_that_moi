@@ -15,8 +15,8 @@ describe('shortLead (hero điện thoại, bug sheet STT 32)', () => {
 
 describe('shortKicker (dòng nhỏ hero điện thoại, bug sheet STT 44)', () => {
   it('giữ ý đầu + "Từ <năm>"', () => {
-    expect(shortKicker('Nội thất gỗ · Phường An Khánh, TP.HCM từ 2016')).toBe('Nội thất gỗ · Từ 2016');
-    expect(shortKicker('Wooden furniture · An Khanh, HCMC since 2016')).toBe('Wooden furniture · Since 2016');
+    expect(shortKicker('Nội thất gỗ · Phường An Khánh, TP.HCM từ 2020')).toBe('Nội thất gỗ · Từ 2020');
+    expect(shortKicker('Wooden furniture · An Khanh, HCMC since 2020')).toBe('Wooden furniture · Since 2020');
   });
   it('không có năm → chỉ ý đầu; một ý → giữ nguyên', () => {
     expect(shortKicker('Nội thất gỗ · Phường An Khánh')).toBe('Nội thất gỗ');

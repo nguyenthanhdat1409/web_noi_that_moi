@@ -1,3 +1,4 @@
+import { Gutter } from '@payloadcms/ui';
 import type { Payload, TypedUser } from 'payload';
 import React, { Suspense } from 'react';
 import { Icon } from './admin/icons';
@@ -49,7 +50,7 @@ export function Dashboard({ payload, user }: Props) {
   const firstName = ((user as { name?: string }).name ?? '').trim().split(/\s+/).pop() || '';
 
   return (
-    <div className="lf-dash">
+    <Gutter className="dashboard lf-dash">
       {isMockEmail() ? (
         <div role="alert" style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
           <strong>Email đang ở chế độ giả lập.</strong> Showroom và khách hàng sẽ không nhận được email thông báo.
@@ -86,9 +87,7 @@ export function Dashboard({ payload, user }: Props) {
       <Suspense fallback={<InsightsSkeleton />}>
         <DashboardData payload={payload} user={user} />
       </Suspense>
-
-      <h2 className="lf-dash__section-title">Quản lý nội dung</h2>
-    </div>
+    </Gutter>
   );
 }
 

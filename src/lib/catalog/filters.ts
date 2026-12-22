@@ -8,7 +8,7 @@ export type SortKey = (typeof SORTS)[number];
 export const DEFAULT_SORT: SortKey = 'recommended';
 export const PAGE_SIZE = 24;
 /** Lối tắt trong menu Sản phẩm (Hàng mới · Bán chạy · Giảm giá): trang /san-pham tính sẵn kết quả ở server để hiện đúng thứ tự ngay. */
-export const SHORTCUT_SORTS: SortKey[] = ['newest', 'popular', 'sale'];
+export const SHORTCUT_SORTS: SortKey[] = ['newest', 'popular'];
 export const MAX_PAGE = 20;
 
 /** Tình trạng hàng (trường "availability" của sản phẩm = nhãn trên thẻ sản phẩm). */
@@ -77,8 +77,9 @@ export function parseFilters(src: ParamSource): Filters {
     ...(get(src,'contact') === '1' ? { contact:true, priceMin:undefined, priceMax:undefined } : {}),
     inStock: get(src, 'stock') === '1',
     avail: list(get(src, 'avail'), AVAILABILITY_VALUES),
-    sale: get(src, 'sale') === '1',
-    sort,
+    // Links from the old menu used sort=sale. Normalise them to a removable filter.
+    sale: get(src, 'sale') === '1' || sort === 'sale',
+    sort: sort === 'sale' ? DEFAULT_SORT : sort,
     page,
   };
 }

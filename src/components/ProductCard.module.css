@@ -1,0 +1,17 @@
+.card:global(.pcell) { min-width: 0; }
+.card .photo:global(.pcell-img) { width: 100%; aspect-ratio: 4 / 5; flex-shrink: 0; background: var(--sand-2); }
+.card :global(.pcell-name) { overflow-wrap: anywhere; }
+.card :global(.pcell-meta) { min-height: 1.5em; }
+.card :global(.pcell-foot) { min-height: 54px; }
+.card :global(.price) { overflow-wrap: anywhere; }
+.card :global(.price):has(s) b { color: var(--terra); }
+.card :global(.price-old) { font-size: .85em; }
+.card :global(.pcell-top) :global(.heart) { width: 44px; height: 44px; flex-shrink: 0; }
+.card :global(.pcell-top) :global(.heart) svg { width: 20px; height: 20px; }
+.secondary { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .secondary { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .secondary, .secondary img { transition: opacity .35s ease; }
+}

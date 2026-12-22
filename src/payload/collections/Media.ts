@@ -29,6 +29,7 @@ export const Media: CollectionConfig = {
     // MEDIA_DIR: đặt khi chạy trong Docker (bản standalone không giữ cấu trúc thư mục src).
     staticDir: process.env.MEDIA_DIR || path.resolve(dirname, '../../../media'),
     mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
+    crop: true,
     focalPoint: true,
     adminThumbnail: 'thumbnail',
     // Cho CDN của Vercel giữ file ảnh: không phải gọi function + R2 ở mỗi lượt xem (trước đây max-age=0, luôn MISS).

@@ -1,0 +1,17 @@
+.hero :global(.hero-veil), .hero :global(.hero-in) { pointer-events: none; }
+.hero :global(.actions), .hero :global(.hero-picks) { pointer-events: auto; }
+.hero :global(.hero-copy) { text-shadow: 0 1px 10px #1e120c59; }
+.hero :global(.actions) :global(.btn) { text-shadow: none; min-height: 48px; box-shadow: 0 3px 12px #21160b33; }
+@media (min-width: 768px) {
+  .hero:global(.hero) { height: clamp(500px, 47.92vw, 860px); }
+  .hero :global(.hero-veil) { background: linear-gradient(90deg, #1e140ec9, #25170e80 39%, #1c11090d 80%); }
+  .hero :global(.hero-copy) :global(.display) { font-size: clamp(44px, 4.5vw, 68px); }
+  .hero :global(.hero-picks) { width: clamp(265px, 22vw, 305px); padding: 16px; bottom: 36px; background: #fffdf8f2; }
+  .hero :global(.hero-picks-row) { gap: 10px; }
+  .hero :global(.pick) { grid-template-columns: 46px minmax(0, 1fr); }
+  .hero :global(.pick-img) { width: 46px; height: 46px; }
+}
+@media (max-width: 767px) {
+  .hero:global(.hero) { height: clamp(510px, 70svh, 630px); }
+  .hero :global(.hero-veil) { background: linear-gradient(0deg, #21150ee0, #24160f8a 42%, transparent 80%); }
+}

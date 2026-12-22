@@ -1,39 +1,49 @@
 'use client';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { PREVIEW_PARAM } from '@/lib/draftPreviewScope';
 import { useT } from './i18n/LocaleProvider';
+import './DraftBar.css';
 
 function Bar() {
   const pathname = usePathname() || '/';
   const t = useT().draft;
-  const qs = useSearchParams()?.toString();
-  const path = qs ? `${pathname}?${qs}` : pathname;
+  const params = new URLSearchParams(useSearchParams()?.toString());
+  const deadline = params.get(PREVIEW_PARAM);
+  const [initial] = useState({ pathname, deadline });
+  params.delete(PREVIEW_PARAM);
+  const path = params.size ? `${pathname}?${params}` : pathname;
+  const exit = `/api/exit-preview?path=${encodeURIComponent(path)}`;
+  const left = pathname !== initial.pathname || deadline !== initial.deadline;
+
+  useEffect(() => {
+    // App Router retains the root layout across client navigation. Replace
+    // the document as well so Back cannot restore a cached draft segment.
+    const leave = () => window.location.replace(exit + window.location.hash);
+    if (left) return leave();
+    const timer = window.setTimeout(leave, Math.max(0, Number(deadline) - Date.now()));
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    const check = () => { if (Date.now() >= Number(deadline)) leave(); };
+    window.addEventListener('pageshow', restore);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pageshow', restore);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [deadline, exit, left]);
+
+  if (left) return null;
   return (
-    <div
-      role="status"
-      style={{
-        position: 'fixed', left: 16, bottom: 16, zIndex: 9999,
-        display: 'flex', alignItems: 'center', gap: 8,
-        padding: '8px 14px', borderRadius: 999,
-        background: '#2B2420', color: '#FBF8F3',
-        fontSize: 13, lineHeight: 1.2, boxShadow: '0 6px 20px rgba(0,0,0,.18)',
-      }}
-    >
+    <div role="status" className="draft-bar">
       <span>{t.viewing}</span>
-      <span aria-hidden="true">·</span>
-      {/* Route handler → dùng <a> thường, không dùng next/link */}
-      <a href={`/api/exit-preview?path=${encodeURIComponent(path)}`} style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}>
-        {t.exit}
-      </a>
+      <a href={exit}>{t.exit}</a>
     </div>
   );
 }
 
-/** Thanh nhỏ báo đang ở chế độ xem trước bản nháp (draft mode), kèm nút thoát. */
 export default function DraftBar() {
-  return (
-    <Suspense fallback={null}>
-      <Bar />
-    </Suspense>
-  );
+  return <Suspense fallback={null}><Bar /></Suspense>;
 }

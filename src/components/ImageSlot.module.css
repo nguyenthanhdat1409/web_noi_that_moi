@@ -1,0 +1,20 @@
+.empty, .loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  color: #70543f;
+  background: radial-gradient(ellipse at 45% 40%, #faf6ed, #e2d4c0);
+}
+.mark {
+  font: italic clamp(15px, 2vw, 28px) var(--display, Georgia, serif);
+  border-block: 1px solid #b49b7a;
+  padding: .12em .28em;
+}
+.loading { background: linear-gradient(110deg, #eee6da 25%, #f8f4ec 50%, #eee6da 75%) 0 0 / 250% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .loading { animation: sweep 1.6s linear infinite; }
+}
+@keyframes sweep { to { background-position: -160% 0; } }

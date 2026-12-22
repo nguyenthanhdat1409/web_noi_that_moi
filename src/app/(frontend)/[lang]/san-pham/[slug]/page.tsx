@@ -1,3 +1,4 @@
+import CustomerReviews from '@/components/CustomerReviews';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/Link';
 import { isDraftPreview } from '@/lib/draftPreview';
@@ -65,6 +66,7 @@ export default async function ProductPage({ params }: Props) {
         </ProductDetail>
       </div>
 
+      <CustomerReviews locale={locale} productId={view.id} />
       {related.length > 0 && (
         <section className="wrap section">
           <div className="section-head split">

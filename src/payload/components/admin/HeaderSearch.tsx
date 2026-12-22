@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { addProductSearch } from './productSearch';
 import { Icon, type IconName } from './icons';
 
 // Ô tìm kiếm nhanh trên header: tìm sản phẩm, đơn hàng, khách hàng qua REST API có sẵn
@@ -13,14 +14,14 @@ type Source = {
   key: string;
   label: string;
   icon: IconName;
-  fields: string[];
+  fields?: string[];
   map: (d: SourceDoc) => Omit<Hit, 'href' | 'id'>;
 };
 
 const vnd = (n: unknown) => (typeof n === 'number' ? new Intl.NumberFormat('vi-VN').format(n) + ' ₫' : undefined);
 
 const SOURCES: Source[] = [
-  { key: 'products', label: 'Sản phẩm', icon: 'sofa', fields: ['name', 'code'], map: (d) => ({ title: String(d.name ?? ''), sub: [d.code, vnd(d.price)].filter(Boolean).join(' · ') }) },
+  { key: 'products', label: 'Sản phẩm', icon: 'sofa', map: (d) => ({ title: String(d.name ?? ''), sub: [d.code, vnd(d.price)].filter(Boolean).join(' · ') }) },
   {
     key: 'orders',
     label: 'Đơn hàng',
@@ -34,9 +35,10 @@ const SOURCES: Source[] = [
   { key: 'leads', label: 'Khách hàng', icon: 'users', fields: ['name', 'phone', 'email'], map: (d) => ({ title: String(d.name ?? ''), sub: [d.phone, d.email].filter(Boolean).join(' · ') }) },
 ];
 
-function buildQuery(fields: string[], q: string) {
+function buildQuery(fields: string[] | undefined, q: string) {
   const p = new URLSearchParams({ limit: '5', depth: '0', sort: '-updatedAt' });
-  fields.forEach((f, i) => p.set(`where[or][${i}][${f}][like]`, q));
+  if (!fields) addProductSearch(p, q);
+  else fields.forEach((f, i) => p.set(`where[or][${i}][${f}][like]`, q));
   return p.toString();
 }
 

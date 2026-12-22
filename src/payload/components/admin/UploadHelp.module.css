@@ -1,0 +1,5 @@
+.help, .preview { display: grid; gap: 5px; font-size: 13px; line-height: 1.45; margin-top: 8px; }
+.frame, .empty { position: relative; width: min(100%, 220px); background: #f1eae0; border-radius: 5px; overflow: hidden; }
+.empty { height: 68px; }
+.warning { color: var(--theme-warning-750, #975500); }
+.edit { width: fit-content; color: inherit; text-decoration: underline; cursor: pointer; }

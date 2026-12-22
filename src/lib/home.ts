@@ -1,13 +1,12 @@
 // Chỉ dùng ở server. Khối trang chủ từ CMS → khối hiển thị (CR trang chủ 12/2026):
-//   - "Sản phẩm nổi bật" chế độ "Mới về" → newArrivals (sản phẩm có nhãn "Mới về", mới nhất trước; không có → ẩn).
+//   - "Sản phẩm nổi bật" chế độ "Mới về" → newArrivals (sản phẩm có nhãn "Mới về", mới nhất trước, bù bằng sản phẩm nổi bật khi dưới 4 món).
 //   - "Không gian" (spaces) → rooms: lưới "Chọn theo phòng", dữ liệu lấy từ CÙNG cấu hình menu "Theo phòng" (src/data/menu.ts).
 //   - Ẩn hẳn một số khối (HIDDEN_ON_HOME bên dưới). Khối "Dòng thiết kế" (có Tủ sơn màu) đã bỏ – bug sheet STT 54, 55.
 // Thứ tự khối vẫn do admin sắp trong CMS (Trang chủ → Bố cục).
 import { NEW_ARRIVALS_DEFAULT, type HomeSection, type RoomCardData } from '@/data/home';
 import { getHomeSections, type Locale } from './cms';
 import { getHeaderMenu } from './menu';
-import { EMPTY_FILTERS } from './catalog/filters';
-import { searchProducts } from './catalog/search';
+import { getHomeArrivals } from './catalog/search';
 
 /** "Sản phẩm mới" trên trang chủ: 6 món (bug sheet STT 37). */
 const NEW_LIMIT = 6;
@@ -27,7 +26,7 @@ export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: bo
   const needsNew = sections.some((s) => s.type === 'featuredProducts' && s.data.source === 'new');
   const needsRooms = sections.some((s) => s.type === 'spaces');
   const [fresh, nav] = await Promise.all([
-    needsNew ? searchProducts({ filters: { ...EMPTY_FILTERS, avail: ['new'], sort: 'newest' }, locale, pageSize: NEW_LIMIT }) : null,
+    needsNew ? getHomeArrivals(locale, NEW_LIMIT) : null,
     needsRooms ? getHeaderMenu(locale) : null,
   ]);
   // Cùng nguồn với menu "Theo phòng" (src/data/menu.ts): đủ 5 phòng (STT 53). Phòng chưa có ảnh → img rỗng → ô nền be.
@@ -38,7 +37,7 @@ export async function getHomeView({ draft = false, locale = 'vi' }: { draft?: bo
     const s = sections[i];
     if (HIDDEN_ON_HOME.has(s.type)) continue;
     if (s.type === 'featuredProducts' && s.data.source === 'new') {
-      const items = fresh?.items ?? [];
+      const items = fresh ?? [];
       if (!items.length) continue; // chưa có hàng "Mới về" → ẩn cả khối, không để trống
       const viewAll = s.data.viewAll ?? NEW_ARRIVALS_DEFAULT.viewAll;
       out.push({ type: 'newArrivals', data: { heading: s.data.heading, viewAll, items } });

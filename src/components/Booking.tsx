@@ -1,137 +1,181 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { HOURS, SITE, type Hours, type Site } from '@/data/site';
-import { getOpenStatus } from '@/lib/hours';
-import { localIsoDate } from '@/lib/booking/date';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { SITE, type Hours, type Site } from '@/data/site';
+import { slotStart, type BookingDay } from '@/lib/booking/schedule';
+import { calendarFile } from '@/lib/booking/calendar';
+import { VN_PHONE, normalizePhone } from '@/lib/phone';
 import { useLocale, useT } from './i18n/LocaleProvider';
 import Icon from './Icon';
-import type { Dict } from '@/lib/i18n/dict';
 
-type Ctx = { open: (product?: string) => void };
-const BookingCtx = createContext<Ctx>({ open: () => {} });
+type Origin = { name: string; productId: string | number; variantCode?: string };
+type Ctx = { open: (product?: string, origin?: Origin) => void; register: (origin?: Origin) => void };
+const BookingCtx = createContext<Ctx>({ open: () => {}, register: () => {} });
 export const useBooking = () => useContext(BookingCtx);
 
-const SLOTS = ['9:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
-function buildDays(hours: Hours, b: Dict['booking']) {
-  const st = getOpenStatus(new Date(), hours);
-  const start = hours[st.dow] && st.hour >= (hours[st.dow]!.close - 1) ? 1 : 0;
-  const base = new Date();
-  return Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i + start);
-    const rel = i + start;
-    return {
-      rel,
-      dow: d.getDay(),
-      label: rel === 0 ? b.today : rel === 1 ? b.tomorrow : b.dow[d.getDay()],
-      date: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
-      iso: localIsoDate(d),
-      hourNow: st.hour,
-    };
-  });
+// Set a default for generic header/menu/FAB buttons while the product page is mounted.
+export function useBookingProduct(name: string, productId: string | number, variantCode?: string) {
+  const { register } = useBooking();
+  useEffect(() => {
+    register({ name, productId, variantCode });
+    return () => register();
+  }, [register, name, productId, variantCode]);
 }
 
 type BookingSite = Pick<Site, 'phoneDisplay' | 'addressShort' | 'directions'>;
+const firstFree = (day: BookingDay) => day.slots.find((s) => !s.full)?.time ?? '';
 
-export function BookingProvider({ children, site = SITE, hours = HOURS }: { children: React.ReactNode; site?: BookingSite; hours?: Hours }) {
+export function BookingProvider({ children, site = SITE }: { children: React.ReactNode; site?: BookingSite; hours?: Hours }) {
+  const page = useRef<Origin | undefined>(undefined);
+  const register = useCallback((origin?: Origin) => { page.current = origin; }, []);
+  const [origin, setOrigin] = useState<Origin>();
   const [isOpen, setOpen] = useState(false);
   const [product, setProduct] = useState('');
-  const [days, setDays] = useState<ReturnType<typeof buildDays>>([]);
-  const [day, setDay] = useState(0);
-  const [slot, setSlot] = useState(0);
-  const [done, setDone] = useState(false);
+  const [days, setDays] = useState<BookingDay[]>();
+  const [day, setDay] = useState('');
+  const [time, setTime] = useState('');
+  const [calendar, setCalendar] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
   const tt = useT();
   const b = tt.booking;
   const locale = useLocale();
-
-  const open = useCallback((p?: string) => {
-    setProduct(p ?? '');
-    setDays(buildDays(hours, b));
-    setDay(0); setSlot(0); setDone(false); setError('');
+  const en = locale === 'en';
+  const open = useCallback((text?: string, source?: Origin) => {
+    const current = source ?? page.current;
+    setOrigin(current);
+    setProduct(text || current?.name || '');
+    setDays(undefined); setDay(''); setTime(''); setCalendar(''); setError('');
     setOpen(true);
-  }, [hours, b]);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
-  }, [isOpen]);
+    const controller = new AbortController();
+    fetch('/api/booking', { cache: 'no-store', signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error();
+        const { days: list }: { days: BookingDay[] } = await res.json();
+        if (controller.signal.aborted) return;
+        const first = list.find(firstFree);
+        setDays(list); setDay(first?.iso ?? ''); setTime(first ? firstFree(first) : '');
+      })
+      .catch(() => { if (!controller.signal.aborted) setDays([]); });
+    return () => controller.abort();
+  }, [isOpen, refresh]);
 
-  const chosen = days[day];
-  const slots = useMemo(() => {
-    if (!chosen) return [];
-    const close = hours[chosen.dow]?.close ?? 19;
-    return SLOTS.filter((t) => parseInt(t, 10) < close && !(chosen.rel === 0 && parseInt(t, 10) <= chosen.hourNow));
-  }, [chosen, hours]);
-  const label = chosen ? `${slots[slot] ?? slots[0] ?? ''} ${chosen.rel === 0 ? b.todayLower : chosen.rel === 1 ? b.tomorrowLower : chosen.date}` : '';
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !sending) setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = before; };
+  }, [isOpen, sending]);
+
+  const chosen = days?.find((d) => d.iso === day);
+  const dateLabel = (iso: string) => iso.split('-').reverse().join('/');
+  const label = chosen ? `${time} · ${dateLabel(day)}` : '';
+  const reload = () => { setDays(undefined); setDay(''); setTime(''); setRefresh((n) => n + 1); };
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending || !chosen || !time) return;
     const fd = new FormData(e.currentTarget);
-    const phone = String(fd.get('phone') || '').trim();
-    if (!/^0\d{9}$/.test(phone.replace(/\s/g, ''))) { setError(b.phoneError); return; }
+    const phone = normalizePhone(fd.get('phone'));
+    const text = String(fd.get('product') ?? '').trim();
+    if (!VN_PHONE.test(phone)) { setError(b.phoneError); return; }
     setSending(true); setError('');
     try {
       const res = await fetch('/api/booking', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: fd.get('name'), phone, product: fd.get('product'), date: chosen?.iso, time: slots[slot], locale }),
+        body: JSON.stringify({
+          name: fd.get('name'), phone, email: fd.get('email'), product: text, date: day, time, locale,
+          ...(text === product && origin ? { productId: origin.productId, variantCode: origin.variantCode } : {}),
+        }),
       });
-      if (!res.ok) throw new Error();
-      setDone(true);
+      if (res.status === 409) {
+        setError(en ? 'That slot is no longer available. Please select another.' : 'Khung giờ này không còn trống. Vui lòng chọn lại.');
+        reload(); return;
+      }
+      if (!res.ok) {
+        if ((await res.json()).error === 'EMAIL') {
+          setError(en ? 'Enter a valid email address.' : 'Vui lòng nhập đúng địa chỉ email.'); return;
+        }
+        throw new Error();
+      }
+      const title = en ? "Showroom visit · Linh's Furniture" : "Xem showroom · Linh's Furniture";
+      setCalendar(calendarFile(slotStart(day, time), title, site.addressShort, text));
     } catch {
       setError(b.sendError(site.phoneDisplay));
     } finally { setSending(false); }
   }
 
+  const close = () => { if (!sending) setOpen(false); };
   return (
-    <BookingCtx.Provider value={{ open }}>
+    <BookingCtx.Provider value={{ open, register }}>
       {children}
       {isOpen && (
-        <div className="modal-backdrop" onClick={() => setOpen(false)}>
+        <div className="modal-backdrop" onClick={close}>
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="booking-title" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
                 <h2 id="booking-title" className="modal-title">{b.title}</h2>
                 <p className="muted small">{site.addressShort}</p>
               </div>
-              <button className="icon-btn" aria-label={tt.common.close} onClick={() => setOpen(false)}><Icon name="close" size={22} /></button>
+              <button className="icon-btn" aria-label={tt.common.close} onClick={close} disabled={sending}><Icon name="close" size={22} /></button>
             </div>
-            {!done ? (
+            {!calendar ? (
               <form className="modal-body" onSubmit={submit}>
-                <fieldset className="choice-group">
-                  <legend>{b.day}</legend>
-                  <div className="chips scroll-x">
-                    {days.map((d, i) => (
-                      <button type="button" key={d.iso} aria-pressed={day === i} className="chip-day" onClick={() => { setDay(i); setSlot(0); }}>
-                        <span className="muted small">{d.label}</span><b>{d.date}</b>
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-                <fieldset className="choice-group">
-                  <legend>{b.time}</legend>
-                  <div className="slot-grid">
-                    {slots.map((t, i) => (
-                      <button type="button" key={t} aria-pressed={slot === i} className="chip-slot" onClick={() => setSlot(i)}>{t}</button>
-                    ))}
-                  </div>
-                </fieldset>
+                {!days ? <p role="status">{en ? 'Loading times…' : 'Đang tải lịch…'}</p> : !chosen ? (
+                  <p role="status">{days.length ? (en ? 'No availability in the next 30 days.' : 'Đã kín lịch trong 30 ngày tới.') : b.sendError(site.phoneDisplay)}
+                    {' '}<button className="btn btn-ghost btn-sm" type="button" onClick={reload}>{en ? 'Retry' : 'Thử lại'}</button>
+                  </p>
+                ) : (
+                  <>
+                    <label>{b.day}
+                      <select value={day} disabled={sending} style={{ display: 'block', width: '100%', padding: 10, margin: '6px 0 16px', fontSize: 16 }}
+                        onChange={(e) => {
+                          const next = days.find((d) => d.iso === e.target.value);
+                          if (next) { setDay(next.iso); setTime(firstFree(next)); }
+                        }}>
+                        {days.map((d, i) => (
+                          <option key={d.iso} value={d.iso} disabled={!firstFree(d)}>
+                            {i === 0 ? b.today : i === 1 ? b.tomorrow : b.dow[d.dow]} · {dateLabel(d.iso)}
+                            {!firstFree(d) ? (en ? ' (Unavailable)' : ' (Hết chỗ hoặc nghỉ)') : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <fieldset className="choice-group" disabled={sending}>
+                      <legend>{b.time} (GMT+7)</legend>
+                      <div className="slot-grid">
+                        {chosen.slots.map((s) => (
+                          <button type="button" key={s.time} aria-pressed={time === s.time} className="chip-slot" disabled={s.full}
+                            style={s.full ? { opacity: 0.5, cursor: 'not-allowed', textDecoration: 'line-through' } : undefined}
+                            onClick={() => setTime(s.time)}>{s.time}</button>
+                        ))}
+                      </div>
+                    </fieldset>
+                  </>
+                )}
                 <div className="form-grid">
-                  <label>{b.name}<input name="name" autoComplete="name" required /></label>
-                  <label>{b.phone}<input name="phone" type="tel" autoComplete="tel" required /></label>
-                  <label className="span-2">{b.product}<input name="product" defaultValue={product} placeholder={b.productPh} /></label>
+                  <label>{b.name}<input name="name" autoComplete="name" maxLength={200} required pattern=".*\S.*" /></label>
+                  <label>{b.phone}<input name="phone" type="tel" autoComplete="tel" required maxLength={24} /></label>
+                  <label className="span-2">{en ? 'Email for confirmation (optional)' : 'Email nhận xác nhận (không bắt buộc)'}<input name="email" type="email" autoComplete="email" maxLength={200} /></label>
+                  <label className="span-2">{b.product}<input name="product" defaultValue={product} maxLength={300} placeholder={b.productPh} /></label>
                 </div>
                 {error && <p className="form-error" role="alert">{error}</p>}
-                <button className="btn btn-primary btn-block" disabled={sending || !slots.length}>{sending ? b.sending : b.confirm(label)}</button>
+                <button className="btn btn-primary btn-block" disabled={sending || !chosen || !time}>{sending ? b.sending : b.confirm(label)}</button>
               </form>
             ) : (
               <div className="modal-body center">
                 <div className="done-icon"><Icon name="check" size={26} stroke={2.4} /></div>
                 <p className="done-title">{b.done(label)}</p>
                 <p className="muted">{b.doneNote}</p>
+                <a className="btn btn-primary btn-block" download="showroom.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendar)}`}>
+                  {en ? 'Add to calendar (.ics)' : 'Thêm vào lịch điện thoại (.ics)'}
+                </a>
                 <a className="btn btn-ghost" href={site.directions} target="_blank" rel="noopener">{b.openMaps}</a>
               </div>
             )}

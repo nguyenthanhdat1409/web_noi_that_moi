@@ -94,6 +94,26 @@ describe('tồn kho theo đơn hàng tạo trong admin', () => {
     expect(o.stockLedger).toHaveLength(2);
   });
 
+  it('tra cứu cần đúng cả số điện thoại và mã đơn, ẩn thông tin cá nhân và giới hạn lượt', async () => {
+    const { POST } = await import('@/app/(frontend)/api/order-lookup/route');
+    const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0 });
+    const lookup = (phone: string) => POST(new Request('http://localhost/api/order-lookup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-real-ip': RUN },
+      body: JSON.stringify({ orderNumber: order.orderNumber, phone }),
+    }));
+    const other = order.customer.phone === '0900000001' ? '0900000002' : '0900000001';
+    expect((await lookup(other)).status).toBe(404);
+    const result = await lookup(order.customer.phone);
+    expect(result.status).toBe(200);
+    expect(result.headers.get('cache-control')).toContain('no-store');
+    expect(await result.json()).toEqual({
+      status: 'new', paymentStatus: 'pending',
+      items: [{ name: 'Ghế ' + RUN, quantity: 2 }, { name: 'Giường ' + RUN, quantity: 1 }],
+    });
+    for (let n = 0; n < 6; n++) expect((await lookup(other)).status).toBe(404);
+    expect((await lookup(other)).status).toBe(429);
+  });
+
   it('sửa số lượng → trừ / hoàn phần chênh lệch', async () => {
     await update(orderId, { items: [{ product: simpleId, quantity: 4 }] }); // bỏ dòng giường
     expect(await stock()).toEqual({ simple: 1, variant: 2 });

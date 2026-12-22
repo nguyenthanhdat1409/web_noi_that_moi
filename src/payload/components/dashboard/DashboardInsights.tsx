@@ -201,6 +201,12 @@ export function DashboardInsights({ initial, initialError }: { initial: Dashboar
 
   return (
     <div className={`lf-insights${loading ? ' is-loading' : ''}`} aria-busy={loading}>
+      {data && (
+        <section className="lf-dash__grid lf-dash__priorities">
+          <Alerts alerts={data.alerts} />
+          <TodayAppointments data={data} />
+        </section>
+      )}
       {/* ---------- Bộ lọc thời gian ---------- */}
       <section className="lf-filter lf-card">
         <div className="lf-seg lf-filter__presets" role="group" aria-label="Khoảng thời gian">
@@ -273,10 +279,7 @@ export function DashboardInsights({ initial, initialError }: { initial: Dashboar
         <>
           <Kpis data={data} compareOn={compareOn} />
 
-          <section className="lf-dash__split">
-            <Revenue data={data} chart={query.chart} compareOn={compareOn} onChart={(chart) => apply({ chart })} />
-            <Alerts alerts={data.alerts} />
-          </section>
+          <Revenue data={data} chart={query.chart} compareOn={compareOn} onChart={(chart) => apply({ chart })} />
 
           <section className="lf-dash__split">
             <Activity data={data} />
@@ -288,9 +291,6 @@ export function DashboardInsights({ initial, initialError }: { initial: Dashboar
             <LeadSources data={data} />
           </section>
 
-          <section className="lf-dash__grid" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
-            <TodayAppointments data={data} />
-          </section>
         </>
       )}
     </div>
@@ -315,7 +315,7 @@ function Kpis({ data, compareOn }: { data: DashboardStats; compareOn: boolean })
       <Kpi
         icon="userPlus"
         label="Khách hàng mới"
-        tip="Số khách hàng tiềm năng được tạo trong kỳ (theo ngày tạo, giờ Việt Nam). % = (kỳ này − kỳ trước) / kỳ trước."
+        tip="Số khách liên hệ được tạo trong kỳ (theo ngày tạo, giờ Việt Nam). % = (kỳ này − kỳ trước) / kỳ trước."
         value={fmtNum(kpis.leads.current)}
         hint={`trong kỳ ${fmtRange(period.from, period.to)}`}
         trend={<Trend c={kpis.leads} compareOn={compareOn} />}
@@ -402,7 +402,7 @@ function Revenue({ data, chart, compareOn, onChart }: { data: DashboardStats; ch
       {empty ? (
         <div className="lf-empty lf-empty--chart">
           <Icon name="wallet" size={28} />
-          <span>Chưa có doanh thu đã thanh toán trong khoảng thời gian này.</span>
+          <span>Chưa có doanh thu</span>
         </div>
       ) : (
         <>
@@ -436,7 +436,7 @@ function Alerts({ alerts }: { alerts: AlertItem[] }) {
       {alerts.length === 0 ? (
         <div className="lf-empty lf-empty--ok">
           <Icon name="check" size={28} />
-          <span>Không có việc tồn đọng. Mọi thứ đều ổn!</span>
+          <span>Không có việc tồn đọng</span>
         </div>
       ) : (
         <ul className="lf-alerts__list">
@@ -469,9 +469,9 @@ function LeadStatus({ data }: { data: DashboardStats }) {
       <header className="lf-card__head">
         <div>
           <h3>
-            Khách hàng theo trạng thái <InfoTip text="Toàn bộ khách hàng tiềm năng hiện có (không phụ thuộc bộ lọc thời gian). % = số khách của trạng thái / tổng số khách." />
+            Khách hàng theo trạng thái <InfoTip text="Toàn bộ khách liên hệ hiện có (không phụ thuộc bộ lọc thời gian). % = số khách của trạng thái / tổng số khách." />
           </h3>
-          <p>{fmtNum(total)} khách hàng tiềm năng</p>
+          <p>{fmtNum(total)} khách liên hệ</p>
         </div>
         <a className="lf-link" href="/admin/collections/leads">
           Xem tất cả <Icon name="arrowRight" size={14} />
@@ -480,7 +480,7 @@ function LeadStatus({ data }: { data: DashboardStats }) {
       {total === 0 ? (
         <div className="lf-empty">
           <Icon name="users" size={28} />
-          <span>Chưa có khách hàng tiềm năng.</span>
+          <span>Chưa có dữ liệu</span>
         </div>
       ) : (
         <>
@@ -525,7 +525,7 @@ function Activity({ data }: { data: DashboardStats }) {
       {empty ? (
         <div className="lf-empty lf-empty--chart">
           <Icon name="calendar" size={28} />
-          <span>Chưa có hoạt động nào trong khoảng thời gian này.</span>
+          <span>Chưa có hoạt động</span>
         </div>
       ) : (
         <ActivityChart points={pts} granularity={data.activity.granularity} />
@@ -569,7 +569,7 @@ function OrderStatus({ data }: { data: DashboardStats }) {
       {total === 0 ? (
         <div className="lf-empty">
           <Icon name="bag" size={28} />
-          <span>Chưa có đơn hàng nào trong kỳ.</span>
+          <span>Chưa có đơn hàng</span>
         </div>
       ) : (
         <>
@@ -594,7 +594,7 @@ function LeadSources({ data }: { data: DashboardStats }) {
       <header className="lf-card__head">
         <div>
           <h3>
-            Nguồn khách hàng <InfoTip text="Khách hàng tiềm năng mới trong khoảng thời gian của bộ lọc, chia theo kênh. Khách chưa ghi nguồn tính vào “Khác”." />
+            Nguồn khách hàng <InfoTip text="Khách liên hệ mới trong khoảng thời gian của bộ lọc, chia theo kênh. Khách chưa ghi nguồn tính vào “Khác”." />
           </h3>
           <p>{fmtNum(total)} khách mới trong kỳ</p>
         </div>
@@ -630,7 +630,7 @@ function TodayAppointments({ data }: { data: DashboardStats }) {
       {list.length === 0 ? (
         <div className="lf-empty">
           <Icon name="calendar" size={28} />
-          <span>Không có lịch hẹn nào hôm nay.</span>
+          <span>Chưa có lịch hẹn</span>
         </div>
       ) : (
         <ul className="lf-agenda">

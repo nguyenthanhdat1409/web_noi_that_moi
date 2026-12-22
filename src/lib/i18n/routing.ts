@@ -26,6 +26,7 @@ export const SEGMENTS_VI_TO_EN: Readonly<Record<string, string>> = {
   'lien-he': 'contact',
   'chinh-sach': 'policies',
   'gio-hang': 'cart',
+  'tra-cuu-don-hang': 'order-tracking',
   'thanh-toan': 'checkout',
   'dat-hang-thanh-cong': 'order-success',
   'yeu-thich': 'wishlist',

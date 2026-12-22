@@ -126,6 +126,7 @@ export default function OrderSuccess({ code, bank: settings }: { code: string; b
 
       <div className="success-actions">
         <Link href="/san-pham" className="btn btn-wood">{t.continueShopping}</Link>
+        <Link href="/tra-cuu-don-hang" className="btn btn-ghost">{locale === 'en' ? 'Track order' : 'Tra cứu đơn hàng'}</Link>
         <Link href="/" className="btn btn-ghost">{t.backHome}</Link>
       </div>
     </div>

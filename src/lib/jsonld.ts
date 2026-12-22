@@ -26,8 +26,8 @@ const postalAddress = (site: Site) =>
 
 /** JSON-LD FurnitureStore cho layout chung. */
 const STORE_DESCRIPTION: Record<Locale, string> = {
-  vi: 'Showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Phường An Khánh, TP.HCM. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ – có sẵn và đặt làm theo kích thước từ năm 2016.',
-  en: 'Indochine-style solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City. Beds, cabinets, dining tables and altars – in stock and made to measure since 2016.',
+  vi: 'Showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Phường An Khánh, TP.HCM. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ – có sẵn và đặt làm theo kích thước.',
+  en: 'Indochine-style solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City. Beds, cabinets, dining tables and altars – in stock and made to measure.',
 };
 const AREA_SERVED: Record<Locale, string[]> = {
   vi: ['An Khánh', 'Quận 2', 'An Phú', 'Thủ Đức', 'TP. Hồ Chí Minh'],
@@ -57,7 +57,7 @@ export function storeJsonLd(site: Site = SITE, hours: Hours = HOURS, locale: Loc
     areaServed: AREA_SERVED[locale],
     openingHoursSpecification: openingHoursSpec(hours),
     sameAs: [site.facebook, site.instagram].filter(Boolean),
-    foundingDate: '2016',
+    ...(site.foundingYear ? { foundingDate: String(site.foundingYear) } : {}),
   };
 }
 

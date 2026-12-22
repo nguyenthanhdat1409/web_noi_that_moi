@@ -258,7 +258,7 @@ export function ProductPanel({
 
           {p.variants?.length ? (
             <section className="lf-panel__section">
-              <h3>Biến thể ({p.variants.length})</h3>
+              <h3>Kích cỡ / màu ({p.variants.length})</h3>
               <ul className="lf-panel__variants">
                 {p.variants.map((v, i) => (
                   <li key={v.id ?? i}>
@@ -316,7 +316,7 @@ export function ProductPanel({
               </div>
             </section>
           ) : (
-            <p className="lf-muted lf-panel__note">Bạn đang xem ở quyền Sale: chỉ quản trị viên được sửa giá và thông tin sản phẩm.</p>
+            <p className="lf-muted lf-panel__note">Chọn Chỉnh sửa đầy đủ để sửa nội dung. Chỉ quản trị viên được sửa giá và tồn kho.</p>
           )}
         </div>
 

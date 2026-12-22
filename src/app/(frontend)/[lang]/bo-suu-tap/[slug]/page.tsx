@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const col = await getCollectionPage(toSlug(decodeURIComponent(slug)), locale);
   if (!col) return {};
   const title = (col.seo?.title as string) || `${col.title} – ${COPY[locale].collections}`;
-  const description = (col.seo?.description as string) || col.kicker || col.title;
+  const description = (col.seo?.description as string) || col.lead || col.kicker || col.title;
   return pageMetadata(locale, `/bo-suu-tap/${col.slug}`, { title, description, ...(col.img ? { images: [col.img] } : {}) });
 }
 
@@ -47,7 +47,9 @@ export default async function CollectionPage({ params }: Props) {
       </nav>
       <p className="kicker accent">{col.kicker || c.collections}</p>
       <h1 className="h2">{col.title}</h1>
-      <RichText data={col.description} className="plist-intro" />
+      {typeof col.description === 'string' ? (
+        <p className="plist-intro">{col.description}</p>
+      ) : <RichText data={col.description} className="plist-intro" />}
       {col.products.length ? (
         <div className="pgrid" style={{ marginTop: 24 }}>
           {col.products.map((p, i) => <ProductCell key={p.id} p={p} priority={i < 4} />)}

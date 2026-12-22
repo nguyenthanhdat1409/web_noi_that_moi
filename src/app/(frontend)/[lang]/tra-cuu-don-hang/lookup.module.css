@@ -1,0 +1,5 @@
+.lookup { width:min(92%, 540px); margin:clamp(44px, 8vw, 100px) auto; }
+.lookup form { display:grid; gap:18px; margin:28px 0; }
+.lookup input { display:block; width:100%; min-height:50px; margin-top:6px; border:1px solid var(--line); border-radius:6px; padding:10px 14px; font:inherit; }
+.lookup article { background:var(--sand); padding:24px; border-radius:8px; }
+.lookup h2 { margin:0; font:500 26px var(--display); }

@@ -1,0 +1,31 @@
+/* The layout mounts DraftBar after the footer. Reserve its space above the sticky header. */
+html:has(.draft-bar) {
+  --draft-height: calc(44px + env(safe-area-inset-top));
+  scroll-padding-top: calc(var(--header-h) + var(--draft-height) + 24px);
+}
+body:has(.draft-bar) { padding-top: var(--draft-height); }
+body:has(.draft-bar) .header { top: var(--draft-height); }
+body:has(.draft-bar) .pd-gallery { top: calc(var(--header-h) + var(--draft-height) + 12px); }
+.draft-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: var(--draft-height);
+  padding-top: env(safe-area-inset-top);
+  background: var(--wood);
+  color: var(--bg);
+  font-size: 14px;
+}
+.draft-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  color: var(--gold);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}

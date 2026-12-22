@@ -128,7 +128,7 @@ export const styleHref = (name: string) =>
   `/phong-cach/${name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '-')}`;
 
 export const HERO_DEFAULT: HeroData = {
-  kicker: 'Nội thất gỗ · Phường An Khánh, TP.HCM từ 2016',
+  kicker: 'Nội thất gỗ Đông Dương · An Khánh, TP.HCM',
   heading: 'Nội thất gỗ mang *hồn Đông Dương*',
   subheading: 'Gỗ trầm màu, tay nắm đồng, đường chạm mềm – làm ra để sống cùng bạn nhiều năm. Showroom tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
   // 3 slide placeholder – CMS có ảnh nền/slide sẽ thay thế
@@ -190,11 +190,11 @@ export const JOURNAL_DEFAULT: JournalData = {
 export const BRAND_STORY_DEFAULT: BrandStoryData = {
   kicker: "Về Linh's Furniture",
   heading: 'Giữ nét đẹp nhà Việt xưa, *vừa vặn* căn hộ hôm nay',
-  text: "Từ năm 2016 ở Phường An Khánh, TP.HCM, Linh's theo đuổi một thẩm mỹ: gỗ trầm, đường chạm tiết chế, tay nắm đồng ấm. Mỗi món đồ được làm để dùng lâu, và có thể làm lại theo đúng kích thước nhà bạn.",
+  text: "Ở Phường An Khánh, TP.HCM, Linh's theo đuổi một thẩm mỹ: gỗ trầm, đường chạm tiết chế, tay nắm đồng ấm. Mỗi món đồ được làm để dùng lâu, và có thể làm lại theo đúng kích thước nhà bạn.",
   img: '',
   alt: '',
   facts: [
-    { value: '2016', label: 'Bắt đầu ở An Khánh' },
+    { value: 'Mở cả tuần', label: 'Ghé 67 Xuân Thuỷ' },
     { value: 'Gỗ tự nhiên', label: 'Ghi rõ trên từng sản phẩm' },
     { value: 'Theo yêu cầu', label: 'Đổi kích thước, màu gỗ' },
   ],

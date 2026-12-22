@@ -16,14 +16,14 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
   const year = new Date().getFullYear();
   const legal = footer.copyright
     ? footer.copyright.replace(/\{year\}/g, String(year))
-    : `${site.company} · ${t.taxId} ${site.taxId} · © 2016–${year} ${site.name}`;
+    : `${site.company} · ${t.taxId} ${site.taxId} · © ${year} ${site.name}`;
   const hours = compactHours(hoursText);
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
         <div className="footer-brand">
           <Image src="/images/logo.png" alt="Linh's Furniture" width={177} height={30} />
-          <p className="footer-about">{footer.about}</p>
+          <p className="footer-about">{footer.about}{site.foundingYear && ` · ${locale === 'en' ? 'Since' : 'Từ'} ${site.foundingYear}`}</p>
           <div className="social">
             {footer.social.map((l) => (
               <a key={`${l.platform}-${l.url}`} href={l.url} aria-label={l.label} className="icon-btn bordered" target="_blank" rel="noopener">
@@ -53,7 +53,10 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
             <a href={site.directions} target="_blank" rel="noopener" className="btn btn-ghost"><Icon name="pin" size={18} /> {t.directionsShort}</a>
           </div>
         </div>
-        <FooterNav columns={footer.columns} />
+        <FooterNav columns={footer.columns.map((column, i) => i !== 1 ? column : {
+          ...column,
+          links: [...column.links.filter(l => l.href !== '/tra-cuu-don-hang'), { href: '/tra-cuu-don-hang', label: locale === 'en' ? 'Track your order' : 'Tra cứu đơn hàng' }],
+        })} />
       </div>
       {brands.length > 0 && (
         <div className="wrap footer-brands">

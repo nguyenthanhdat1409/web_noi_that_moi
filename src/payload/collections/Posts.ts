@@ -61,6 +61,7 @@ export const Posts: CollectionConfig = {
       type: 'relationship',
       relationTo: 'products',
       hasMany: true,
+      admin: { components: { afterInput: ['/payload/components/admin/RelatedProductNotice'] } },
       label: { vi: 'Sản phẩm liên quan', en: 'Related products' },
     },
     {

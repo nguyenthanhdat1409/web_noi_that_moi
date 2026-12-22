@@ -8,6 +8,7 @@ import { slug as toSlug } from '@/data/site';
 import { arr, getPayloadClient, mapPost, mapProductCard, mediaAlt, mediaUrl, num, obj, str, warn, type Locale } from '../cms';
 import { priceMode } from '../priceMode';
 import { STATUS_CODE, STATUS_LABEL, type CardProduct, type ProductDetailView, type ProductImage } from '../product';
+import { catalogCard, type CatalogCard } from './card';
 import { getRelatedProducts } from './related.server';
 
 type Doc = Record<string, any>;
@@ -110,7 +111,7 @@ const FALLBACK_CATS: Record<string, string[]> = {
 const FALLBACK_CARDS: CardProduct[] = PRODUCTS.map((p) => ({ ...p, availability: STATUS_CODE[p.status], cats: FALLBACK_CATS[p.code] ?? [] }));
 
 /** Tất cả sản phẩm đã xuất bản dưới dạng thẻ. `fromCms=false` khi đang dùng dữ liệu mẫu. */
-export const getAllProductCards = cache(async (draft = false, locale: Locale = 'vi'): Promise<{ items: CardProduct[]; fromCms: boolean }> => {
+export const getAllProductCards = cache(async (draft = false, locale: Locale = 'vi'): Promise<{ items: CatalogCard[]; fromCms: boolean }> => {
   try {
     const payload = await getPayloadClient();
     const [res, cats] = await Promise.all([
@@ -121,13 +122,13 @@ export const getAllProductCards = cache(async (draft = false, locale: Locale = '
         limit: 500,
         sort: 'sortOrder',
         where: published(draft),
-        select: { name: true, code: true, slug: true, material: true, availability: true, price: true, salePrice: true, priceType: true, priceFrom: true, priceTo: true, stock: true, inStockAny: true, featuredImage: true, gallery: true, variants: true, categories: true, sortOrder: true },
+        select: { name: true, styles: true, shortDescription: true, lengthCm: true, widthCm: true, heightCm: true, code: true, slug: true, material: true, availability: true, price: true, salePrice: true, priceType: true, priceFrom: true, priceTo: true, stock: true, inStockAny: true, featuredImage: true, gallery: true, variants: true, categories: true, sortOrder: true },
       } as any),
       getCategories(locale),
     ]);
     const items = (res.docs as Doc[])
       .map((d) => {
-        const card = mapProductCard(d);
+        const card = catalogCard(d);
         if (!card) return null;
         const ids = (Array.isArray(d.categories) ? d.categories : []).map(idOf).filter((x: string | null): x is string => !!x);
         card.cats = categorySlugs(ids, cats);

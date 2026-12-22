@@ -5,6 +5,9 @@ import { EMPTY_FILTERS, SHORTCUT_SORTS, serializeFilters } from '@/lib/catalog/f
 import { getFacets, searchProducts } from '@/lib/catalog/search';
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
+import { getSiteData } from '@/lib/cms';
+import BookingButton from './BookingButton';
+import ProductCell from './ProductCard';
 import ProductBrowser from './catalog/ProductBrowser';
 import type { ProductPresets } from './catalog/useProductQuery';
 
@@ -41,7 +44,10 @@ export default async function ProductListing({
 }) {
   const t = getDict(locale);
   // Trang tất cả sản phẩm: tính sẵn trang 1 cho lối tắt Hàng mới / Bán chạy / Giảm giá (menu Sản phẩm) → hiện đúng thứ tự ngay khi mở.
-  const shortcutFilters = scope ? [] : SHORTCUT_SORTS.map((sort) => ({ ...EMPTY_FILTERS, sort }));
+  const shortcutFilters = scope ? [] : [
+    ...SHORTCUT_SORTS.map((sort) => ({ ...EMPTY_FILTERS, sort })),
+    { ...EMPTY_FILTERS, sale: true },
+  ];
   const [initial, facets, ...shortcutPages] = await Promise.all([
     searchProducts({ filters: EMPTY_FILTERS, locale, scope }),
     getFacets(scope, locale),
@@ -52,7 +58,7 @@ export default async function ProductListing({
     const page = shortcutPages[i];
     if (page) presets[serializeFilters(f)] = page;
   });
-  const empty = initial !== null && initial.total === 0;
+  const empty = scope && initial?.total === 0;
 
   return (
     <section id="san-pham" className={`wrap section plist${headless ? ' plist-headless' : ''}`} style={{ minHeight: '60vh' }}>
@@ -72,7 +78,7 @@ export default async function ProductListing({
         </>
       )}
       {empty ? (
-        <p className="muted" style={{ marginTop: 12 }}>{t.listing.emptyCategory}</p>
+        quickCats ? <p className="muted" style={{ marginTop: 12 }}>{t.listing.emptyCategory}</p> : <EmptyCategory locale={locale} />
       ) : (
         // Lưới + bộ lọc render thẳng ở server (kết quả mặc định); URL có bộ lọc thì ProductBrowser tải kết quả đúng sau khi hydrate.
         <>
@@ -81,5 +87,29 @@ export default async function ProductListing({
         </>
       )}
     </section>
+  );
+}
+
+
+async function EmptyCategory({ locale }: { locale: Locale }) {
+  const [{ site }, popular] = await Promise.all([
+    getSiteData(locale),
+    searchProducts({ locale, filters: { ...EMPTY_FILTERS, sort: 'popular' }, pageSize: 4 }),
+  ]);
+  const en = locale === 'en';
+  return (
+    <div className="pb-empty">
+      <p className="pb-empty-title">{en ? 'There are no products in this category yet.' : 'Hiện chưa có sản phẩm trong danh mục này.'}</p>
+      <div className="room-cta-actions">
+        <BookingButton>{en ? 'Book a showroom visit' : 'Đặt lịch xem showroom'}</BookingButton>
+        <a href={site.zalo} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">{en ? 'Chat on Zalo' : 'Chat Zalo'}</a>
+      </div>
+      {popular?.items.length ? (
+        <>
+          <h2 className="pb-empty-sub">{getDict(locale).filters.emptySuggest}</h2>
+          <div className="pgrid">{popular.items.map((p) => <ProductCell key={p.id} p={p} />)}</div>
+        </>
+      ) : <Link href="/san-pham" className="link-more">{getDict(locale).common.allProducts}</Link>}
+    </div>
   );
 }

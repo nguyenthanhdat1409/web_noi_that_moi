@@ -5,6 +5,7 @@ import { mediaUrl, type Locale } from '../cms';
 import { computeTotals, priceLines, type CartTotals, type LineInput, type PricedLine, type PricingProduct, type PricingVariant } from '../cart/pricing';
 import { deductStock, InsufficientStockError, lockProducts, type StockDeduction } from './inventory';
 import type { CheckoutData } from './schema';
+import { checkoutLead } from '../orders/checkoutLead';
 import { applyToLedger, type StockChange } from '../orders/stock';
 
 type Doc = Record<string, any>;
@@ -184,6 +185,7 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
     await deductStock(payload, req, deductions);
 
     // 4) Tạo đơn (trạng thái "Mới", chờ thanh toán). Đơn giá do server tính, truyền thẳng để hook không tính lại.
+    const lead = await checkoutLead(req, data);
     const order = (await payload.create({
       collection: 'orders',
       req,
@@ -191,6 +193,7 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
       depth: 0,
       data: {
         source: 'website',
+        lead,
         checkoutKey: data.checkoutKey,
         status: 'new',
         paymentStatus: 'pending',

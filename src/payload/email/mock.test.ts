@@ -21,7 +21,7 @@ vi.mock('./env', () => ({
   isMockEmail: vi.fn(),
   emailEnv: config,
 }));
-vi.mock('@payloadcms/ui', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@payloadcms/ui', () => ({ Gutter: 'div', useAuth: () => ({ user: null }) }));
 vi.mock('next/server', () => ({ after: vi.fn() }));
 vi.mock('../dashboard/stats', () => ({ getDashboardStats: async () => null, parseDashboardQuery: () => ({}) }));
 vi.mock('../components/dashboard/DashboardInsights', () => ({ DashboardInsights: () => null, Skeleton: () => null }));

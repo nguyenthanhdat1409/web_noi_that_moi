@@ -39,7 +39,7 @@ export function PricePreview() {
               Giá đến <input readOnly value={money(max)} />
             </label>
           </div>
-          <p>Tự tính theo giá bán của các biến thể. Sửa trong tab Biến thể.</p>
+          <p>Tự tính theo giá bán của các biến thể. Sửa trong tab Kích cỡ / màu.</p>
         </>
       )}
       {error ? (

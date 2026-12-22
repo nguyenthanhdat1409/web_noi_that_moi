@@ -21,7 +21,7 @@ export default function NewArrivalsRail({ items }: { items: (CardProduct | Produ
   // Thẻ đang hiện = thẻ hiện nhiều nhất trong khung carousel.
   useEffect(() => {
     const rail = railRef.current;
-    if (!rail || typeof IntersectionObserver === 'undefined') return;
+    if (!rail || items.length < 4 || typeof IntersectionObserver === 'undefined') return;
     const cells = Array.from(rail.children) as HTMLElement[];
     const ratios = new Map<Element, number>();
     const io = new IntersectionObserver(
@@ -53,6 +53,14 @@ export default function NewArrivalsRail({ items }: { items: (CardProduct | Produ
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   };
+
+  if (total < 4) {
+    return total ? (
+      <div className="pgrid" role="region" aria-label={t.home.newRail}>
+        {items.map((p, i) => <ProductCell key={p.id} p={p} priority={i === 0} sizes="(max-width: 560px) 100vw, 50vw" hideNewTag />)}
+      </div>
+    ) : null;
+  }
 
   return (
     <>

@@ -161,8 +161,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
           <p className="topbar-line">{M.topbar}</p>
           <div className="topbar-right">
             <a href={`tel:${SITE_INFO.phone}`} className="topbar-phone">{SITE_INFO.phoneDisplay}</a>
-            <span aria-hidden="true">·</span>
-            <LanguageSwitcher className="topbar-lang" />
+            <LanguageSwitcher className="topbar-lang" showBoth />
           </div>
         </div>
       </div>
