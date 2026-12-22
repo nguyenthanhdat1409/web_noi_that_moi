@@ -43,7 +43,7 @@ function getCheckoutKey(): string {
 type Fields = 'name' | 'phone' | 'email' | 'address' | 'note' | 'paymentMethod';
 type FormState = Record<Fields, string>;
 
-export default function CheckoutView() {
+export default function CheckoutView({ bankAvailable = false }: { bankAvailable?: boolean }) {
   const { cart, hydrated, t, locale, totals, clear, applyQuote } = useCart();
   const quote = useCartQuote();
   const router = useRouter();
@@ -53,6 +53,8 @@ export default function CheckoutView() {
   const [banner, setBanner] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [bankRejected, setBankRejected] = useState(false);
+  const allowBank = bankAvailable && !bankRejected;
   const inFlight = useRef(false);
   const honeypot = useRef<HTMLInputElement>(null);
 
@@ -85,7 +87,7 @@ export default function CheckoutView() {
       if (first) document.getElementById(`co-${first}`)?.focus();
       return;
     }
-    if (lineErrors || quote.loading) return;
+    if (!canSubmit) return;
 
     inFlight.current = true;
     setSubmitting(true);
@@ -108,6 +110,7 @@ export default function CheckoutView() {
         ok?: boolean;
         code?: string;
         orderNumber?: string;
+        paymentMethod?: PaymentMethod;
         total?: number;
         fields?: Record<string, FieldErrorCode>;
         quote?: { lines: PricedLine[]; totals: CartTotals };
@@ -117,7 +120,7 @@ export default function CheckoutView() {
         const summary: LastOrder = {
           orderNumber: data.orderNumber || '',
           total: data.total ?? shownTotals.total,
-          paymentMethod: form.paymentMethod as PaymentMethod,
+          paymentMethod: data.paymentMethod === 'bank-transfer' ? 'bank-transfer' : 'cod',
           email: parsed.data.email,
           items: cart.lines.map((l) => ({ name: l.name, variantLabel: l.variantLabel, qty: l.qty, lineTotal: l.unitPrice * l.qty })),
         };
@@ -134,6 +137,11 @@ export default function CheckoutView() {
       }
 
       if (data.code === 'VALIDATION' && data.fields) setErrors(data.fields as Partial<Record<Fields, FieldErrorCode>>);
+      if (data.fields?.paymentMethod && form.paymentMethod === 'bank-transfer') {
+        setBankRejected(true);
+        setForm((f) => ({ ...f, paymentMethod: '' }));
+        document.getElementById('co-paymentMethod')?.scrollIntoView({ block: 'center' });
+      }
       if ((data.code === 'INVALID_LINES' || data.code === 'PRICE_CHANGED') && data.quote) applyQuote(data.quote.lines);
       setBanner(t.errors[data.code || 'SERVER_ERROR'] || t.errors.SERVER_ERROR);
     } catch {
@@ -145,7 +153,8 @@ export default function CheckoutView() {
 
   const err = (k: Fields) => (errors[k] ? <span className="field-error" id={`co-${k}-err`}>{t.fieldError[errors[k]!]}</span> : null);
   const aria = (k: Fields) => ({ 'aria-invalid': !!errors[k] || undefined, 'aria-describedby': errors[k] ? `co-${k}-err` : undefined });
-  const canSubmit = !submitting && !lineErrors && !quote.loading && !quote.error && !done;
+  const canSubmit = !submitting && !lineErrors && !quote.loading && !quote.error && !done
+    && (form.paymentMethod === 'cod' || allowBank);
 
   return (
     <form className="cart-layout checkout" onSubmit={submit} noValidate>
@@ -187,7 +196,7 @@ export default function CheckoutView() {
         <fieldset className="co-section" disabled={submitting}>
           <legend className="co-legend">{t.paymentMethod}</legend>
           <div className="co-pay" role="radiogroup" id="co-paymentMethod">
-            {PAYMENT_METHODS.map((m) => (
+            {PAYMENT_METHODS.filter((m) => m === 'cod' || allowBank).map((m) => (
               <label key={m} className="co-pay-opt" data-checked={form.paymentMethod === m}>
                 <input type="radio" name="paymentMethod" value={m} checked={form.paymentMethod === m} onChange={() => update('paymentMethod', m)} />
                 <span>
@@ -201,7 +210,7 @@ export default function CheckoutView() {
         </fieldset>
       </div>
 
-      <aside className="cart-aside">
+      <CartSummary quote={quote} items={
         <div className="co-summary">
           <div className="co-summary-head">
             <h2 className="co-legend">{t.orderSummary}</h2>
@@ -210,8 +219,10 @@ export default function CheckoutView() {
           <ul className="co-items">
             {cart.lines.map((l) => (
               <li key={l.key} className="co-item">
-                <span className="co-item-img">
-                  {l.image ? <CmsImage src={l.image} alt="" sizes="56px" /> : <CameraGlyph size={18} />}
+                <span className="co-item-thumb">
+                  <span className="co-item-img">
+                    {l.image ? <CmsImage src={l.image} alt="" sizes="56px" /> : <CameraGlyph size={18} />}
+                  </span>
                   <span className="co-item-qty">{l.qty}</span>
                 </span>
                 <span className="co-item-info">
@@ -224,13 +235,11 @@ export default function CheckoutView() {
             ))}
           </ul>
         </div>
-        <CartSummary quote={quote}>
-          <button type="submit" className="btn btn-wood btn-block" disabled={!canSubmit} aria-busy={submitting}>
-            {submitting ? <><span className="spinner" aria-hidden="true" /> {t.placing}</> : `${t.placeOrder} · ${formatVnd(shownTotals.total, locale)}`}
-          </button>
-          <p className="muted xsmall csum-note">{t.agree}</p>
-        </CartSummary>
-      </aside>
+      }>
+        <button type="submit" className="btn btn-wood btn-block" disabled={!canSubmit} aria-busy={submitting}>
+          {submitting ? <><span className="spinner" aria-hidden="true" /> {t.placing}</> : t.placeOrder}
+        </button>
+      </CartSummary>
     </form>
   );
 }

@@ -1,0 +1,22 @@
+.dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: rgba(35, 28, 23, .45); }
+.dialog textarea { font: inherit; padding: 8px; border: 1px solid var(--line-2); resize: vertical; }
+.dialog input, .dialog textarea { min-width: 0; width: 100%; }
+.options { scroll-margin-top: 120px; }
+.policy { line-height: 1.55; margin: 0 0 4px; }
+.policy a { text-decoration: underline; text-underline-offset: 3px; }
+.diagram { margin: 18px 0 0; }
+.diagram svg { display: block; width: min(100%, 360px); margin: auto; color: var(--wood-brown); }
+@media (max-width: 520px) {
+  .dialog label { grid-column: 1 / -1; }
+  .dialog input, .dialog textarea { font-size: 16px; }
+  :global(.pd-mbar) .sticky:global(.btn) { white-space: normal; padding-inline: 8px; line-height: 1.25; }
+}

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { canBuyDirect } from '@/lib/priceMode';
 import { formatVnd } from '@/lib/cart/i18n';
 import { lineKey, maxOrderable, unitPriceOf, variantLabel, type PricingProduct, type PricingVariant } from '@/lib/cart/pricing';
 import CmsImage, { CameraGlyph } from '../CmsImage';
@@ -51,6 +52,7 @@ export default function QuickAdd({ productId, name }: { productId: string; name:
       const res = await fetch(`/api/cart/product?id=${encodeURIComponent(productId)}&locale=${locale}`);
       const data = (await res.json()) as { ok: boolean; product?: PricingProduct };
       if (!res.ok || !data.product) throw new Error();
+      if (!canBuyDirect(data.product)) return setError(t.contactPrice);
       if (data.product.variants.length) setProduct(data.product);
       else addSimple(data.product);
     } catch {

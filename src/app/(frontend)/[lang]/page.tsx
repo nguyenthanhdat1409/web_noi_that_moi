@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import SectionRenderer from '@/components/SectionRenderer';
 import HomeFaq from '@/components/home/HomeFaq';
 import HomeShowroom from '@/components/home/HomeShowroom';
@@ -15,7 +15,7 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: LangProps): Promise<Metadata> {
   const locale = await localeOf(params);
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   // seo.* là field localized: bản EN trống → Payload trả bản tiếng Việt (fallback).
   const seo = (await getHomepage({ draft, locale }))?.seo as { title?: string | null; description?: string | null; image?: unknown } | undefined;
   const image = mediaUrl(seo?.image, 'large');
@@ -52,7 +52,7 @@ const faqSchema = (locale: Locale) => ({
 
 export default async function HomePage({ params }: LangProps) {
   const locale = await localeOf(params);
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   // CMS trống / lỗi → HOME_SECTIONS_DEFAULT. "Sản phẩm mới", "Chọn theo phòng", dải Bộ sưu tập + Phong cách: src/lib/home.ts.
   const [sections, siteData, menu] = await Promise.all([getHomeView({ draft, locale }), getSiteData(locale), getHeaderMenu(locale)]);
   return (

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/Link';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import BookingButton from '@/components/BookingButton';
 import CmsImage from '@/components/CmsImage';
@@ -75,7 +75,7 @@ export default async function StyleDetailPage({ params }: Props) {
   const { style, others } = found;
   const d = style.detail;
 
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const { items: all } = await getAllProductCards(draft, locale);
   // Chip lọc theo nhóm loại (Sofa & ghế, Bàn…); ProductGrid tự ẩn nhóm không có sản phẩm.
   const roomGroups = PRODUCT_GROUPS.map((g) => ({ slug: g.slug, title: locale === 'en' ? g.en : g.title }));

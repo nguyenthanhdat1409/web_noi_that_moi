@@ -1,4 +1,5 @@
 // Kiểu dữ liệu & tiện ích sản phẩm dùng chung cho server lẫn client component (không import Payload ở đây).
+import { priceBounds, priceMode, type PriceInput, type PriceType } from './priceMode';
 import type { ProductCard, Status } from '@/data/home';
 
 /** Định dạng tiền: 12500000 → "12.500.000₫". */
@@ -26,6 +27,37 @@ export function variantPriceParts(p: Priced, v?: Priced | null): { now?: number;
   return priceParts(p.price, p.salePrice);
 }
 
+/** Giá chung khi chưa chọn cỡ. Giá liên hệ không dùng lại giá cũ. */
+export function displayPrice(p: PriceInput, variant?: Priced) {
+  const mode = priceMode(p);
+  if (mode === 'contact') return {};
+  const { min, max } = priceBounds(p);
+  if (min === undefined) return {};
+  if (variant && (mode === 'fixed' || num(variant.price))) {
+    const { now, was } = variantPriceParts(p, variant);
+    if (now !== undefined) return { now, was, price: vnd(now) };
+  }
+  if (max !== undefined && max > min) return { price: `${vnd(min)} – ${vnd(max)}` };
+  const base = variantPriceParts(p, p.variants?.[0]);
+  return { price: vnd(min), now: min, was: mode === 'fixed' && base.now === min ? base.was : undefined };
+}
+
+type Inventory = { inStock?: boolean | null; stock?: number | null };
+type StockProduct = Inventory & {
+  availability?: string | null;
+  inStockAny?: boolean | null;
+  variants?: Inventory[] | null;
+};
+
+/** Ưu tiên tồn kho thực của phiên bản, chỉ dùng cờ tổng hợp nếu thiếu dữ liệu. */
+export function isSoldOut(p: StockProduct, selected?: Inventory): boolean {
+  if (p.availability === 'made-to-order') return false;
+  const unavailable = (v: Inventory) => v.inStock === false || (typeof v.stock === 'number' && v.stock < 1);
+  if (selected) return unavailable(selected);
+  if (p.variants?.length) return p.variants.every(unavailable);
+  return p.stock == null ? p.inStockAny === false : unavailable(p);
+}
+
 /** Ảnh tuyệt đối (CDN/S3) không qua tối ưu ảnh của Next để khỏi cần cấu hình remotePatterns. */
 export const isRemote = (src: string) => /^https?:\/\//.test(src);
 
@@ -33,9 +65,8 @@ export const isRemote = (src: string) => /^https?:\/\//.test(src);
 export type CardProduct = ProductCard & {
   /** Giá gốc (bị gạch) khi đang khuyến mãi. */
   oldPrice?: string;
-  /** Có biến thể giá khác nhau → hiển thị "Giá từ". */
-  priceFrom?: boolean;
-  /** Mã tình trạng: in-stock | new | made-to-order. */
+  canBuyDirect?: boolean;
+  /** Mã tình trạng: in-stock | new | made-to-order | sold-out. */
   availability?: string;
   /** object-position theo tiêu điểm ảnh (Thư viện media), vd "50% 30%"; không có = giữa. */
   imgPos?: string;
@@ -81,7 +112,8 @@ export const STATUS_TONE: Record<Status, string> = {
 };
 
 export type ProductImage = { src: string; thumb: string; alt: string };
-export type ProductVariantView = {
+export type Measurements = { lengthCm?: number; widthCm?: number; heightCm?: number };
+export type ProductVariantView = Measurements & {
   code: string;
   size?: string;
   color?: string;
@@ -93,7 +125,11 @@ export type ProductVariantView = {
   /** Tồn kho (số lượng); undefined = không theo dõi. */
   stock?: number;
 };
-export type ProductDetailView = {
+export type ProductDetailView = Measurements & {
+  availability?: string;
+  priceType?: PriceType;
+  priceFrom?: number;
+  priceTo?: number;
   id: string;
   slug: string;
   name: string;

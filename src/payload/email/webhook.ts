@@ -34,6 +34,7 @@ export type ResendWebhookEvent = {
 type LogDoc = {
   id: number | string;
   status: string;
+  provider?: string | null;
   messageId?: string | null;
   openCount?: number | null;
   clickCount?: number | null;
@@ -80,6 +81,7 @@ export async function applyResendEvent(payload: Payload, evt: ResendWebhookEvent
   }
   const log = found.docs[0] as unknown as LogDoc | undefined;
   if (!log) return 'not_found';
+  if (log.provider === 'mock' || log.status === 'mock') return 'ignored';
 
   const events = log.events ?? [];
   if (webhookId && events.some((e) => e.webhookId === webhookId)) return 'duplicate';

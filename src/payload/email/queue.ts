@@ -1,7 +1,7 @@
 import { after } from 'next/server';
 import type { Payload, PayloadRequest } from 'payload';
 import type { EmailLocale } from '../../emails/types';
-import { emailEnv } from './env';
+import { emailEnv, isMockEmail } from './env';
 import { getEmailSettings } from './settings';
 import type { TemplateName } from './render';
 
@@ -87,7 +87,9 @@ export async function queueEmail({ req, event, to, locale, subject, template, pr
         triggeredBy: req.user?.collection === 'users' ? req.user.id : undefined,
       },
     });
-    const job = await req.payload.jobs.queue({ task: 'sendEmail', input: { logId: String(log.id) }, req });
+    // Job tạo khi giả lập không được gửi thật nếu đổi cấu hình trước lúc worker chạy.
+    const input = { logId: String(log.id), mockOnly: isMockEmail() };
+    const job = await req.payload.jobs.queue({ task: 'sendEmail', input, req });
     runSoon(req.payload, job.id);
     ids.push(log.id);
   }

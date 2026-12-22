@@ -2,10 +2,10 @@
 // priceMin / priceMax / hasPrice (giá đang bán thấp – cao nhất của sản phẩm và biến thể),
 // inStockAny (còn ít nhất một phiên bản bán được), searchText (chữ không dấu để tìm kiếm).
 import { MATERIALS, COLORS, normalizeSearch } from './facets';
-import { variantPriceParts } from '../product';
+import { priceBounds,priceMode,type PriceInput } from '../priceMode';
 
 type Num = number | null | undefined;
-export type DerivedInput = {
+export type DerivedInput = Omit<PriceInput,'variants'> & {
   availability?: string | null;
   price?: Num;
   salePrice?: Num;
@@ -19,22 +19,20 @@ const sellable = (inStock: boolean | null | undefined, stock: Num) => inStock !=
 
 export function computeDerived(doc: DerivedInput): Derived {
   const variants = Array.isArray(doc.variants) ? doc.variants : [];
-  const prices = variants.length
-    ? variants.map((v) => variantPriceParts(doc, v).now)
-    : [variantPriceParts(doc).now];
-  const valid = prices.filter((p): p is number => typeof p === 'number');
-  // Sản phẩm có biến thể nhưng biến thể chưa nhập giá → dùng giá sản phẩm.
-  const own = variantPriceParts(doc).now;
-  if (!valid.length && own !== undefined) valid.push(own);
+  const {min,max} = priceBounds(doc);
+  const discounted = (price: Num, sale: Num) => typeof price === 'number' && typeof sale === 'number' && sale > 0 && sale < price;
+  const onSale = priceMode(doc) !== 'contact' && (
+    variants.length ? variants.some(v => discounted(v.price ?? doc.price, v.salePrice ?? (v.price == null ? doc.salePrice : undefined))) :
+    priceMode(doc) === 'fixed' && discounted(doc.price, doc.salePrice)
+  );
   return {
-    priceMin: valid.length ? Math.min(...valid) : null,
-    priceMax: valid.length ? Math.max(...valid) : null,
-    hasPrice: valid.length > 0,
+    priceMin: min ?? null,
+    priceMax: max ?? null,
+    hasPrice: min != null,
     inStockAny: variants.length ? variants.some((v) => sellable(v.inStock, v.stock)) : sellable(true, doc.stock),
     // Nhãn "Mới về" trên thẻ sản phẩm.
     isNew: doc.availability === 'new',
-    // Cùng điều kiện với bộ lọc "Đang giảm giá" (src/lib/catalog/filters.ts): có giá KM ở sản phẩm hoặc biến thể.
-    onSale: (typeof doc.salePrice === 'number' && doc.salePrice > 0) || variants.some((v) => typeof v.salePrice === 'number' && v.salePrice > 0),
+    onSale,
   };
 }
 

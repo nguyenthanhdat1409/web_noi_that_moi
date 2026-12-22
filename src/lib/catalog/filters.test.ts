@@ -8,6 +8,7 @@ describe('parseFilters / serializeFilters', () => {
     expect(f).toEqual({
       q: 'ban an',
       cats: ['phong-an', 'ban-an'],
+      rooms: [],
       materials: ['go-cam-xe'],
       colors: ['nau-tram'],
       sizes: ['m'],
@@ -84,11 +85,17 @@ describe('buildProductWhere', () => {
     ]);
   });
 
+  it('lọc hàng có sẵn loại hàng hết kho nhưng vẫn giữ hàng đặt làm khi chọn cả hai', () => {
+    const w = buildProductWhere({ ...EMPTY_FILTERS, avail: ['in-stock', 'made-to-order'] }) as { and: unknown[] };
+    expect(w.and[2]).toEqual({ or: [{ inStockAny: { equals: true } }, { availability: { equals: 'made-to-order' } }] });
+  });
+
   it('lọc tình trạng hàng / giảm giá', () => {
     const w = buildProductWhere({ ...EMPTY_FILTERS, avail: ['new'], sale: true }) as { and: unknown[] };
     expect(w.and.slice(1)).toEqual([
       { availability: { in: ['new'] } },
-      { or: [{ salePrice: { greater_than: 0 } }, { 'variants.salePrice': { greater_than: 0 } }] },
+      { inStockAny: { equals: true } },
+      { onSale: { equals: true } },
     ]);
   });
 

@@ -3,7 +3,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import CmsImage from '@/components/CmsImage';
 import Icon from '@/components/Icon';
-import { useLocalizedHref, useT } from '@/components/i18n/LocaleProvider';
+import { statusShortText } from '@/lib/i18n/dict';
+import { useLocale, useLocalizedHref, useT } from '@/components/i18n/LocaleProvider';
 import { useSuggest } from './useSuggest';
 
 type Option = { key: string; href: string; label: string; sub?: string; img?: string; kind: 'category' | 'product' | 'all' };
@@ -13,6 +14,7 @@ type Option = { key: string; href: string; label: string; sub?: string; img?: st
  * variant "header": icon mở ô tìm kiếm thả xuống; "drawer": ô luôn hiện trong menu mobile.
  */
 export default function SearchBox({ variant = 'header', onNavigate }: { variant?: 'header' | 'drawer'; onNavigate?: () => void }) {
+  const locale = useLocale();
   const t = useT().search;
   const tc = useT().common;
   const router = useRouter();
@@ -32,7 +34,7 @@ export default function SearchBox({ variant = 'header', onNavigate }: { variant?
           key: `p-${p.id}`,
           href: p.href,
           label: p.name,
-          sub: [p.code, p.price ? `${p.priceFrom ? `${tc.priceFrom} ` : ''}${p.price}` : tc.contactPrice].filter(Boolean).join(' · '),
+          sub: [p.code, p.soldOut ? tc.soldOut : statusShortText(p.status, locale), p.price || tc.contactPrice].filter(Boolean).join(' · '),
           img: p.img,
           kind: 'product' as const,
         })),

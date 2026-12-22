@@ -1,8 +1,8 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { APIError, type CollectionConfig } from 'payload';
+import { APIError, type CollectionConfig, type Endpoint } from 'payload';
 import { isAdmin, isAdminUser } from '../access';
-import { buildTemplate, runProductImport, type ImportMode } from '../import/productExcel';
+import { buildTemplate, runProductImport, importCheckedFile, type CheckedFile, type ImportResult } from '../import/productExcel';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -10,7 +10,52 @@ const dirname = path.dirname(filename);
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 // Lịch sử import sản phẩm từ Excel. Mỗi bản ghi = 1 đợt import, giữ lại file gốc + kết quả từng dòng.
-// Tạo bản ghi (tải file lên) là chạy import luôn; sau đó file và kết quả chỉ để xem, không chạy lại.
+// Chỉ cho xác nhận bản đã kiểm tra. Không nhận lại file, nội dung dòng hoặc chế độ từ client.
+const confirmImport: Endpoint = {
+  path: '/:id/confirm',
+  method: 'post',
+  handler: async (req) => {
+    if (!isAdminUser(req)) return Response.json({ message: 'Không có quyền.' }, { status: 403 });
+    const id = Number(req.routeParams?.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return Response.json({ message: 'Mã đợt không hợp lệ.' }, { status: 400 });
+    const collection = 'product-imports' as const;
+    const doc = await req.payload.findByID({ collection, id, depth: 0 });
+    const snapshot = doc.details as CheckedFile | null;
+    const conflict = () => Response.json({ message: 'Đợt này không thể xác nhận. Hãy tải lại trang để xem kết quả.' }, { status: 409 });
+    if (doc.status !== 'checked' || !doc.dryRun || doc.failed || !doc.totalRows || !(doc.created || doc.updated) ||
+        req.headers.get('x-confirm-import') !== doc.updatedAt || !Array.isArray(snapshot?.rows) ||
+        !Array.isArray(snapshot.results) || snapshot.rows.length !== doc.totalRows) return conflict();
+
+    // Một lần nhận việc cho cả nhiều tab / nhiều máy chủ. Không tự chạy lại khi kết nối bị ngắt.
+    const claimed = await req.payload.db.updateOne({
+      collection,
+      where: { id: { equals: id }, dryRun: { equals: true }, status: { equals: 'checked' } },
+      options: { atomic: true },
+      data: { dryRun: false },
+    });
+    if (!claimed) return conflict();
+
+    let result: ImportResult;
+    try {
+      result = await importCheckedFile(req.payload, snapshot, {
+        mode: doc.mode, publish: doc.publishMode === 'published', dryRun: false, user: req.user,
+      });
+    } catch (error) {
+      req.payload.logger.error(error);
+      result = {
+        status: 'failed', totalRows: doc.totalRows, created: 0, updated: 0, failed: 1, skipped: 0, details: [],
+        errors: [{ row: 0, message: 'Không thể kiểm tra lại dữ liệu. Hãy tạo đợt mới.' }],
+      };
+    }
+    const { errors, ...summary } = result;
+    await req.payload.update({
+      collection, id, depth: 0, overrideAccess: true,
+      data: { ...summary, rowErrors: errors, dryRun: false },
+    });
+    return Response.json({ status: result.status });
+  },
+};
+
 export const ProductImports: CollectionConfig = {
   slug: 'product-imports',
   labels: {
@@ -30,10 +75,12 @@ export const ProductImports: CollectionConfig = {
     },
   },
   defaultSort: '-createdAt',
+  disableDuplicate: true,
+  disableBulkEdit: true,
   access: {
     read: isAdmin,
     create: isAdmin,
-    update: isAdmin,
+    update: () => false,
     delete: isAdmin,
   },
   upload: {
@@ -46,6 +93,7 @@ export const ProductImports: CollectionConfig = {
     disableLocalStorage: false,
   },
   endpoints: [
+    confirmImport,
     {
       // GET /api/product-imports/template → tải file Excel mẫu
       path: '/template',
@@ -89,7 +137,7 @@ export const ProductImports: CollectionConfig = {
           name: 'publishMode',
           type: 'select',
           required: true,
-          defaultValue: 'published',
+          defaultValue: 'draft',
           label: { vi: 'Trạng thái sản phẩm', en: 'Product status' },
           options: [
             { value: 'published', label: { vi: 'Xuất bản ngay', en: 'Publish' } },
@@ -102,9 +150,9 @@ export const ProductImports: CollectionConfig = {
     {
       name: 'dryRun',
       type: 'checkbox',
-      defaultValue: false,
+      defaultValue: true,
       label: { vi: 'Chỉ kiểm tra (không ghi dữ liệu)', en: 'Validate only (dry run)' },
-      admin: { description: { vi: 'Xem trước lỗi từng dòng mà không tạo/sửa sản phẩm.', en: 'Preview row errors without writing products.' } },
+      admin: { readOnly: true, description: { vi: 'Lưu chỉ kiểm tra. Hãy xem kết quả trước khi xác nhận import.', en: 'Save to check, then review and confirm.' } },
     },
     { name: 'note', type: 'textarea', label: { vi: 'Ghi chú', en: 'Note' } },
 
@@ -138,7 +186,7 @@ export const ProductImports: CollectionConfig = {
       type: 'array',
       label: { vi: 'Lỗi theo dòng', en: 'Row errors' },
       labels: { singular: { vi: 'Lỗi', en: 'Error' }, plural: { vi: 'Lỗi', en: 'Errors' } },
-      admin: { readOnly: true, condition: (data) => Boolean(data?.rowErrors?.length) },
+      admin: { hidden: true },
       fields: [
         {
           type: 'row',
@@ -154,7 +202,7 @@ export const ProductImports: CollectionConfig = {
       name: 'details',
       type: 'json',
       label: { vi: 'Chi tiết từng dòng', en: 'Row details' },
-      admin: { readOnly: true, condition: (data) => Boolean(data?.details) },
+      admin: { hidden: true },
     },
   ],
   hooks: {
@@ -167,18 +215,19 @@ export const ProductImports: CollectionConfig = {
         const buffer = req.file?.data;
         if (!buffer) throw new APIError('Chưa chọn file Excel (.xlsx).', 400);
         if (!/\.xlsx$/i.test(req.file?.name ?? '')) throw new APIError('Chỉ nhận file Excel .xlsx (tải file mẫu để làm theo).', 400);
-        // Sản phẩm được ghi ngoài transaction của bản ghi này để mỗi dòng độc lập (dòng lỗi không làm hỏng dòng khác).
-        const result = await runProductImport(req.payload, buffer, {
-          mode: (data.mode as ImportMode) || 'upsert',
-          publish: data.publishMode !== 'draft',
-          dryRun: Boolean(data.dryRun),
-          user: req.user,
+        const mode = data.mode === 'create' || data.mode === 'update' ? data.mode : 'upsert';
+        const publishMode = data.publishMode === 'published' ? 'published' : 'draft';
+        const { errors, rows, details, ...rest } = await runProductImport(req.payload, buffer, {
+          mode, publish: publishMode === 'published', dryRun: true, user: req.user,
         });
-        const { errors, ...rest } = result;
         return {
           ...data,
           ...rest,
-          rowErrors: errors.slice(0, 500),
+          mode,
+          publishMode,
+          dryRun: true,
+          details: { rows, results: details },
+          rowErrors: errors,
           importedBy: req.user?.collection === 'users' ? req.user.id : undefined,
         };
       },

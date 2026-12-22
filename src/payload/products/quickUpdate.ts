@@ -12,6 +12,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { APIError, commitTransaction, initTransaction, killTransaction, type Endpoint, type Payload, type PayloadRequest } from 'payload';
 import { computeDerived } from '../../lib/catalog/derived';
+import { refresh } from '../plugins/publicCache';
+import { validateProductPrice } from '../../lib/priceMode';
 import { isAdminUser } from '../access';
 
 /** Field được phép sửa nhanh: chỉ field đơn giản (không song ngữ, không mảng) → ghi thẳng một dòng an toàn. */
@@ -58,6 +60,8 @@ export async function quickUpdateProduct(payload: Payload, req: PayloadRequest, 
   // (1) Bản đang bán: chỉ đổi đúng các field này, giữ nguyên phần còn lại và trạng thái đã xuất bản.
   const main: any = await payload.findByID({ collection: 'products', id, depth: 0, draft: false, overrideAccess: true, req, trash: true } as any);
   const rest = Object.fromEntries(Object.entries(data).filter(([k]) => k !== '_status'));
+  const error = validateProductPrice({ ...main, ...rest });
+  if (error && ('price' in rest || 'salePrice' in rest)) throw new APIError(error,400,undefined,true);
   await payload.db.updateOne({
     collection: 'products',
     id,
@@ -70,6 +74,7 @@ export async function quickUpdateProduct(payload: Payload, req: PayloadRequest, 
     req,
   });
 
+  if (req.payload) refresh(req,'products');
   // (2) Bản nháp dở: áp cùng thay đổi (bỏ vào thùng rác thì không cần), qua Payload để có hook / nhật ký.
   if (!('deletedAt' in data)) await payload.update({ ...common, data, draft: true } as any);
 }

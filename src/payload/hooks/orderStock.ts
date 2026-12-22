@@ -6,6 +6,7 @@
 //     huỷ đơn → hoàn toàn bộ; mở lại đơn đã huỷ → trừ lại (kiểm tra còn hàng); xoá đơn → hoàn phần đơn đang giữ.
 // - Đơn từ website (giỏ hàng) đã trừ kho trong placeOrder và truyền sẵn sổ → hook không trừ lần hai.
 import { APIError, type CollectionAfterDeleteHook, type CollectionBeforeChangeHook } from 'payload';
+import { refresh } from '../plugins/publicCache';
 import { isAdminUser } from '../access';
 import { adjustStock, InsufficientStockError } from '../../lib/checkout/inventory';
 import { validateOrderChange } from '../../lib/orders/status';
@@ -41,6 +42,7 @@ export const orderStatusAndStockBeforeChange: CollectionBeforeChangeHook = async
   try {
     const applied = await adjustStock(req.payload, req, changes);
     data.stockLedger = applyToLedger(ledger, applied);
+    if (applied.length) refresh(req, 'products');
   } catch (err) {
     if (err instanceof InsufficientStockError) throw new APIError(await stockErrorMessage(req, err), 400, undefined, true);
     throw err;
@@ -53,5 +55,6 @@ export const orderStockAfterDelete: CollectionAfterDeleteHook = async ({ doc, re
   const ledger = parseLedger((doc as { stockLedger?: unknown }).stockLedger);
   if (!ledger.length) return doc;
   await adjustStock(req.payload, req, ledger.map((e) => ({ productId: e.productId, variantCode: e.variantCode, delta: -e.qty })));
+  refresh(req, 'products');
   return doc;
 };

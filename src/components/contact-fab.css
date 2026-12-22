@@ -1,0 +1,17 @@
+.fab, .fab .fab-menu, .fab .fab-menu.fab-menu-open, .fab .fab-menu[aria-hidden="true"] .fab-item { pointer-events: none; }
+.fab .fab-main, .fab .fab-menu-open .fab-item { pointer-events: auto; }
+
+body:has(.mnav-wrap, .pf-drawer-wrap, .cart-page .cart-layout, .cart-page .cart-empty) :is(.fab, .cbub) {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  body:has(input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus) .cbub { display: none; }
+  .cbub.is-compact .cbub-main {
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+}

@@ -150,6 +150,7 @@ export const EMAIL_EVENT_OPTIONS = [
 // Trạng thái email (theo webhook Resend). Thứ tự = tiến trình; bounced/complained/failed là trạng thái lỗi.
 export const EMAIL_STATUS_OPTIONS = [
   { value: 'queued', label: { vi: 'Đang chờ gửi', en: 'Queued' } },
+  { value: 'mock', label: { vi: 'Giả lập – chưa gửi', en: 'Mock – not sent' } },
   { value: 'sent', label: { vi: 'Đã gửi', en: 'Sent' } },
   { value: 'delivery_delayed', label: { vi: 'Chậm phát', en: 'Delayed' } },
   { value: 'delivered', label: { vi: 'Đã đến hộp thư', en: 'Delivered' } },

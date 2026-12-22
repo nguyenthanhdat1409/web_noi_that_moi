@@ -26,6 +26,7 @@ const okResult: PlaceOrderResult = { ok: true, orderId: 7, orderNumber: 'LF-2612
 let deps: CheckoutDeps & { placeOrder: ReturnType<typeof vi.fn>; revalidate: ReturnType<typeof vi.fn> };
 beforeEach(() => {
   deps = {
+    getBank: vi.fn(async () => ({ approved: true, bankName: 'VCB', accountName: 'NGUYEN VAN A', accountNumber: '0135792468' })),
     limiter: createRateLimiter({ limit: 5, windowMs: 60_000 }),
     placeOrder: vi.fn(async () => okResult),
     revalidate: vi.fn(),
@@ -35,6 +36,23 @@ beforeEach(() => {
 });
 
 describe('POST /api/checkout', () => {
+  it('từ chối chuyển khoản dù request tự khai tài khoản đã duyệt, không tạo đơn hoặc trừ kho', async () => {
+    deps.getBank = async () => ({ approved: true, bankName: 'VCB', accountName: 'NGUYEN VAN A', accountNumber: '0000 0000 0000 (demo)' });
+    const res = await handleCheckout(req({ ...body, bankAvailable: true, approved: true }), deps);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, code: 'VALIDATION', fields: { paymentMethod: 'payment' } });
+    expect(deps.placeOrder).not.toHaveBeenCalled();
+  });
+
+  it('thiếu cấu hình chặn chuyển khoản, vẫn đặt COD', async () => {
+    deps.getBank = vi.fn(async () => null);
+    expect((await handleCheckout(req(body), deps)).status).toBe(400);
+    deps.placeOrder.mockResolvedValueOnce({ ...okResult, paymentMethod: 'cod' });
+    expect((await handleCheckout(req({ ...body, paymentMethod: 'cod' }), deps)).status).toBe(201);
+    expect(deps.getBank).toHaveBeenCalledOnce();
+    expect(deps.placeOrder).toHaveBeenCalledOnce();
+  });
+
   it('201 + mã đơn; dữ liệu đã chuẩn hoá được chuyển cho placeOrder', async () => {
     const res = await handleCheckout(req({ ...body, phone: '+84 912 345 678' }), deps);
     expect(res.status).toBe(201);

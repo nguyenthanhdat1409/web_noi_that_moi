@@ -1,5 +1,6 @@
 // Logic tính tiền & tồn kho của giỏ hàng – thuần TypeScript, dùng chung cho client (hiển thị) và server
 // (API báo giá / đặt hàng). Server LUÔN tính lại bằng dữ liệu từ Payload, không tin giá client gửi lên.
+import { canBuyDirect, type PriceInput } from '../priceMode';
 import { variantPriceParts } from '../product';
 
 /** Giới hạn mỗi dòng hàng / số dòng trong giỏ (chống spam, đơn nội thất hiếm khi vượt). */
@@ -19,7 +20,7 @@ export type PricingVariant = {
   image?: string;
 };
 
-export type PricingProduct = {
+export type PricingProduct = Omit<PriceInput, 'variants'> & {
   id: string;
   name: string;
   slug: string;
@@ -126,6 +127,8 @@ export function priceLines(inputs: LineInput[], products: Map<string, PricingPro
     if (input.variantCode && !variant) return fail('variant-not-found');
     if (!input.variantCode && product.variants.length > 0) return fail('variant-required');
 
+    if (!canBuyDirect(product)) return fail('no-price');
+    if (product.priceType === 'range' && !(variant?.price && variant.price > 0)) return fail('no-price');
     const { now, was } = unitPriceOf(product, variant);
     if (now === undefined) return fail('no-price');
 

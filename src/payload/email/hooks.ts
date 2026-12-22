@@ -1,5 +1,6 @@
 import type { CollectionAfterChangeHook, PayloadRequest } from 'payload';
 import type { EmailLocale } from '../../emails/types';
+import { approvedBank } from '../../lib/checkout/bankTransfer';
 import {
   adminUrl,
   APPOINTMENT_STATUS,
@@ -202,9 +203,9 @@ export const orderEmails = safe('orders', async ({ doc, previousDoc, operation, 
       const cs = await getEmailSettings(req, locale);
       const [brand, site] = await Promise.all([getBrand(req, locale), getSite(req, locale)]);
       const { subject, intro } = eventText(cs, 'orderCreatedCustomer', locale, vars);
-      const bank = site.bankTransfer;
+      const bank = approvedBank(site.bankTransfer);
       const payment =
-        o.paymentMethod === 'bank-transfer' && bank?.accountNumber
+        o.paymentMethod === 'bank-transfer' && bank
           ? {
               title: t.bankTitle,
               rows: rows([t.bank, bank.bankName], [t.account, bank.accountNumber], [t.accountName, bank.accountName]),

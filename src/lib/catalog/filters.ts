@@ -1,5 +1,6 @@
 // Trạng thái bộ lọc / sắp xếp sản phẩm ⇄ URL query ⇄ điều kiện truy vấn Payload (where + sort).
 // Thuần TypeScript (không import Payload) để test được và dùng chung client / server.
+import { ROOM_SLUGS, type RoomSlug } from '@/data/catalog';
 import { COLOR_VALUES, MATERIAL_VALUES, SIZE_GROUPS, SIZE_VALUES, normalizeQuery } from './facets';
 
 export const SORTS = ['recommended', 'newest', 'price-asc', 'price-desc', 'popular', 'sale'] as const;
@@ -17,6 +18,7 @@ export type Filters = {
   q: string;
   /** Slug danh mục (lọc trong phạm vi trang hiện tại). */
   cats: string[];
+  rooms: RoomSlug[];
   materials: string[];
   colors: string[];
   sizes: string[];
@@ -26,13 +28,14 @@ export type Filters = {
   /** Tình trạng hàng: Có sẵn tại showroom / Mới về / Nhận đặt làm (?avail=new,in-stock). */
   avail: string[];
   /** Chỉ sản phẩm đang có giá khuyến mãi (?sale=1). */
+  contact?: boolean;
   sale: boolean;
   sort: SortKey;
   /** Số trang đã tải (nút "Xem thêm" tăng dần). */
   page: number;
 };
 
-export const EMPTY_FILTERS: Filters = { q: '', cats: [], materials: [], colors: [], sizes: [], inStock: false, avail: [], sale: false, sort: DEFAULT_SORT, page: 1 };
+export const EMPTY_FILTERS: Filters = { q: '', cats: [], rooms: [], materials: [], colors: [], sizes: [], inStock: false, avail: [], sale: false, sort: DEFAULT_SORT, page: 1 };
 
 type ParamSource = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -65,11 +68,13 @@ export function parseFilters(src: ParamSource): Filters {
   return {
     q: (get(src, 'q') ?? '').trim().slice(0, 100),
     cats: list(get(src, 'cat')),
+    rooms: list(get(src, 'room'), ROOM_SLUGS) as RoomSlug[],
     materials: list(get(src, 'mat'), MATERIAL_VALUES),
     colors: list(get(src, 'color'), COLOR_VALUES),
     sizes: list(get(src, 'size'), SIZE_VALUES),
     priceMin,
     priceMax,
+    ...(get(src,'contact') === '1' ? { contact:true, priceMin:undefined, priceMax:undefined } : {}),
     inStock: get(src, 'stock') === '1',
     avail: list(get(src, 'avail'), AVAILABILITY_VALUES),
     sale: get(src, 'sale') === '1',
@@ -83,6 +88,7 @@ export function serializeFilters(f: Filters): string {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
   if (f.cats.length) p.set('cat', f.cats.join(','));
+  if (f.rooms.length) p.set('room', f.rooms.join(','));
   if (f.materials.length) p.set('mat', f.materials.join(','));
   if (f.colors.length) p.set('color', f.colors.join(','));
   if (f.sizes.length) p.set('size', f.sizes.join(','));
@@ -90,6 +96,7 @@ export function serializeFilters(f: Filters): string {
   if (f.priceMax !== undefined) p.set('max', String(f.priceMax));
   if (f.inStock) p.set('stock', '1');
   if (f.avail.length) p.set('avail', f.avail.join(','));
+  if (f.contact) p.set('contact', '1');
   if (f.sale) p.set('sale', '1');
   if (f.sort !== DEFAULT_SORT) p.set('sort', f.sort);
   if (f.page > 1) p.set('page', String(f.page));
@@ -98,7 +105,7 @@ export function serializeFilters(f: Filters): string {
 
 /** Số bộ lọc đang bật (không tính từ khoá, sắp xếp, trang). */
 export const activeFilterCount = (f: Filters) =>
-  f.cats.length + f.materials.length + f.colors.length + f.sizes.length + (f.priceMin !== undefined || f.priceMax !== undefined ? 1 : 0) + (f.inStock ? 1 : 0) + f.avail.length + (f.sale ? 1 : 0);
+  f.cats.length + f.rooms.length + f.materials.length + f.colors.length + f.sizes.length + (f.priceMin !== undefined || f.priceMax !== undefined ? 1 : 0) + (f.inStock ? 1 : 0) + f.avail.length + (f.sale ? 1 : 0) + (f.contact ? 1 : 0);
 
 export const isDefaultQuery = (f: Filters) => serializeFilters({ ...f, page: 1 }) === '';
 
@@ -109,6 +116,11 @@ export const isDefaultQuery = (f: Filters) => serializeFilters({ ...f, page: 1 }
 export type Where = Record<string, unknown>;
 
 export type QueryScope = {
+  /** Trang phòng cố định phạm vi. /san-pham lấy hợp các phòng đã chọn. */
+  room?: RoomSlug;
+  roomCategoryIds?: Partial<Record<RoomSlug, number[]>>;
+  /** Tách điều kiện danh mục suy phòng khi bộ lọc có thể khớp một danh mục khác của cùng sản phẩm. */
+  legacyRoomProductIds?: (string | number)[];
   /** Id danh mục phạm vi trang (đã gồm danh mục con). Rỗng/undefined = toàn bộ sản phẩm. */
   scopeCategoryIds?: (string | number)[];
   /** slug → id các danh mục (đã gồm danh mục con) cho bộ lọc "Danh mục". */
@@ -121,12 +133,28 @@ const lengthRange = (field: string, min: number, max: number | undefined): Where
   and: [{ [field]: { greater_than_equal: min } }, ...(max !== undefined ? [{ [field]: { less_than: max } }] : [])],
 });
 
+export function legacyCategoryIds(f: Filters, scope: QueryScope) {
+  const rooms = scope.room ? [scope.room] : f.rooms;
+  return [...new Set(rooms.flatMap((room) => scope.roomCategoryIds?.[room] ?? []))];
+}
+
 /** Filters → điều kiện `where` cho payload.find({ collection: 'products' }). */
 export function buildProductWhere(f: Filters, scope: QueryScope = {}): Where {
   const and: Where[] = [];
   if (scope.publishedOnly !== false) and.push({ _status: { equals: 'published' } });
 
   if (scope.scopeCategoryIds) and.push({ categories: { in: scope.scopeCategoryIds.length ? scope.scopeCategoryIds : [-1] } });
+
+  const rooms = scope.room ? [scope.room] : f.rooms;
+  if (rooms.length) {
+    const ids = scope.legacyRoomProductIds ?? legacyCategoryIds(f, scope);
+    const fallback = scope.legacyRoomProductIds ? { id: { in: ids } } : { categories: { in: ids } };
+    const direct = { rooms: { in: rooms } };
+    // hasMany trống không có hàng trong bảng nối. Đã chọn bất kỳ phòng nào thì bỏ hẳn suy đoán.
+    and.push(ids.length ? {
+      or: [direct, { and: [{ rooms: { exists: false } }, fallback] }],
+    } : direct);
+  }
 
   const q = normalizeQuery(f.q);
   // Mỗi từ phải khớp ĐẦU một từ trong searchText (lưu dạng " ban an chan xeo ...") → gõ không dấu,
@@ -152,8 +180,15 @@ export function buildProductWhere(f: Filters, scope: QueryScope = {}): Where {
   if (f.priceMax !== undefined) and.push({ priceMin: { less_than_equal: f.priceMax } });
 
   if (f.inStock) and.push({ inStockAny: { equals: true } }, { availability: { in: ['in-stock', 'new'] } });
-  if (f.avail.length) and.push({ availability: { in: f.avail } });
-  if (f.sale) and.push({ or: [{ salePrice: { greater_than: 0 } }, { 'variants.salePrice': { greater_than: 0 } }] });
+  if (f.avail.length) {
+    and.push({ availability: { in: f.avail } });
+    if (!f.inStock && f.avail.some((v) => v !== 'made-to-order')) {
+      const stocked = { inStockAny: { equals: true } };
+      and.push(f.avail.includes('made-to-order') ? { or: [stocked, { availability: { equals: 'made-to-order' } }] } : stocked);
+    }
+  }
+  if (f.contact) and.push({ hasPrice: { equals: false } });
+  if (f.sale) and.push({ onSale: { equals: true } });
 
   return and.length === 1 ? and[0] : { and };
 }

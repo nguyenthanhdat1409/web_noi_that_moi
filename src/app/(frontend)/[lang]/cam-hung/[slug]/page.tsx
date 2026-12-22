@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/Link';
-import { draftMode } from 'next/headers';
+import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import BookingButton from '@/components/BookingButton';
 import CmsImage from '@/components/CmsImage';
@@ -28,7 +28,7 @@ type Props = { params: Promise<{ lang: string; slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   const locale = asLocale(lang);
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const data = await getPostPage(slug, draft, locale);
   if (!data) return { title: getDict(locale).post.notFound, robots: { index: false } };
   const title = data.seo.title || data.post.title;
@@ -46,7 +46,7 @@ export default async function PostPage({ params }: Props) {
   const { lang, slug } = await params;
   const locale = asLocale(lang);
   const t = getDict(locale);
-  const { isEnabled: draft } = await draftMode();
+  const draft = await isDraftPreview();
   const [data, { site }] = await Promise.all([getPostPage(slug, draft, locale), getSiteData(locale)]);
   if (!data) notFound();
   const { post, content, related, more } = data;

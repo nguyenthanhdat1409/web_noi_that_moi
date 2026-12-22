@@ -1,3 +1,5 @@
+import { productFixture } from '@/payload/products/testFixture';
+let fixture: Awaited<ReturnType<typeof productFixture>>;
 // Test tích hợp: lưu sản phẩm có danh mục không được làm mất field song ngữ.
 // Lỗi cũ: hook productDerived truy vấn locale 'all' trên chính req → req.locale bị đổi thành 'all' →
 // tên sản phẩm bị bỏ, mô tả richText ghi vào locale "root" (lỗi DB).
@@ -20,6 +22,7 @@ const rich = (text: string) => ({
 beforeAll(async () => {
   const { getPayload } = await import('payload');
   payload = await getPayload({ config: (await import('@payload-config')).default });
+  fixture = await productFixture(payload, RUN);
   const cat = await payload.create({ collection: 'categories', locale: 'vi', overrideAccess: true, data: { title: `Danh mục ${RUN}`, slug: `dm-${RUN}`.toLowerCase() } as never });
   await payload.update({ collection: 'categories', id: cat.id, locale: 'en', overrideAccess: true, data: { title: `Category ${RUN}` } as never });
   ids.cats.push(cat.id);
@@ -29,6 +32,7 @@ afterAll(async () => {
   if (!payload) return;
   for (const id of ids.products) await payload.delete({ collection: 'products', id, overrideAccess: true, trash: false } as never).catch(() => {});
   for (const id of ids.cats) await payload.delete({ collection: 'categories', id, overrideAccess: true }).catch(() => {});
+  await fixture?.cleanup();
 });
 
 describe('productDerived giữ nguyên locale của thao tác lưu', () => {
@@ -37,7 +41,7 @@ describe('productDerived giữ nguyên locale của thao tác lưu', () => {
       collection: 'products',
       locale: 'vi',
       overrideAccess: true,
-      data: { code: `${RUN}-A`, name: `Ghế ${RUN}`, slug: `ghe-${RUN}`.toLowerCase(), categories: [ids.cats[0]], description: rich('Mô tả tiếng Việt'), _status: 'published' } as never,
+      data: { code: `${RUN}-A`, name: `Ghế ${RUN}`, slug: `ghe-${RUN}`.toLowerCase(), description: rich('Mô tả tiếng Việt'), _status: 'published', ...fixture.fields, categories: [ids.cats[0]] } as never,
     })) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     ids.products.push(p.id);
     const vi = (await payload.findByID({ collection: 'products', id: p.id, locale: 'vi', overrideAccess: true, depth: 0 })) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -49,7 +53,7 @@ describe('productDerived giữ nguyên locale của thao tác lưu', () => {
 
   it('cập nhật bản tiếng Anh không ghi đè bản tiếng Việt', async () => {
     const id = ids.products[0];
-    await payload.update({ collection: 'products', id, locale: 'en', overrideAccess: true, data: { name: `Chair ${RUN}`, categories: [ids.cats[0]], description: rich('English text') } as never });
+    await payload.update({ collection: 'products', id, locale: 'en', overrideAccess: true, data: { name: `Chair ${RUN}`, description: rich('English text') } as never });
     const all = (await payload.findByID({ collection: 'products', id, locale: 'all' as never, overrideAccess: true, depth: 0 })) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(all.name).toEqual({ vi: `Ghế ${RUN}`, en: `Chair ${RUN}` });
     expect(JSON.stringify(all.description.vi)).toContain('Mô tả tiếng Việt');

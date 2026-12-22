@@ -36,6 +36,7 @@ export function toPricingProduct(doc: Doc): PricingProduct {
     name,
     slug: str(doc.slug) || '',
     code: str(doc.code) || '',
+    availability: doc.availability, priceType: doc.priceType, priceFrom: numOrNull(doc.priceFrom), priceTo: numOrNull(doc.priceTo),
     price: numOrNull(doc.price),
     salePrice: numOrNull(doc.salePrice),
     stock: numOrNull(doc.stock),
@@ -60,7 +61,7 @@ export async function loadPricingProducts(payload: Payload, ids: string[], local
     draft: false,
     overrideAccess: true,
     req,
-    select: { name: true, slug: true, code: true, price: true, salePrice: true, stock: true, featuredImage: true, gallery: true, variants: true },
+    select: { name: true, slug: true, code: true, availability: true, priceType: true, priceFrom: true, priceTo: true, price: true, salePrice: true, stock: true, featuredImage: true, gallery: true, variants: true },
   } as any);
   for (const doc of res.docs as Doc[]) map.set(String(doc.id), toPricingProduct(doc));
   return map;

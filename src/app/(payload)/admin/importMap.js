@@ -1,5 +1,9 @@
+import { Checklist as Checklist_10524319dda91210de95caa4fec3a335 } from '../../../payload/components/productEditor/Checklist'
+import { PriceTypeField as PriceTypeField_f36056047a9cb333df70af716ccedf07 } from '../../../payload/components/productEditor/Pricing'
 import { MoneyCell as MoneyCell_4f7cdd0b6b15766c0d4cc6a3d87d3bd3 } from '../../../payload/components/MoneyCell'
-import { MoneyField as MoneyField_d82ec61692a9ae955003a3789b3a52ff } from '../../../payload/components/MoneyField'
+import { ProductMoney as ProductMoney_f36056047a9cb333df70af716ccedf07 } from '../../../payload/components/productEditor/Pricing'
+import { PricePreview as PricePreview_f36056047a9cb333df70af716ccedf07 } from '../../../payload/components/productEditor/Pricing'
+import { CategoryPicker as CategoryPicker_ee55aaea349dacd08f70c4c311e482ec } from '../../../payload/components/productEditor/Categories'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -23,6 +27,8 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { VariantTable as VariantTable_fb99a8b13ee6b47150c6e0bd29579fa8 } from '../../../payload/components/productEditor/Variants'
+import { VariantLabel as VariantLabel_fb99a8b13ee6b47150c6e0bd29579fa8 } from '../../../payload/components/productEditor/Variants'
 import { UserNameCell as UserNameCell_135c795b81639d784016a51e3cc1cb50 } from '../../../payload/components/admin/UserNameCell'
 import { VnDateCell as VnDateCell_a36985dde724612df89abac878415e93 } from '../../../payload/components/admin/VnDateCell'
 import { ProductImportBar as ProductImportBar_d4b7fa36d3e377601789d08cacbdbb97 } from '../../../payload/components/ProductImportHelp'
@@ -30,6 +36,7 @@ import { ProductsListView as ProductsListView_3a223b2f2362bf15ca30d41e8db3ce5a }
 import { ProductImportHelp as ProductImportHelp_d4b7fa36d3e377601789d08cacbdbb97 } from '../../../payload/components/ProductImportHelp'
 import { ParentCategoryCell as ParentCategoryCell_a8a4a291207cd68e6c87569c2674365e } from '../../../payload/components/admin/ParentCategoryCell'
 import { ListColumnLabel as ListColumnLabel_b81851b2e93cab76d4cce90606f72c9d } from '../../../payload/components/admin/ListColumnLabel'
+import { MoneyField as MoneyField_d82ec61692a9ae955003a3789b3a52ff } from '../../../payload/components/MoneyField'
 import { EmailPreview as EmailPreview_99fc2e68671d2f4f6830489e491c5016 } from '../../../payload/components/EmailPreview'
 import { EmailStatusCell as EmailStatusCell_505c807d4f25119cf8c968165500bf8d } from '../../../payload/components/EmailStatusCell'
 import { RedirectToListAfterCreate as RedirectToListAfterCreate_3d6431249b874d7e9109dc9e436270f5 } from '../../../payload/components/admin/RedirectToListAfterCreate'
@@ -52,8 +59,12 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/payload/components/productEditor/Checklist#Checklist": Checklist_10524319dda91210de95caa4fec3a335,
+  "/payload/components/productEditor/Pricing#PriceTypeField": PriceTypeField_f36056047a9cb333df70af716ccedf07,
   "/payload/components/MoneyCell#MoneyCell": MoneyCell_4f7cdd0b6b15766c0d4cc6a3d87d3bd3,
-  "/payload/components/MoneyField#MoneyField": MoneyField_d82ec61692a9ae955003a3789b3a52ff,
+  "/payload/components/productEditor/Pricing#ProductMoney": ProductMoney_f36056047a9cb333df70af716ccedf07,
+  "/payload/components/productEditor/Pricing#PricePreview": PricePreview_f36056047a9cb333df70af716ccedf07,
+  "/payload/components/productEditor/Categories#CategoryPicker": CategoryPicker_ee55aaea349dacd08f70c4c311e482ec,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -77,6 +88,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/payload/components/productEditor/Variants#VariantTable": VariantTable_fb99a8b13ee6b47150c6e0bd29579fa8,
+  "/payload/components/productEditor/Variants#VariantLabel": VariantLabel_fb99a8b13ee6b47150c6e0bd29579fa8,
   "/payload/components/admin/UserNameCell#UserNameCell": UserNameCell_135c795b81639d784016a51e3cc1cb50,
   "/payload/components/admin/VnDateCell#VnDateCell": VnDateCell_a36985dde724612df89abac878415e93,
   "/payload/components/ProductImportHelp#ProductImportBar": ProductImportBar_d4b7fa36d3e377601789d08cacbdbb97,
@@ -84,6 +97,7 @@ export const importMap = {
   "/payload/components/ProductImportHelp#ProductImportHelp": ProductImportHelp_d4b7fa36d3e377601789d08cacbdbb97,
   "/payload/components/admin/ParentCategoryCell#ParentCategoryCell": ParentCategoryCell_a8a4a291207cd68e6c87569c2674365e,
   "/payload/components/admin/ListColumnLabel#ListColumnLabel": ListColumnLabel_b81851b2e93cab76d4cce90606f72c9d,
+  "/payload/components/MoneyField#MoneyField": MoneyField_d82ec61692a9ae955003a3789b3a52ff,
   "/payload/components/EmailPreview#EmailPreview": EmailPreview_99fc2e68671d2f4f6830489e491c5016,
   "/payload/components/EmailStatusCell#EmailStatusCell": EmailStatusCell_505c807d4f25119cf8c968165500bf8d,
   "/payload/components/admin/RedirectToListAfterCreate#RedirectToListAfterCreate": RedirectToListAfterCreate_3d6431249b874d7e9109dc9e436270f5,

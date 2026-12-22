@@ -167,25 +167,12 @@ export interface UserAuthOperations {
  */
 export interface Product {
   id: number;
-  /**
-   * E.g. C815C
-   */
-  code: string;
-  /**
-   * Để trống sẽ tự sinh từ tiêu đề.
-   */
-  slug?: string | null;
   availability: 'in-stock' | 'new' | 'made-to-order';
   featured?: boolean | null;
   /**
    * Shown first when customers pick "Best sellers".
    */
   bestSeller?: boolean | null;
-  sortOrder?: number | null;
-  /**
-   * Increments with web orders; used for "Most popular" sorting.
-   */
-  popularity?: number | null;
   priceMin?: number | null;
   priceMax?: number | null;
   hasPrice?: boolean | null;
@@ -195,14 +182,29 @@ export interface Product {
   searchText?: string | null;
   name: string;
   /**
-   * Empty = "Contact us"
+   * E.g. C815C
+   */
+  code: string;
+  /**
+   * One main image, required for publishing.
+   */
+  featuredImage?: (number | null) | Media;
+  priceType?: ('fixed' | 'range' | 'contact') | null;
+  /**
+   * Enter a positive price unless all variants are priced.
    */
   price?: number | null;
   salePrice?: number | null;
+  priceFrom?: number | null;
+  priceTo?: number | null;
   /**
    * Units available online (products without variants). Empty = unlimited. Web orders deduct automatically.
    */
   stock?: number | null;
+  categories?: (number | Category)[] | null;
+  primaryCategory?: (number | null) | Category;
+  rooms?: ('phong-khach' | 'phong-an' | 'phong-ngu' | 'phong-lam-viec' | 'phong-tho')[] | null;
+  collections?: (number | ProductCollection)[] | null;
   material?: string | null;
   /**
    * Pick one or more – used by website filters.
@@ -271,7 +273,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  featuredImage?: (number | null) | Media;
+  /**
+   * Additional images on the product page.
+   */
   gallery?: (number | Media)[] | null;
   video?: (number | null) | Media;
   videoUrl?: string | null;
@@ -319,9 +323,6 @@ export interface Product {
         lengthCm?: number | null;
         widthCm?: number | null;
         heightCm?: number | null;
-        /**
-         * Empty = "Contact us"
-         */
         price?: number | null;
         salePrice?: number | null;
         image?: (number | null) | Media;
@@ -333,12 +334,19 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  categories?: (number | Category)[] | null;
-  collections?: (number | ProductCollection)[] | null;
   /**
    * Shown on the product page in this order. Empty = suggested automatically (same category, collection, material, similar price; out-of-stock excluded).
    */
   relatedProducts?: (number | Product)[] | null;
+  /**
+   * Để trống sẽ tự sinh từ tên sản phẩm.
+   */
+  slug?: string | null;
+  sortOrder?: number | null;
+  /**
+   * Increments with web orders; used for "Most popular" sorting.
+   */
+  popularity?: number | null;
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -505,7 +513,7 @@ export interface ProductImport {
   mode: 'upsert' | 'create' | 'update';
   publishMode: 'published' | 'draft';
   /**
-   * Preview row errors without writing products.
+   * Save to check, then review and confirm.
    */
   dryRun?: boolean | null;
   note?: string | null;
@@ -1065,7 +1073,7 @@ export interface Order {
   createdAt: string;
 }
 /**
- * Who received which email and whether it was delivered / opened / bounced (updated from Resend webhooks).
+ * Mock emails are only logged. Sent means Resend accepted the request. Delivery is confirmed separately by webhook.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "email-logs".
@@ -1101,6 +1109,7 @@ export interface EmailLog {
       } | null);
   status:
     | 'queued'
+    | 'mock'
     | 'sent'
     | 'delivery_delayed'
     | 'delivered'
@@ -1393,13 +1402,9 @@ export interface PayloadMigration {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
-  code?: T;
-  slug?: T;
   availability?: T;
   featured?: T;
   bestSeller?: T;
-  sortOrder?: T;
-  popularity?: T;
   priceMin?: T;
   priceMax?: T;
   hasPrice?: T;
@@ -1408,9 +1413,18 @@ export interface ProductsSelect<T extends boolean = true> {
   onSale?: T;
   searchText?: T;
   name?: T;
+  code?: T;
+  featuredImage?: T;
+  priceType?: T;
   price?: T;
   salePrice?: T;
+  priceFrom?: T;
+  priceTo?: T;
   stock?: T;
+  categories?: T;
+  primaryCategory?: T;
+  rooms?: T;
+  collections?: T;
   material?: T;
   materials?: T;
   colors?: T;
@@ -1426,7 +1440,6 @@ export interface ProductsSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
-  featuredImage?: T;
   gallery?: T;
   video?: T;
   videoUrl?: T;
@@ -1449,9 +1462,10 @@ export interface ProductsSelect<T extends boolean = true> {
         stock?: T;
         id?: T;
       };
-  categories?: T;
-  collections?: T;
   relatedProducts?: T;
+  slug?: T;
+  sortOrder?: T;
+  popularity?: T;
   seo?:
     | T
     | {
@@ -2210,9 +2224,12 @@ export interface SiteSetting {
     | null;
   hoursText?: string | null;
   /**
-   * Hiển thị cho khách khi đặt hàng chọn chuyển khoản.
+   * ⚠ Chuyển khoản và VietQR bị tắt nếu tài khoản chưa duyệt, thiếu thông tin hoặc có dữ liệu demo. Kiểm tra đúng ngân hàng, số tài khoản và người nhận trước khi duyệt.
    */
   bankTransfer?: {
+    /**
+     * Nhập tên ngắn VietQR, ví dụ Vietcombank, ACB, BIDV, Techcombank hoặc MBBank.
+     */
     bankName?: string | null;
     accountNumber?: string | null;
     accountName?: string | null;
@@ -2220,6 +2237,7 @@ export interface SiteSetting {
      * Có thể dùng {orderNumber} để chèn mã đơn.
      */
     transferNote?: string | null;
+    approved?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2513,6 +2531,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         accountNumber?: T;
         accountName?: T;
         transferNote?: T;
+        approved?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -2746,6 +2765,7 @@ export interface CollectionsWidget {
 export interface TaskSendEmail {
   input: {
     logId: string;
+    mockOnly?: boolean | null;
   };
   output: {
     messageId?: string | null;

@@ -2,6 +2,7 @@ import { revalidatePath } from 'next/cache';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { handleCheckout } from '@/lib/checkout/handler';
+import { getSiteSettings } from '@/lib/cms';
 import { createRateLimiter } from '@/lib/checkout/rateLimit';
 import { placeOrder, TooManyOrdersError } from '@/lib/checkout/server';
 
@@ -14,8 +15,9 @@ const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 export async function POST(request: Request) {
   return handleCheckout(request, {
     limiter,
+    getBank: async (locale) => (await getSiteSettings(locale))?.bankTransfer,
     placeOrder: async (data) => placeOrder(await getPayload({ config }), data),
-    revalidate: (slugs) => slugs.forEach((s) => revalidatePath(`/san-pham/${s}`)),
+    revalidate: () => revalidatePath('/', 'layout'),
     isTooManyOrders: (err) => err instanceof TooManyOrdersError,
     logError: (err) => console.error('[checkout] tạo đơn lỗi', err),
   });

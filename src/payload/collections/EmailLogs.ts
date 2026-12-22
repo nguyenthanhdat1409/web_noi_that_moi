@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { isAdmin, isAdminUser } from '../access';
 import { renderEmail, TEMPLATES, type TemplateName } from '../email/render';
 import { EMAIL_EVENT_OPTIONS, EMAIL_STATUS_OPTIONS } from '../email/events';
+import { emailLogWhere } from '../email/logWhere';
 
 const dt = { date: { pickerAppearance: 'dayAndTime' as const, displayFormat: 'dd/MM/yyyy HH:mm' } };
 
@@ -15,14 +16,33 @@ export const EmailLogs: CollectionConfig = {
     plural: { vi: 'Lịch sử email', en: 'Email logs' },
   },
   defaultSort: '-createdAt',
+  forceSelect: { provider: true },
+  hooks: {
+    // Log cũ có provider=mock nhưng status=sent. Lọc trước khi phân trang và đếm.
+    beforeOperation: [
+      ({ operation, args }) => {
+        if ((operation === 'read' || operation === 'find' || operation === 'count') && 'where' in args && args.where) {
+          args.where = emailLogWhere(args.where);
+        }
+      },
+    ],
+    afterRead: [
+      ({ doc }) => {
+        if (doc.provider !== 'mock') return doc;
+        if ('status' in doc) doc.status = 'mock';
+        if ('sentAt' in doc) doc.sentAt = null;
+        return doc;
+      },
+    ],
+  },
   admin: {
     useAsTitle: 'subject',
     group: { vi: 'Email', en: 'Email' },
-    defaultColumns: ['createdAt', 'to', 'event', 'subject', 'status', 'openCount', 'related'],
+    defaultColumns: ['createdAt', 'to', 'event', 'subject', 'status', 'provider', 'openCount', 'related'],
     listSearchableFields: ['to', 'subject', 'messageId'],
     description: {
-      vi: 'Email đã gửi cho ai, lúc nào, đã đến hộp thư / đã mở / bị bounce. Trạng thái tự cập nhật từ Resend.',
-      en: 'Who received which email and whether it was delivered / opened / bounced (updated from Resend webhooks).',
+      vi: 'Email giả lập chỉ lưu tại đây. “Đã gửi” nghĩa là Resend đã nhận yêu cầu. Webhook xác nhận khi thư đến máy chủ người nhận.',
+      en: 'Mock emails are only logged. Sent means Resend accepted the request. Delivery is confirmed separately by webhook.',
     },
   },
   endpoints: [
@@ -81,12 +101,12 @@ export const EmailLogs: CollectionConfig = {
       type: 'select',
       options: [
         { value: 'resend', label: 'Resend' },
-        { value: 'mock', label: { vi: 'Mock (dev, không gửi thật)', en: 'Mock (dev)' } },
+        { value: 'mock', label: { vi: 'Mock (giả lập)', en: 'Mock' } },
       ],
       label: { vi: 'Kênh gửi', en: 'Provider' },
       admin: { position: 'sidebar' },
     },
-    { name: 'messageId', type: 'text', index: true, label: { vi: 'Mã email (Resend)', en: 'Message ID' }, admin: { position: 'sidebar' } },
+    { name: 'messageId', type: 'text', index: true, label: { vi: 'Mã email', en: 'Message ID' }, admin: { position: 'sidebar' } },
     { name: 'locale', type: 'select', options: ['vi', 'en'], defaultValue: 'vi', label: { vi: 'Ngôn ngữ', en: 'Locale' }, admin: { position: 'sidebar' } },
     { name: 'sentAt', type: 'date', label: { vi: 'Gửi lúc', en: 'Sent at' }, admin: { position: 'sidebar', ...dt } },
     { name: 'deliveredAt', type: 'date', label: { vi: 'Đến hộp thư lúc', en: 'Delivered at' }, admin: { position: 'sidebar', ...dt } },

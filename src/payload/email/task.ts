@@ -28,11 +28,14 @@ const PERMANENT = new Set(['validation_error', 'invalid_from_address', 'invalid_
  * Job "sendEmail": render template React Email → gửi qua Resend (hoặc mock khi dev) → cập nhật lịch sử email.
  * Lỗi tạm thời được Payload Jobs thử lại (tối đa 3 lần, backoff).
  */
-export const sendEmailTask: TaskConfig<{ input: { logId: string }; output: { messageId: string } }> = {
+export const sendEmailTask: TaskConfig<{ input: { logId: string; mockOnly?: boolean | null }; output: { messageId: string } }> = {
   slug: 'sendEmail',
   label: 'Gửi email',
   retries: { attempts: 3, backoff: { type: 'exponential', delay: 30_000 } },
-  inputSchema: [{ name: 'logId', type: 'text', required: true }],
+  inputSchema: [
+    { name: 'logId', type: 'text', required: true },
+    { name: 'mockOnly', type: 'checkbox' },
+  ],
   outputSchema: [{ name: 'messageId', type: 'text' }],
   handler: async ({ input, req }) => {
     const { payload } = req;
@@ -58,10 +61,10 @@ export const sendEmailTask: TaskConfig<{ input: { logId: string }; output: { mes
 
     const from = log.from || emailEnv.defaultFrom;
 
-    if (isMockEmail()) {
+    if (input.mockOnly || isMockEmail()) {
       const messageId = `mock_${randomUUID()}`;
       payload.logger.info(`[email:mock] ${log.event} → ${log.to} | ${log.subject} (xem nội dung trong admin › Lịch sử email #${log.id})`);
-      await update({ status: 'sent', provider: 'mock', messageId, html, attempts, sentAt: new Date().toISOString(), error: null });
+      await update({ status: 'mock', provider: 'mock', messageId, html, attempts, sentAt: null, error: null });
       return { output: { messageId } };
     }
 

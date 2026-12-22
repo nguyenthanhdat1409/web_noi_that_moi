@@ -53,7 +53,8 @@ import {
   type Status,
   type StylesData,
 } from '@/data/home';
-import { STATUS_LABEL, dimsText, discountPct, priceParts, vnd, type CardProduct } from './product';
+import { canBuyDirect } from './priceMode';
+import { STATUS_LABEL, dimsText, discountPct, displayPrice, isSoldOut, vnd, type CardProduct } from './product';
 
 type Doc = Record<string, any>;
 export type Locale = 'vi' | 'en';
@@ -198,41 +199,21 @@ const linkOf = (g: unknown, def: LinkData | null): LinkData | null => {
 
 const STATUS: Record<string, Status> = STATUS_LABEL;
 
-/**
- * Giá hiển thị trên thẻ: giá đang bán (khuyến mãi nếu có) + giá gốc bị gạch.
- * Sản phẩm không có giá nhưng biến thể có giá → lấy giá thấp nhất của biến thể ("Giá từ").
- */
-function productPrice(p: Doc): { price?: string; oldPrice?: string; priceFrom?: boolean; discount?: number } {
-  const base = priceParts(p.price, p.salePrice);
-  const variantNows = arr(p.variants)
-    .map((v) => priceParts(v.price, v.salePrice).now)
-    .filter((v): v is number => v !== undefined);
-  if (base.now === undefined && variantNows.length) {
-    const min = Math.min(...variantNows);
-    return { price: vnd(min), priceFrom: new Set(variantNows).size > 1 };
-  }
-  if (base.now === undefined) return {};
-  const priceFrom = variantNows.some((v) => v < base.now!);
-  return {
-    price: vnd(priceFrom ? Math.min(base.now, ...variantNows) : base.now),
-    ...(base.was !== undefined && !priceFrom ? { oldPrice: vnd(base.was) } : {}),
-    ...(!priceFrom && discountPct(base.now, base.was) ? { discount: discountPct(base.now, base.was) } : {}),
-    ...(priceFrom ? { priceFrom } : {}),
-  };
-}
 const productHref = (p: Doc) => (s(p.slug) ? `/san-pham/${p.slug}` : '/san-pham');
 
 export function mapProductCard(p: Doc): CardProduct | null {
   const name = s(p.name);
   if (!name) return null;
   const availability = STATUS[p.availability as string] ? (p.availability as string) : 'in-stock';
+  const { price, now, was } = displayPrice(p);
+  const soldOut = isSoldOut(p);
   return {
     id: String(p.id),
     name,
     code: s(p.code) || '',
     material: s(p.material) || '',
     status: STATUS[availability],
-    availability,
+    availability: soldOut ? 'sold-out' : availability,
     // Chỉ dùng "Ảnh đại diện" admin đã chọn cho đúng sản phẩm này; trống → ô trống (không lấy ảnh khác thay).
     img: mediaUrl(p.featuredImage),
     alt: mediaAlt(p.featuredImage) || name,
@@ -241,9 +222,10 @@ export function mapProductCard(p: Doc): CardProduct | null {
       return pos ? { imgPos: pos } : {};
     })(),
     href: productHref(p),
-    ...productPrice(p),
-    // Chỉ khi truy vấn có chọn inStockAny; "Nhận đặt làm" không tính là hết hàng.
-    ...(p.inStockAny === false && availability !== 'made-to-order' ? { soldOut: true } : {}),
+    ...(price ? { price } : {}),
+    ...(was !== undefined ? { oldPrice: vnd(was), discount: discountPct(now, was) } : {}),
+    canBuyDirect: canBuyDirect(p),
+    soldOut,
     // Nhiều phiên bản (kích thước / màu / gỗ) → chọn ở trang chi tiết, không thêm giỏ từ danh sách (bug sheet STT 46).
     ...(arr(p.variants).length > 1 ? { hasOptions: true } : {}),
     ...(dimsText(p.lengthCm, p.widthCm, p.heightCm) ? { dims: dimsText(p.lengthCm, p.widthCm, p.heightCm) } : {}),

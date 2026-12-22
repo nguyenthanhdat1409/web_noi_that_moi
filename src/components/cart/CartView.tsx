@@ -1,30 +1,67 @@
 'use client';
+import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/Link';
 import { formatVnd } from '@/lib/cart/i18n';
 import Icon from '../Icon';
 import CartLineItem from './CartLineItem';
 import { useCart, useCartQuote, type QuoteState } from './CartProvider';
+import './cart-checkout.css';
 
 /** Khung tóm tắt tiền (trang giỏ hàng + thanh toán). */
-export function CartSummary({ quote, children }: { quote: QuoteState; children?: React.ReactNode }) {
-  const { totals, t, locale } = useCart();
+export function CartSummary({ quote, items, children }: { quote: QuoteState; items?: React.ReactNode; children: React.ReactNode }) {
+  const { totals, t, locale, cart } = useCart();
   const shown = quote.totals ?? totals;
+  const [open, setOpen] = useState(false);
+  const hasError = quote.error || cart.lines.some((l) => l.error);
+  const expanded = open || hasError;
+  const bar = useRef<HTMLDivElement>(null);
+
+  // iOS và Android có thể chỉ thu nhỏ visual viewport khi mở bàn phím.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const position = () => {
+      const offset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      bar.current?.style.setProperty('--keyboard', viewport.scale === 1 ? `${offset}px` : '0px');
+    };
+    position();
+    viewport.addEventListener('resize', position);
+    viewport.addEventListener('scroll', position);
+    return () => {
+      viewport.removeEventListener('resize', position);
+      viewport.removeEventListener('scroll', position);
+    };
+  }, []);
+
   return (
-    <div className="csum">
-      <div className="cart-row"><span>{t.subtotal}</span><span>{formatVnd(shown.subtotal, locale)}</span></div>
-      <div className="cart-row"><span>{t.shipping}</span><span className="muted small csum-ship">{t.shippingNote}</span></div>
-      <div className="cart-row cart-row-total">
-        <span>{t.total}</span>
-        <b className="cart-amount">{formatVnd(shown.total, locale)}</b>
+    <aside className="cart-aside">
+      <button type="button" className="cart-toggle" aria-expanded={expanded} aria-controls="cart-details" disabled={hasError}
+        onClick={() => setOpen(!open)}>
+        {t.orderSummary} ({shown.itemCount}) <Icon name="down" size={18} />
+      </button>
+      <div id="cart-details" className="cart-details">
+        {items}
+        <div className="csum">
+          <div className="cart-row"><span>{t.subtotal}</span><span>{formatVnd(shown.subtotal, locale)}</span></div>
+          <div className="cart-row"><span>{t.shipping}</span><span className="muted small csum-ship">{t.shippingNote}</span></div>
+          <div className="cart-row cart-row-total">
+            <span>{t.total}</span>
+            <b className="cart-amount">{formatVnd(shown.total, locale)}</b>
+          </div>
+          {quote.loading && <p className="csum-status muted xsmall" aria-live="polite"><span className="spinner" aria-hidden="true" /> {t.refreshing}</p>}
+          {quote.error && (
+            <p className="csum-status form-error xsmall" role="alert">
+              {t.errors.NETWORK} <button type="button" className="link-btn" onClick={quote.retry}>{t.retry}</button>
+            </p>
+          )}
+          <p className="muted xsmall csum-note">{items ? t.agree : t.vatNote}</p>
+        </div>
       </div>
-      {quote.loading && <p className="csum-status muted xsmall" aria-live="polite"><span className="spinner" aria-hidden="true" /> {t.refreshing}</p>}
-      {quote.error && (
-        <p className="csum-status form-error xsmall" role="alert">
-          {t.errors.NETWORK} <button type="button" className="link-btn" onClick={quote.retry}>{t.retry}</button>
-        </p>
-      )}
-      {children}
-    </div>
+      <div className="cart-action" ref={bar}>
+        <span className="cart-action-total small">{t.total}<b>{formatVnd(shown.total, locale)}</b></span>
+        {children}
+      </div>
+    </aside>
   );
 }
 
@@ -69,16 +106,13 @@ export default function CartView() {
         </ul>
         <Link href="/san-pham" className="link-more small cart-continue">← {t.continueShopping}</Link>
       </div>
-      <aside className="cart-aside">
-        <CartSummary quote={quote}>
-          {blocked ? (
-            <button type="button" className="btn btn-wood btn-block" disabled>{t.checkout}</button>
-          ) : (
-            <Link href="/thanh-toan" className="btn btn-wood btn-block">{t.checkout}</Link>
-          )}
-          <p className="muted xsmall csum-note">{t.vatNote}</p>
-        </CartSummary>
-      </aside>
+      <CartSummary quote={quote}>
+        {blocked ? (
+          <button type="button" className="btn btn-wood btn-block" disabled>{t.checkout}</button>
+        ) : (
+          <Link href="/thanh-toan" className="btn btn-wood btn-block">{t.checkout}</Link>
+        )}
+      </CartSummary>
     </div>
   );
 }

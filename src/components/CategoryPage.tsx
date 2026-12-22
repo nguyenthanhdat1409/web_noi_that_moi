@@ -32,7 +32,7 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
 /**
  * Trang phòng (dùng chung cho 5 phòng): ảnh hero toàn chiều ngang (ảnh phòng trong src/data/menu.ts – cùng nguồn
  * với menu & trang chủ) + H1 + 1 câu mô tả → hàng chọn nhanh theo loại + lưới có bộ lọc / sắp xếp → Zalo + đặt lịch.
- * Sản phẩm của phòng = sản phẩm thuộc các danh mục loại của phòng (scope = slug phòng).
+ * Sản phẩm thuộc phòng đã chọn, hoặc suy từ danh mục nếu chưa chọn phòng.
  * Phòng có < 6 sản phẩm: thêm khối "Gợi ý phối cùng" = sản phẩm bán chạy ở danh mục khác (không trùng món trong phòng),
  * cùng kiểu thẻ; không có dữ liệu → không hiện khối (bug sheet STT 46 A3).
  */

@@ -8,13 +8,12 @@ import { useLocale, useT } from './i18n/LocaleProvider';
 import QuickAdd from './cart/QuickAdd';
 import WishlistHeart from './wishlist/WishlistHeart';
 
-/** Giá trên thẻ: "Giá từ" + giá bán đậm, giá gốc gạch ngang; không có giá → "Liên hệ". */
+/** Giá trên thẻ: giá bán hoặc khoảng giá, giá gốc gạch ngang; không có giá → "Liên hệ". */
 export function CardPrice({ p }: { p: CardProduct }) {
   const t = useT().common;
   if (!p.price) return <b className="price-contact">{t.contactPrice}</b>;
   return (
     <span className="price">
-      {p.priceFrom && <span className="muted xsmall">{t.priceFrom} </span>}
       <b>{p.price}</b>
       {p.oldPrice && <s className="price-old muted xsmall">{p.oldPrice}</s>}
       {p.discount && <span className="price-off">-{p.discount}%</span>}
@@ -81,7 +80,7 @@ export default function ProductCell({
       <div className="pcell-foot">
         <CardPrice p={p} />
         {/* Chỉ sản phẩm từ CMS (id số), có giá, KHÔNG có tuỳ chọn mới thêm giỏ ngay; có tuỳ chọn → bấm thẻ để chọn. */}
-        {p.price && fromCms && !soldOut && !('hasOptions' in p && p.hasOptions) && <QuickAdd productId={p.id} name={p.name} />}
+        {p.price && fromCms && 'canBuyDirect' in p && p.canBuyDirect && !soldOut && !('hasOptions' in p && p.hasOptions) && <QuickAdd productId={p.id} name={p.name} />}
       </div>
       {soldOut && fromCms && <p className="pcell-soldnote xsmall muted">{t.common.soldOutNote}</p>}
     </article>

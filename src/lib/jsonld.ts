@@ -2,7 +2,8 @@ import { HOURS, SITE, type Hours, type Site } from '@/data/site';
 import { openingHoursSpec } from './hours';
 import type { Locale } from './i18n/config';
 import { localizePath } from './i18n/routing';
-import { priceParts, type ProductDetailView } from './product';
+import { priceBounds } from './priceMode';
+import { isSoldOut, type ProductDetailView } from './product';
 
 /** "0902317767" → "+84902317767". */
 export const intlPhone = (phone: string) => {
@@ -85,18 +86,14 @@ const AVAIL_SCHEMA: Record<string, string> = {
 /** JSON-LD Product cho trang chi tiết sản phẩm (có Offer khi có giá; nhiều biến thể có giá → AggregateOffer). */
 export function productJsonLd(p: ProductDetailView, site: Site = SITE, description?: string, locale: Locale = 'vi') {
   const url = absUrl(site, localizePath(`/san-pham/${p.slug}`, locale));
-  const availability = AVAIL_SCHEMA[p.status] ?? 'https://schema.org/InStock';
+  const availability = isSoldOut(p) ? 'https://schema.org/OutOfStock' : AVAIL_SCHEMA[p.status] ?? 'https://schema.org/InStock';
   const seller = { '@type': 'FurnitureStore', name: site.name, url: site.url };
-  const base = priceParts(p.price, p.salePrice).now;
-  const variantPrices = p.variants
-    .map((v) => priceParts(v.price ?? p.price, v.price !== undefined ? v.salePrice : v.salePrice ?? p.salePrice).now)
-    .filter((x): x is number => x !== undefined);
-  const prices = [...(base !== undefined ? [base] : []), ...variantPrices];
-  const offers = !prices.length
+  const { min, max } = priceBounds(p);
+  const offers = min === undefined
     ? undefined
-    : new Set(prices).size > 1
-      ? { '@type': 'AggregateOffer', priceCurrency: 'VND', lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: Math.max(p.variants.length, 1), availability, url, seller }
-      : { '@type': 'Offer', priceCurrency: 'VND', price: prices[0], availability, url, seller, itemCondition: 'https://schema.org/NewCondition' };
+    : max !== undefined && max > min
+      ? { '@type': 'AggregateOffer', priceCurrency: 'VND', lowPrice: min, highPrice: max, ...(p.variants.length ? { offerCount: p.variants.length } : {}), availability, url, seller }
+      : { '@type': 'Offer', priceCurrency: 'VND', price: min, availability, url, seller, itemCondition: 'https://schema.org/NewCondition' };
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',

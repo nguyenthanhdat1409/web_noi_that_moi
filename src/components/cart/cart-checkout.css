@@ -1,0 +1,54 @@
+.cart-page .co-item-thumb { position: relative; flex: none; }
+.cart-page .co-item-info { overflow-wrap: anywhere; }
+.cart-page .cart-toggle, .cart-page .cart-action-total { display: none; }
+.cart-page .cart-details { display: grid; gap: 16px; }
+
+@media (max-width: 767px) {
+  .cart-page:has(.cart-action) { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .cart-page .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .cart-page .cart-aside { order: -1; gap: 10px; }
+  .cart-page .cart-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+  }
+  .cart-page .cart-toggle[aria-expanded="false"] + .cart-details { display: none; }
+  .cart-page .cart-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .cart-page .co-summary { padding: 6px 14px; }
+  .cart-page .co-summary-head { justify-content: flex-end; }
+  .cart-page .co-summary-head .co-legend { display: none; }
+  .cart-page .cart-action {
+    position: fixed;
+    z-index: 35;
+    inset: auto 0 var(--keyboard, 0px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px rgba(35, 28, 23, .08);
+  }
+  .cart-page .cart-action-total { display: grid; }
+  .cart-page .cart-action-total b { color: var(--wood-brown); font-size: 17px; }
+  .cart-page .cart-action .btn { margin: 0; padding-inline: 8px; font-size: 15px; }
+  .cart-page :is(button, .btn, .link-more) { min-height: 44px; }
+  .cart-page .link-more { display: inline-flex; align-items: center; }
+  .cart-page .qty-sm { height: 46px; }
+  .cart-page :is(.qty-btn, .cline-remove) { min-width: 44px; }
+  .cart-page .cline-bottom { flex-wrap: wrap; }
+  .cart-page .cline-price { margin-left: auto; }
+  .cart-page :is(.co-field input, .co-field textarea, .qty-input) {
+    font-size: 16px;
+    scroll-margin-block: 100px;
+  }
+}

@@ -3,9 +3,8 @@ import type { Field } from 'payload';
 // Tạo URL xem trước (route /api/preview do frontend xử lý).
 export const previewUrl = (path: string, locale?: string): string => {
   const base = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000';
-  const secret = process.env.PAYLOAD_PREVIEW_SECRET || '';
   const loc = locale && locale !== 'vi' ? `&locale=${encodeURIComponent(locale)}` : '';
-  return `${base}/api/preview?secret=${encodeURIComponent(secret)}&path=${encodeURIComponent(path)}${loc}`;
+  return `${base}/api/preview?path=${encodeURIComponent(path)}${loc}`;
 };
 
 // Liên kết: nhãn (đa ngôn ngữ) + đường dẫn + mở tab mới.
