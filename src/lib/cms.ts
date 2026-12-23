@@ -6,6 +6,7 @@
 import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
+import { DEFAULT_WARRANTY_MONTHS, warrantyMonths } from './warranty';
 import { mapsLinks } from './maps';
 import { roomImagesFor, slotImage } from './roomImages';
 import { PRODUCT_GROUPS } from '@/data/catalog';
@@ -257,6 +258,7 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
     return heading && caption ? [{ number: heading, label: caption }] : [];
   });
   if (highlights.length === 3) site.aboutHighlights = highlights;
+  site.warrantyMonths = warrantyMonths(doc?.warrantyMonths) ?? DEFAULT_WARRANTY_MONTHS;
   site.foundingYear = n(doc?.foundingYear) ?? null;
   site.geo = { lat: n(doc?.geo?.lat) ?? SITE.geo.lat, lng: n(doc?.geo?.lng) ?? SITE.geo.lng };
   // Link Google Maps luôn tính từ tên + địa chỉ (đúng địa điểm doanh nghiệp trên Google), xem src/lib/maps.ts.

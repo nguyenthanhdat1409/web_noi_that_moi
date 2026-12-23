@@ -67,7 +67,7 @@ export default function OrderSuccess({ code, bank: settings }: { code: string; b
 
   const isBank = order?.paymentMethod === 'bank-transfer' && (!code || code === order.orderNumber);
   const bank = approvedBank(settings);
-  const qr = isBank && order ? vietQrUrl(bank, orderNumber, order.total) : null;
+  const qr = isBank && order && order.shippingFee !== null ? vietQrUrl(bank, orderNumber, order.total) : null;
   const guide = bank?.transferNote ? bank.transferNote.replace(/\{orderNumber\}/g, orderNumber) : '';
 
   return (
@@ -102,7 +102,7 @@ export default function OrderSuccess({ code, bank: settings }: { code: string; b
               {guide && <p className="muted small success-guide">{guide}</p>}
             </>
           ) : (
-            <p className="muted small">{t.bankFallback}</p>
+            <p className="muted small">{order?.shippingFee === null ? t.callForFee : t.bankFallback}</p>
           )}
         </div>
       )}
@@ -120,7 +120,10 @@ export default function OrderSuccess({ code, bank: settings }: { code: string; b
               </li>
             ))}
           </ul>
-          <div className="cart-row cart-row-total"><span>{t.total}</span><b className="cart-amount">{formatVnd(order.total, locale)}</b></div>
+          {order.shippingFee !== undefined && <div className="cart-row"><span>{t.shipping}</span>
+            <span>{order.shippingFee === null ? t.callForFee : order.shippingFee === 0 ? t.freeDelivery : formatVnd(order.shippingFee, locale)}</span>
+          </div>}
+          <div className="cart-row cart-row-total"><span>{order.shippingFee === null ? t.subtotal : t.total}</span><b className="cart-amount">{formatVnd(order.total, locale)}</b></div>
         </div>
       )}
 

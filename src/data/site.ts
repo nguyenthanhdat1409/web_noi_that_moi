@@ -9,6 +9,7 @@ export const SITE = {
   name: "Linh's Furniture",
   url: 'https://linhfurniture.com',
   aboutHighlights: undefined as { number: string; label: string }[] | undefined,
+  warrantyMonths: null as number | null,
   foundingYear: null as number | null,
   company: 'Công ty TNHH Một Thành Viên Đồ Gỗ Linh',
   taxId: '0319174441',

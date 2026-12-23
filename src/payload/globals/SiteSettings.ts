@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { warrantyMonths } from '../../lib/warranty';
 import { approvedBank } from '../../lib/checkout/bankTransfer';
 import { anyone, isAdmin } from '../access';
 import { auditGlobalAfterChange } from '../hooks/auditLog';
@@ -28,6 +29,18 @@ export const SiteSettings: GlobalConfig = {
           label: { vi: 'Doanh nghiệp', en: 'Business' },
           fields: [
             { name: 'name', type: 'text', required: true, label: { vi: 'Tên thương hiệu', en: 'Brand name' } },
+            {
+              name: 'warrantyMonths', type: 'number', min: 1,
+              label: { vi: 'Thời hạn bảo hành (tháng)', en: 'Warranty period (months)' },
+              validate: (value: unknown) => value == null || value === '' || warrantyMonths(value) !== null || 'Nhập số tháng nguyên dương hoặc để trống.',
+              admin: {
+                step: 1,
+                description: {
+                  vi: 'Để trống dùng thời hạn mặc định 12 tháng. Dùng {{warrantyMonths}} tháng trên trang chính sách bảo hành.',
+                  en: 'Leave blank for the default 12 months. Use {{warrantyMonths}} months on the warranty policy page.',
+                },
+              },
+            },
             { name: 'foundingYear', type: 'number', min: 1800, max: new Date().getFullYear(), admin: { step: 1 }, label: { vi: 'Năm thành lập', en: 'Year founded' } },
             {
               name: 'aboutHighlights', type: 'array', maxRows: 3,

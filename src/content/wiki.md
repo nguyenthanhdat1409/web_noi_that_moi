@@ -238,6 +238,10 @@ Admin vào **Sản phẩm › Nhập từ Excel**. Có thể mở nhanh bằng n
 
 **Nội dung › Khách hàng nói gì** dùng để nhập đánh giá có nguồn. Nhập tên hiển thị, lời khách và liên kết đánh giá Google Maps. Đọc lại nguồn rồi đánh dấu **Đã đối chiếu nguồn và duyệt đăng**. Chỉ thêm ảnh công trình khi khách đã đồng ý đăng ảnh. Chọn sản phẩm liên quan để hiện đánh giá trên trang sản phẩm đó, hoặc để trống nếu chỉ dùng ở trang chủ.
 
+**Cấu hình web › Giao hàng & lắp đặt** cho phép đổi phí theo tỉnh, thành và quận, huyện. Đặt vùng ưu tiên ở trên. Dòng đầu tiên khớp địa chỉ sẽ thay quy tắc mặc định. Nhập 0 khi giao miễn phí, để trống phí khi showroom cần gọi báo giá. Nếu có ngưỡng miễn phí, đơn đạt ngưỡng sẽ được miễn phí. Kiểm tra lại thông báo trên web và chính sách giao hàng khi đổi phí.
+
+**Thông tin showroom › Thời hạn bảo hành (tháng)** chỉ nhập khi cửa hàng đã chốt thời hạn chung. Trong trang bảo hành, dùng `{{warrantyMonths}} tháng` cho tiếng Việt và `{{warrantyMonths}} months` cho tiếng Anh để hiển thị theo cấu hình. Kiểm tra cả hai bản trước khi đăng.
+
 ### B8. Bản nháp, xem trước, phiên bản, thùng rác
 
 - **Lưu bản nháp** để làm tiếp. Nếu đã có bản đăng, khách vẫn xem bản đã đăng cho tới khi bạn cập nhật hoặc gỡ xuống. Với sản phẩm mới, nhập tên và mã trước khi trông chờ tự lưu.

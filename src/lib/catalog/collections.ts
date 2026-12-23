@@ -43,7 +43,7 @@ function descriptionFor(d: Doc, locale: Locale): string | undefined {
 
 const summary = (d: Doc, locale: Locale): CollectionSummary => ({
   slug: String(d.slug),
-  title: str(d.title) || String(d.slug),
+  title: str(d.title) || (locale === 'en' ? 'Translation pending' : String(d.slug)),
   kicker: str(d.kicker) || '',
   img: mediaUrl(d.coverImage, 'large'),
   alt: mediaAlt(d.coverImage) || str(d.title) || '',
@@ -76,7 +76,7 @@ export const getCollections = cache(async (locale: Locale = 'vi'): Promise<Colle
     const res = await payload.find({
       collection: 'product-collections' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
       limit: 0,
       pagination: false,
@@ -101,7 +101,7 @@ export const getCollectionPage = cache(async (slug: string, locale: Locale = 'vi
     const res = await payload.find({
       collection: 'product-collections' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       draft,
       overrideAccess: draft,
       depth: 1,

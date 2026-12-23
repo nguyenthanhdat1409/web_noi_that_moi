@@ -190,7 +190,7 @@ const specRows = (p: DemoProduct) => [
   { label: 'Kích thước', value: p.size },
   { label: 'Chất liệu', value: p.material },
   { label: 'Hoàn thiện', value: p.finish },
-  { label: 'Bảo hành', value: p.warranty ?? '5 năm kết cấu gỗ, 12 tháng bề mặt' },
+  ...(p.warranty ? [{ label: 'Bảo hành', value: p.warranty }] : []),
   { label: 'Thời gian đặt làm', value: p.leadTime ?? LEAD_TIME[p.availability] },
 ];
 

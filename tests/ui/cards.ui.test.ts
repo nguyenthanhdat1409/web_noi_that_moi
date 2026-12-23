@@ -12,16 +12,16 @@ describe('Thẻ sản phẩm', () => {
     expect(s['border-bottom-right-radius']).toBe('0px');
     await p.close();
   });
-  it('/san-pham: nút yêu thích 32px, không nền, không viền, icon 16px', async () => {
+  it('/san-pham: nút yêu thích 44px, không nền, không viền, icon 20px', async () => {
     const p = await openPage('/san-pham');
     const s = await css(p, '.pcell-top .heart', ['background-color', 'box-shadow', 'border-top-width']);
     expect(s['background-color']).toBe('rgba(0, 0, 0, 0)');
     expect(s['box-shadow']).toBe('none');
     const b = await box(p, '.pcell-top .heart');
-    expect(Math.round(b.width)).toBe(32);
-    expect(Math.round(b.height)).toBe(32);
+    expect(Math.round(b.width)).toBe(44);
+    expect(Math.round(b.height)).toBe(44);
     const i = await box(p, '.pcell-top .heart svg');
-    expect(Math.round(i.width)).toBe(16);
+    expect(Math.round(i.width)).toBe(20);
     await p.close();
   });
   it('trang chủ: mọi ảnh thẻ sản phẩm không bo góc (390px)', async () => {

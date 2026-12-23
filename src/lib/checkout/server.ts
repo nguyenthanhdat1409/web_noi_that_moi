@@ -4,6 +4,7 @@ import { commitTransaction, createLocalReq, initTransaction, killTransaction, ty
 import { mediaUrl, type Locale } from '../cms';
 import { computeTotals, priceLines, type CartTotals, type LineInput, type PricedLine, type PricingProduct, type PricingVariant } from '../cart/pricing';
 import { deductStock, InsufficientStockError, lockProducts, type StockDeduction } from './inventory';
+import { shippingFee, shippingZones, type Zone } from './shipping';
 import type { CheckoutData } from './schema';
 import { checkoutLead } from '../orders/checkoutLead';
 import { applyToLedger, type StockChange } from '../orders/stock';
@@ -68,12 +69,17 @@ export async function loadPricingProducts(payload: Payload, ids: string[], local
   return map;
 }
 
-export type Quote = { lines: PricedLine[]; totals: CartTotals };
+async function loadZones(payload: Payload, req?: PayloadRequest) {
+  const config = await payload.findGlobal({ slug: 'shipping', depth: 0, overrideAccess: true, req });
+  return shippingZones(config);
+}
+
+export type Quote = { zones?: Zone[]; lines: PricedLine[]; totals: CartTotals };
 
 export async function quoteCart(payload: Payload, lines: LineInput[], locale: Locale): Promise<Quote> {
   const products = await loadPricingProducts(payload, lines.map((l) => l.productId), locale);
   const priced = priceLines(lines, products);
-  return { lines: priced, totals: computeTotals(priced) };
+  return { lines: priced, totals: computeTotals(priced), zones: await loadZones(payload) };
 }
 
 // ---------------------------------------------------------------------------
@@ -81,7 +87,7 @@ export async function quoteCart(payload: Payload, lines: LineInput[], locale: Lo
 // ---------------------------------------------------------------------------
 
 export type PlaceOrderResult =
-  | { ok: true; orderId: number | string; orderNumber: string; total: number; paymentMethod: string; duplicate: boolean; slugs: string[] }
+  | { ok: true; shippingFee?: number | null; orderId: number | string; orderNumber: string; total: number; paymentMethod: string; duplicate: boolean; slugs: string[] }
   | { ok: false; code: 'INVALID_LINES' | 'PRICE_CHANGED'; quote: Quote };
 
 export class TooManyOrdersError extends Error {
@@ -114,6 +120,7 @@ const isUniqueViolation = (err: unknown) => {
 const duplicateResult = (doc: Doc): PlaceOrderResult => ({
   ok: true,
   orderId: doc.id,
+  shippingFee: doc.shippingFee ?? null,
   orderNumber: String(doc.orderNumber),
   total: Number(doc.total) || 0,
   paymentMethod: String(doc.paymentMethod),
@@ -153,14 +160,16 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
 
     const products = await loadPricingProducts(payload, data.lines.map((l) => l.productId), data.locale, req);
     const priced = priceLines(data.lines, products);
-    const totals = computeTotals(priced);
+    const zones = data.destination ? await loadZones(payload, req) : [];
+    const fee = data.destination ? shippingFee(zones, data.destination, computeTotals(priced).subtotal) : null;
+    const totals = computeTotals(priced, fee ?? 0);
     const quote = { lines: priced, totals };
 
     if (priced.some((l) => l.error)) {
       if (started) await killTransaction(req);
       return { ok: false, code: 'INVALID_LINES', quote };
     }
-    if (totals.total !== data.expectedTotal) {
+    if (totals.total !== data.expectedTotal || (data.expectedShippingFee !== undefined && fee !== data.expectedShippingFee)) {
       if (started) await killTransaction(req);
       return { ok: false, code: 'PRICE_CHANGED', quote };
     }
@@ -212,7 +221,7 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
           quantity: l.qty,
           unitPrice: l.unitPrice,
         })),
-        shippingFee: 0,
+        shippingFee: fee,
         discount: 0,
         stockLedger: applyToLedger([], applied),
         ...(data.note ? { notes: data.note } : {}),
@@ -223,6 +232,7 @@ export async function placeOrder(payload: Payload, data: CheckoutData): Promise<
     return {
       ok: true,
       orderId: order.id,
+      shippingFee: fee,
       orderNumber: String(order.orderNumber),
       total: Number(order.total) || totals.total,
       paymentMethod: data.paymentMethod,

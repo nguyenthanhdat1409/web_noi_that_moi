@@ -1,3 +1,4 @@
+import { warrantySpecs } from '@/lib/warranty';
 import CustomerReviews from '@/components/CustomerReviews';
 import type { Metadata } from 'next';
 import Link from '@/components/i18n/Link';
@@ -56,7 +57,7 @@ export default async function ProductPage({ params }: Props) {
           <span className="muted"> / {view.name}</span>
         </nav>
 
-        <ProductDetail key={view.id} p={view} specs={data.specs} site={{ zalo: site.zalo, phone: site.phone, phoneDisplay: site.phoneDisplay }}>
+        <ProductDetail key={view.id} p={view} specs={warrantySpecs(data.specs, site.warrantyMonths, locale)} site={{ zalo: site.zalo, phone: site.phone, phoneDisplay: site.phoneDisplay }}>
           {description && (
             <div className="pd-desc">
               <h2 className="pd-h">{t.product.description}</h2>

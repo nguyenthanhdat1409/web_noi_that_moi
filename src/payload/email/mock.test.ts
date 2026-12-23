@@ -86,6 +86,12 @@ describe('Lịch sử email', () => {
     expect(update.mock.calls[0][0].data).not.toHaveProperty('deliveredAt');
   });
 
+  it('không ghi đã gửi nếu Resend không trả về mã email', async () => {
+    vi.mocked(isMockEmail).mockReturnValue(false);
+    send.mockResolvedValueOnce({ data: { id: ' ' } });
+    await expect(runTask()).rejects.toThrow('Resend không trả về id');
+  });
+
   it('sửa hiển thị log cũ cả trên chi tiết và cột trạng thái', async () => {
     const doc = { status: 'sent', provider: 'mock', sentAt: '2026-01-01' };
     const read = EmailLogs.hooks!.afterRead![0];

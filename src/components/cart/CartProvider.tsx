@@ -171,7 +171,7 @@ export function CartProvider({ children, locale = 'vi' }: { children: React.Reac
 // Làm mới giá / tồn kho từ server (trang giỏ hàng, thanh toán)
 // ---------------------------------------------------------------------------
 
-export type QuoteState = { loading: boolean; error: boolean; changed: boolean; totals: CartTotals | null; retry: () => void };
+export type QuoteState = { zones?: import('@/lib/checkout/shipping').Zone[]; loading: boolean; error: boolean; changed: boolean; totals: CartTotals | null; retry: () => void };
 
 const signature = (lines: CartLine[]) => lines.map((l) => `${l.key}*${l.qty}`).join('|');
 
@@ -199,7 +199,7 @@ export function useCartQuote(): QuoteState {
           body: JSON.stringify({ locale, lines: lines.map((l) => ({ productId: l.productId, variantCode: l.variantCode, qty: l.qty })) }),
           signal: ctrl.signal,
         });
-        const data = (await res.json()) as { ok: boolean; lines?: PricedLine[]; totals?: CartTotals };
+        const data = (await res.json()) as { ok: boolean; lines?: PricedLine[]; zones?: QuoteState['zones']; totals?: CartTotals };
         if (!res.ok || !data.ok || !data.lines) throw new Error('quote');
         const before = getSnapshot().lines;
         const changed = data.lines.some((p) => {
@@ -207,7 +207,7 @@ export function useCartQuote(): QuoteState {
           return !l || (p.error && p.error !== l.error) || (!p.error && l.unitPrice !== p.unitPrice);
         });
         apply(data.lines);
-        setSt({ loading: false, error: false, changed, totals: data.totals ?? null });
+        setSt({ loading: false, error: false, changed, zones: data.zones, totals: data.totals ?? null });
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         setSt((s) => ({ ...s, loading: false, error: true }));

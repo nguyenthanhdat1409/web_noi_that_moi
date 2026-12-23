@@ -85,7 +85,7 @@ export const sendEmailTask: TaskConfig<{ input: { logId: string; mockOnly?: bool
       { idempotencyKey: `email-log-${log.id}` },
     );
 
-    if (error || !data) {
+    if (error || !data?.id?.trim()) {
       const msg = error ? `${error.name}: ${error.message}` : 'Resend không trả về id';
       await update({ status: 'failed', provider: 'resend', attempts, html, error: msg });
       if (error && PERMANENT.has(error.name)) return { output: { messageId: '' } };

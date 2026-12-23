@@ -66,6 +66,7 @@ describe('Nút phụ dạng link gạch chân', () => {
 describe('Nút "Mua ngay"', () => {
   it('/san-pham/ban-an-c852: giữ dạng nút viền 1px', async () => {
     const p = await openPage('/san-pham/ban-an-c852');
+    await p.locator('.pd-opt .chip').first().click();
     const s = await css(p, '.btn-buy-now', ['border-top-width', 'text-decoration-line']);
     expect(s['border-top-width']).toBe('1px');
     expect(s['text-decoration-line']).toBe('none');

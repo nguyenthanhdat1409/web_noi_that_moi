@@ -117,6 +117,7 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('vi' | 'en') | ('vi' | 'en')[];
   globals: {
+    shipping: Shipping;
     reviews: Review;
     'site-settings': SiteSetting;
     homepage: Homepage;
@@ -126,6 +127,7 @@ export interface Config {
     'email-settings': EmailSetting;
   };
   globalsSelect: {
+    shipping: ShippingSelect<false> | ShippingSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
@@ -2205,6 +2207,28 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping".
+ */
+export interface Shipping {
+  id: number;
+  useDefaultPolicy?: boolean | null;
+  /**
+   * The first matching row replaces the default policy for that district. Leave fee blank for a call or enter 0 for free delivery.
+   */
+  zones?:
+    | {
+        province: string;
+        district: string;
+        fee?: number | null;
+        freeFrom?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reviews".
  */
 export interface Review {
@@ -2234,6 +2258,10 @@ export interface Review {
 export interface SiteSetting {
   id: number;
   name: string;
+  /**
+   * Leave blank to keep existing terms. Once set, use {{warrantyMonths}} months on the warranty policy page.
+   */
+  warrantyMonths?: number | null;
   foundingYear?: number | null;
   aboutHighlights?:
     | {
@@ -2572,6 +2600,25 @@ export interface EmailSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping_select".
+ */
+export interface ShippingSelect<T extends boolean = true> {
+  useDefaultPolicy?: T;
+  zones?:
+    | T
+    | {
+        province?: T;
+        district?: T;
+        fee?: T;
+        freeFrom?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reviews_select".
  */
 export interface ReviewsSelect<T extends boolean = true> {
@@ -2597,6 +2644,7 @@ export interface ReviewsSelect<T extends boolean = true> {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   name?: T;
+  warrantyMonths?: T;
   foundingYear?: T;
   aboutHighlights?:
     | T

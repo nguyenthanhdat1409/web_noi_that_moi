@@ -52,16 +52,29 @@ export const quoteSchema = z.object({
   locale: z.enum(['vi', 'en']).default('vi'),
 });
 
+const destinationSchema = z.object({
+  province: text(1, 80),
+  district: text(1, 80),
+  ward: text(1, 80),
+  street: text(2, 240),
+});
+
+export const deliveryFormSchema = customerSchema.omit({ address: true }).extend(destinationSchema.shape);
+export const deliveryAddress = (d: z.output<typeof destinationSchema>) =>
+  [d.street, d.ward, d.district, d.province].join(', ');
+
 export const checkoutSchema = customerSchema.extend({
   lines: z.array(lineSchema).min(1).max(MAX_LINES),
   locale: z.enum(['vi', 'en']).default('vi'),
   /** Khoá chống gửi trùng: mỗi lần mở trang thanh toán sinh một khoá ngẫu nhiên. */
   checkoutKey: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
   /** Tổng tiền khách đang thấy – server so với tổng tự tính để báo nếu giá vừa thay đổi. */
+  destination: destinationSchema.optional(),
+  expectedShippingFee: z.number().int().nonnegative().nullable().optional(),
   expectedTotal: z.number().int().min(0),
   /** Honeypot chống bot (ô ẩn, người thật để trống). */
   website: z.string().max(200).optional(),
-});
+}).transform((data) => data.destination ? { ...data, address: deliveryAddress(data.destination) } : data);
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 export type CheckoutData = z.output<typeof checkoutSchema>;

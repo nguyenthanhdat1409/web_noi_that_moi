@@ -116,7 +116,7 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
     const res = await payload.find({
       collection: 'products' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
       where,
       sort: productSort(filters.sort),
@@ -125,7 +125,7 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
       overrideAccess: false,
       select: CARD_SELECT,
     } as any);
-    const items = (res.docs as Doc[]).map(catalogCard).filter((x): x is CardProduct => !!x);
+    const items = (res.docs as Doc[]).map((d) => catalogCard(d, locale)).filter((x): x is CardProduct => !!x);
     return { items, total: res.totalDocs, page: filters.page, hasMore: filters.page * pageSize < res.totalDocs };
   } catch (err) {
     warn('searchProducts', err);
@@ -142,12 +142,12 @@ export async function getHomeArrivals(locale: Locale, limit = 6): Promise<CardPr
   try {
     const payload = await getPayloadClient();
     const result = await payload.find({
-      collection: 'products', locale, fallbackLocale: 'vi', depth: 1, overrideAccess: false,
+      collection: 'products', locale, fallbackLocale: false, depth: 1, overrideAccess: false,
       where: { and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }] },
       limit: target, sort: productSort('recommended'), select: CARD_SELECT,
     });
     const seen = new Set(items.map((p) => p.id));
-    const additions = result.docs.map(catalogCard).filter((p): p is CardProduct => !!p && !seen.has(p.id));
+    const additions = result.docs.map((d) => catalogCard(d, locale)).filter((p): p is CardProduct => !!p && !seen.has(p.id));
     return [...items, ...additions].slice(0, target);
   } catch (err) {
     warn('home featured products', err);
@@ -164,7 +164,7 @@ export async function getCardsByIds(ids: string[], locale: Locale): Promise<Card
     const res = await payload.find({
       collection: 'products' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
       limit: clean.length,
       pagination: false,
@@ -173,7 +173,7 @@ export async function getCardsByIds(ids: string[], locale: Locale): Promise<Card
       select: CARD_SELECT,
     } as any);
     const byId = new Map((res.docs as Doc[]).map((d) => [String(d.id), d]));
-    return clean.map((id) => byId.get(id)).filter(Boolean).map((d) => catalogCard(d!)).filter((x): x is CardProduct => !!x);
+    return clean.map((id) => byId.get(id)).filter(Boolean).map((d) => catalogCard(d!, locale)).filter((x): x is CardProduct => !!x);
   } catch (err) {
     warn('getCardsByIds', err);
     return null;

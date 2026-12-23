@@ -1,3 +1,4 @@
+import Shipping from './payload/globals/Shipping';
 import { Reviews } from './payload/globals/Reviews';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -101,7 +102,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [Products, ProductImports, Categories, ProductCollections, Media, Pages, Posts, Leads, Appointments, Orders, EmailLogs, Users, AuditLogs],
-  globals: [Reviews, SiteSettings, Homepage, RoomImages, Navigation, Footer, EmailSettings],
+  globals: [Shipping, Reviews, SiteSettings, Homepage, RoomImages, Navigation, Footer, EmailSettings],
   // Dashboard admin: /api/dashboard/stats (JSON) và /api/dashboard/export (Excel).
   endpoints: dashboardEndpoints,
   // Hàng đợi gửi email (Payload Jobs): job được chạy ngay sau mỗi request (next/server `after`);
