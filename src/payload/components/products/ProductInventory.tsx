@@ -1,6 +1,8 @@
 'use client';
 import { toast, useAuth, useLocale } from '@payloadcms/ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { addProductSearch } from '../admin/productSearch';
 import { Icon } from '../admin/icons';
 import { ProductPanel } from './ProductPanel';
 import { AVAILABILITY, type Opt, type Product, fetchJSON, imageOf, money, patchProducts, stockState } from './shared';
@@ -62,8 +64,7 @@ function buildParams(opts: { q: string; quick: Quick; filters: Filters; sort: st
   };
   const q = opts.q.trim();
   if (q) {
-    p.set(`where[and][${i}][or][0][name][like]`, q);
-    p.set(`where[and][${i}][or][1][code][like]`, q);
+    addProductSearch(p, q, `where[and][${i}]`);
     i += 1;
   }
   if (opts.quick === 'in-stock' || opts.quick === 'new' || opts.quick === 'made-to-order') and('availability', 'equals', opts.quick);
@@ -97,8 +98,10 @@ export function ProductInventory({
   const localeCode = (locale as { code?: string })?.code || 'vi';
   const isAdmin = Boolean((user as { roles?: string[] } | null)?.roles?.includes('admin'));
 
-  const [q, setQ] = useState('');
-  const [debouncedQ, setDebouncedQ] = useState('');
+  const search = useSearchParams().get('search') ?? '';
+  const [q, setQ] = useState(search);
+  const [debouncedQ, setDebouncedQ] = useState(search);
+  useEffect(() => { setQ(search); }, [search]);
   const [quick, setQuick] = useState<Quick>('all');
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [showFilters, setShowFilters] = useState(false);

@@ -9,60 +9,60 @@ import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
 
 const COPY = {
   vi: {
-    metaTitle: "Về Linh's Furniture – Nội thất Gỗ An Khánh từ 2016",
-    description: "Linh's Furniture là showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Phường An Khánh, TP.HCM từ năm 2016. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ có sẵn và đặt làm.",
+    metaTitle: "Về Linh's Furniture – Nội thất Gỗ An Khánh",
+    description: "Linh's Furniture là showroom nội thất gỗ tự nhiên phong cách Đông Dương tại Phường An Khánh, TP.HCM. Chuyên giường, tủ, bàn ăn, bàn thờ gỗ có sẵn và đặt làm.",
     ogTitle: "Về Linh's Furniture – Nội thất Gỗ Đông Dương Phường An Khánh, TP.HCM",
-    ogDescription: 'Showroom nội thất gỗ tự nhiên tại Phường An Khánh, TP.HCM từ năm 2016. Phong cách Đông Dương – có sẵn và đặt làm.',
+    ogDescription: 'Showroom nội thất gỗ tự nhiên tại Phường An Khánh, TP.HCM. Phong cách Đông Dương – có sẵn và đặt làm.',
     kicker: 'Về chúng tôi',
-    h1a: 'Giữ nét đẹp nhà Việt xưa,',
-    h1b: 'vừa vặn căn hộ hôm nay',
-    lead: 'Từ năm 2016 ở Phường An Khánh, TP.HCM – chúng tôi làm nội thất gỗ tự nhiên phong cách Đông Dương để sống cùng thời gian.',
+    h1a: "Chạm tay vào gỗ,",
+    h1b: "thấy mình ở nhà",
+    lead: "Đồ gỗ Đông Dương từ gỗ tự nhiên, làm vừa đúng căn nhà của bạn.",
     stats: [
-      { number: '2016', label: 'Năm thành lập' },
-      { number: '500+', label: 'Căn nhà đã trang trí' },
-      { number: '50+', label: 'Mẫu có sẵn tại showroom' },
+      { number: 'Gỗ tự nhiên', label: 'ghi rõ tên gỗ từng món' },
+      { number: 'Làm theo số đo', label: 'vừa khít chỗ nhà bạn' },
+      { number: 'Mở cả tuần', label: 'ghé 67 Xuân Thuỷ xem tận tay' },
     ],
     storyAlt: "Câu chuyện Linh's Furniture",
     storyKicker: 'Câu chuyện',
-    storyTitle: 'Bắt đầu từ một căn phòng',
-    storyText: "Linh's Furniture ra đời năm 2016 từ một ý tưởng đơn giản: đồ gỗ Việt đẹp không cần phải cầu kỳ hay đắt tiền. Chúng tôi chọn gỗ tự nhiên, đường chạm tiết chế, tay nắm đồng ấm – những chi tiết nhỏ làm nên sự khác biệt khi sống cùng mỗi ngày. Mỗi món đồ được làm để dùng lâu, có thể đặt theo đúng kích thước nhà bạn, và sẽ đẹp hơn theo thời gian.",
+    storyTitle: "Đồ gỗ để dùng mỗi ngày",
+    storyText: "Một chiếc giường tốt không cần chạm trổ cầu kỳ. Chỉ cần vân gỗ thật, tỉ lệ vừa mắt và một tay nắm đồng càng dùng càng lên màu. Linh's giữ nét Đông Dương xưa, bớt phần rườm rà, rồi đo lại cho khớp căn hộ hôm nay.",
     valuesKicker: 'Cam kết',
     valuesTitle: 'Giá trị cốt lõi',
     values: [
-      { icon: 'tree', title: 'Gỗ tự nhiên', desc: 'Ghi rõ chủng loại gỗ trên từng sản phẩm. Không dùng gỗ công nghiệp cho dòng chính.' },
-      { icon: 'hammer', title: 'Thủ công', desc: 'Mỗi món đồ được đóng thủ công tại xưởng, kiểm tra kỹ trước khi giao.' },
-      { icon: 'ruler', title: 'Theo yêu cầu', desc: 'Đặt làm theo đúng kích thước nhà bạn – chiều cao, chiều rộng, màu gỗ.' },
+      { icon: 'tree', title: "Gỗ thật, gọi đúng tên", desc: "Căm xe, óc chó, gõ đỏ hay hương: món nào gỗ gì, Linh's ghi rõ gỗ đó." },
+      { icon: 'hammer', title: "Thợ làm, tay kiểm", desc: "Đóng thủ công tại xưởng, kiểm kỹ trước khi tới nhà bạn." },
+      { icon: 'ruler', title: "Vừa khít nhà bạn", desc: "Bạn đưa số đo, chọn màu gỗ. Linh's làm món vừa đúng khoảng trống ấy." },
     ],
-    showroomTitle: 'Ghé thăm showroom',
+    showroomTitle: "Ảnh không cho bạn sờ được vân gỗ. Ghé Linh's nhé.",
     book: 'Đặt lịch xem showroom',
     directions: 'Chỉ đường',
   },
   en: {
-    metaTitle: "About Linh's Furniture – Solid-Wood Furniture in An Khanh Ward since 2016",
-    description: "Linh's Furniture is an Indochine-style solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City, since 2016. Beds, cabinets, dining tables and altars – in stock and made to order.",
+    metaTitle: "About Linh's Furniture – Solid-Wood Furniture in An Khanh Ward",
+    description: "Linh's Furniture is an Indochine-style solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City. Beds, cabinets, dining tables and altars – in stock and made to order.",
     ogTitle: "About Linh's Furniture – Indochine Solid-Wood Furniture, An Khanh",
-    ogDescription: 'Solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City since 2016. Indochine style – in stock and made to order.',
+    ogDescription: 'Solid-wood furniture showroom in An Khanh Ward, Ho Chi Minh City. Indochine style – in stock and made to order.',
     kicker: 'About us',
-    h1a: 'The charm of old Vietnamese homes,',
-    h1b: 'sized for today’s apartments',
-    lead: 'Since 2016 in An Khanh Ward, Ho Chi Minh City, we have made Indochine-style solid-wood furniture built to last a lifetime.',
+    h1a: "Touch the wood,",
+    h1b: "feel at home",
+    lead: "Solid wood furniture in the Indochine tradition, made to fit your home.",
     stats: [
-      { number: '2016', label: 'Founded' },
-      { number: '500+', label: 'Homes furnished' },
-      { number: '50+', label: 'Pieces in the showroom' },
+      { number: 'Solid wood', label: 'each piece names the wood we use' },
+      { number: 'Made to measure', label: 'a precise fit for your home' },
+      { number: 'Open every day', label: 'visit us at 67 Xuan Thuy' },
     ],
     storyAlt: "The Linh's Furniture story",
     storyKicker: 'Our story',
-    storyTitle: 'It started with a single room',
-    storyText: "Linh's Furniture began in 2016 with a simple idea: beautiful Vietnamese wooden furniture does not need to be ornate or expensive. We choose solid wood, restrained carving and warm brass handles – small details that make a difference when you live with them every day. Every piece is made to last, can be ordered to the exact size of your home, and only gets better with time.",
+    storyTitle: "Furniture for everyday life",
+    storyText: "A good bed needs little carving. It’s the grain of the wood, the balance of its proportions and the patina of a brass handle that make it yours. At Linh’s, we keep the character of traditional Indochine furniture, simplify the details and size each piece for today’s apartments.",
     valuesKicker: 'Our promise',
     valuesTitle: 'Core values',
     values: [
-      { icon: 'tree', title: 'Solid wood', desc: 'The wood species is labelled on every product. No engineered wood in our main lines.' },
-      { icon: 'hammer', title: 'Handcrafted', desc: 'Every piece is built by hand in our workshop and carefully checked before delivery.' },
-      { icon: 'ruler', title: 'Made to measure', desc: 'Ordered to fit your home exactly – height, width and wood colour.' },
+      { icon: 'tree', title: "Know your wood", desc: "From walnut to cam xe, we name the wood used in each piece." },
+      { icon: 'hammer', title: "Made and checked by hand", desc: "Our craftspeople build each piece in the workshop and inspect it carefully before delivery." },
+      { icon: 'ruler', title: "Made for your space", desc: "Send us your measurements and choose a finish. We’ll build a piece that fits." },
     ],
-    showroomTitle: 'Visit the showroom',
+    showroomTitle: "You can’t feel the grain in a photo. Come visit us.",
     book: 'Book a showroom visit',
     directions: 'Directions',
   },
@@ -97,7 +97,7 @@ export default async function VeChungToiPage({ params }: LangProps) {
           <h1 className="display vct-hero-h1">
             {c.h1a} <i>{c.h1b}</i>
           </h1>
-          <p className="vct-hero-lead">{c.lead}</p>
+          <p className="vct-hero-lead">{c.lead}{site.foundingYear && (locale === 'vi' ? ' Từ năm ' : ' Since ') + site.foundingYear + '.'}</p>
         </div>
       </section>
 
@@ -125,7 +125,7 @@ export default async function VeChungToiPage({ params }: LangProps) {
       <section className="vct-stats-band">
         <div className="wrap">
           <ul className="vct-stats" role="list">
-            {c.stats.map(({ number, label }) => (
+            {(site.aboutHighlights ?? c.stats).map(({ number, label }) => (
               <li key={label} className="vct-stat">
                 <span className="vct-stat-num">{number}</span>
                 <span className="vct-stat-label">{label}</span>

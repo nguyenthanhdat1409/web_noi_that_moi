@@ -5,7 +5,8 @@ import { useLocalizedHref } from '@/components/i18n/LocaleProvider';
 import { useRef, useState } from 'react';
 import type { CartTotals, PricedLine } from '@/lib/cart/pricing';
 import { formatVnd } from '@/lib/cart/i18n';
-import { customerSchema, fieldErrors, PAYMENT_METHODS, type FieldErrorCode, type PaymentMethod } from '@/lib/checkout/schema';
+import { provinceKey, shippingFee } from '@/lib/checkout/shipping';
+import { deliveryAddress, deliveryFormSchema, fieldErrors, PAYMENT_METHODS, type FieldErrorCode, type PaymentMethod } from '@/lib/checkout/schema';
 import CmsImage, { CameraGlyph } from '../CmsImage';
 import { CartEmpty, CartSkeleton, CartSummary } from './CartView';
 import { useCart, useCartQuote } from './CartProvider';
@@ -16,6 +17,7 @@ export const LAST_ORDER_STORAGE = 'lf-last-order';
 export type LastOrder = {
   orderNumber: string;
   total: number;
+  shippingFee?: number | null;
   paymentMethod: PaymentMethod;
   email?: string;
   items: { name: string; variantLabel: string; qty: number; lineTotal: number }[];
@@ -40,7 +42,7 @@ function getCheckoutKey(): string {
   return key;
 }
 
-type Fields = 'name' | 'phone' | 'email' | 'address' | 'note' | 'paymentMethod';
+type Fields = 'name' | 'phone' | 'email' | 'province' | 'district' | 'ward' | 'street' | 'note' | 'paymentMethod';
 type FormState = Record<Fields, string>;
 
 export default function CheckoutView({ bankAvailable = false }: { bankAvailable?: boolean }) {
@@ -48,7 +50,7 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
   const quote = useCartQuote();
   const router = useRouter();
   const href = useLocalizedHref();
-  const [form, setForm] = useState<FormState>({ name: '', phone: '', email: '', address: '', note: '', paymentMethod: 'cod' });
+  const [form, setForm] = useState<FormState>({ name: '', phone: '', email: '', province: '', district: '', ward: '', street: '', note: '', paymentMethod: 'cod' });
   const [errors, setErrors] = useState<Partial<Record<Fields, FieldErrorCode>>>({});
   const [banner, setBanner] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -62,7 +64,13 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
   if (!cart.lines.length && !done) return <CartEmpty />;
 
   const lineErrors = cart.lines.some((l) => l.error);
-  const shownTotals: CartTotals = quote.totals ?? totals;
+  const base = quote.totals ?? totals;
+  const zones = quote.zones ?? [];
+  const fee = shippingFee(zones, form, base.subtotal);
+  const feeLabel = fee === null ? t.callForFee : fee === 0 ? t.freeDelivery : formatVnd(fee, locale);
+  const shownTotals = { ...base, shippingFee: fee ?? 0, total: base.subtotal + (fee ?? 0) };
+  const provinces = new Set(zones.map((z) => z.province));
+  const districts = new Set(zones.filter((z) => provinceKey(z.province) === provinceKey(form.province)).map((z) => z.district));
 
   const update = (k: Fields, v: string) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -70,7 +78,7 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
   };
 
   const validateField = (k: Fields) => {
-    const res = customerSchema.safeParse(form);
+    const res = deliveryFormSchema.safeParse(form);
     const errs = res.success ? {} : fieldErrors(res.error);
     setErrors((e) => ({ ...e, [k]: errs[k] as FieldErrorCode | undefined }));
   };
@@ -79,11 +87,11 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
     e.preventDefault();
     if (inFlight.current || submitting) return; // chống double-submit
     setBanner('');
-    const parsed = customerSchema.safeParse(form);
+    const parsed = deliveryFormSchema.safeParse(form);
     if (!parsed.success) {
       const errs = fieldErrors(parsed.error) as Partial<Record<Fields, FieldErrorCode>>;
       setErrors(errs);
-      const first = (['name', 'phone', 'email', 'address', 'note', 'paymentMethod'] as Fields[]).find((f) => errs[f]);
+      const first = (['name', 'phone', 'email', 'province', 'district', 'ward', 'street', 'note', 'paymentMethod'] as Fields[]).find((f) => errs[f]);
       if (first) document.getElementById(`co-${first}`)?.focus();
       return;
     }
@@ -96,7 +104,12 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...form,
+          name: form.name,
+          phone: form.phone,
+          paymentMethod: form.paymentMethod,
+          address: deliveryAddress(parsed.data),
+          destination: { province: form.province, district: form.district, ward: form.ward, street: form.street },
+          expectedShippingFee: fee,
           email: form.email || undefined,
           note: form.note || undefined,
           locale,
@@ -112,6 +125,7 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
         orderNumber?: string;
         paymentMethod?: PaymentMethod;
         total?: number;
+        shippingFee?: number | null;
         fields?: Record<string, FieldErrorCode>;
         quote?: { lines: PricedLine[]; totals: CartTotals };
       };
@@ -119,6 +133,7 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
       if (res.ok && data.ok) {
         const summary: LastOrder = {
           orderNumber: data.orderNumber || '',
+          shippingFee: data.shippingFee,
           total: data.total ?? shownTotals.total,
           paymentMethod: data.paymentMethod === 'bank-transfer' ? 'bank-transfer' : 'cod',
           email: parsed.data.email,
@@ -142,7 +157,10 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
         setForm((f) => ({ ...f, paymentMethod: '' }));
         document.getElementById('co-paymentMethod')?.scrollIntoView({ block: 'center' });
       }
-      if ((data.code === 'INVALID_LINES' || data.code === 'PRICE_CHANGED') && data.quote) applyQuote(data.quote.lines);
+      if ((data.code === 'INVALID_LINES' || data.code === 'PRICE_CHANGED') && data.quote) {
+        applyQuote(data.quote.lines);
+        quote.retry();
+      }
       setBanner(t.errors[data.code || 'SERVER_ERROR'] || t.errors.SERVER_ERROR);
     } catch {
       setBanner(t.errors.NETWORK);
@@ -178,11 +196,19 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
               <input id="co-email" name="email" type="email" autoComplete="email" value={form.email} onChange={(e) => update('email', e.target.value)} onBlur={() => form.email && validateField('email')} {...aria('email')} />
               {err('email')}
             </label>
-            <label className="co-field span-2">
-              <span>{t.address} *</span>
-              <textarea id="co-address" name="address" rows={2} autoComplete="street-address" placeholder={t.addressPh} value={form.address} onChange={(e) => update('address', e.target.value)} onBlur={() => form.address && validateField('address')} {...aria('address')} />
-              {err('address')}
-            </label>
+            {(['province', 'district', 'ward', 'street'] as const).map((key, index) => (
+              <label key={key} className="co-field">
+                <span>{t[key]} *</span>
+                <input id={`co-${key}`} name={key} required value={form[key]}
+                  list={index < 2 ? `co-${key}-options` : undefined}
+                  autoComplete={['address-level1', 'address-level2', 'address-level3', 'street-address'][index]}
+                  onChange={(e) => update(key, e.target.value)} onBlur={() => validateField(key)} {...aria(key)} />
+                {err(key)}
+              </label>
+            ))}
+            <datalist id="co-province-options">{[...provinces].map((v) => <option key={v} value={v} />)}</datalist>
+            <datalist id="co-district-options">{[...districts].map((v) => <option key={v} value={v} />)}</datalist>
+            <p className="span-2 small" aria-live="polite">{t.shipping} · {feeLabel}</p>
             <label className="co-field span-2">
               <span>{t.note}</span>
               <textarea id="co-note" name="note" rows={2} placeholder={t.notePh} value={form.note} onChange={(e) => update('note', e.target.value)} {...aria('note')} />
@@ -210,7 +236,7 @@ export default function CheckoutView({ bankAvailable = false }: { bankAvailable?
         </fieldset>
       </div>
 
-      <CartSummary quote={quote} items={
+      <CartSummary shippingFee={fee} quote={{ ...quote, totals: shownTotals }} items={
         <div className="co-summary">
           <div className="co-summary-head">
             <h2 className="co-legend">{t.orderSummary}</h2>

@@ -1,0 +1,62 @@
+/* Small product lists only. Keep carousel widths and four-column lists intact. */
+.pgrid:not(.new-rail):has(> .pcell:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pgrid > .pcell .pcell-summary {
+  display: none;
+}
+
+.pgrid:not(.new-rail) > .pcell:only-child .pcell-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+@media (min-width: 761px) {
+  .pgrid:not(.new-rail):has(> .pcell:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pgrid:not(.new-rail):has(> .pcell:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 560px) {
+  .pgrid:not(.new-rail) > .pcell:only-child {
+    display: grid;
+    grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+    column-gap: clamp(16px, 3vw, 48px);
+    align-content: center;
+  }
+
+  .pgrid:not(.new-rail) > .pcell:only-child > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .pgrid:not(.new-rail) > .pcell:only-child > .pcell-img {
+    grid-column: 1;
+    grid-row: 1 / span 7;
+    width: 100%;
+    margin: 0;
+    align-self: center;
+    aspect-ratio: 4 / 3;
+  }
+
+  .pgrid:not(.new-rail) > .pcell:only-child .pcell-name {
+    min-height: 0;
+    font-size: clamp(18px, 2vw, 28px);
+  }
+
+  .pgrid:not(.new-rail) > .pcell:only-child .pcell-meta {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

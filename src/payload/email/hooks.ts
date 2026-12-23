@@ -144,9 +144,11 @@ type OrderDoc = {
 const orderTotals = (o: OrderDoc, locale: EmailLocale) => {
   const t = L[locale];
   return rows(
-    [t.shipping, money(o.shippingFee, locale)],
+    [t.shipping, o.shippingFee === null
+      ? (locale === 'vi' ? 'Showroom sẽ gọi báo phí' : 'The showroom will call with a quote')
+      : money(o.shippingFee, locale)],
     ...(o.discount ? ([[t.discount, `-${money(o.discount, locale)}`]] as [string, unknown][]) : []),
-    [t.total, money(o.total, locale)],
+    [o.shippingFee === null ? (locale === 'vi' ? 'Tạm tính' : 'Subtotal') : t.total, money(o.total, locale)],
   );
 };
 
@@ -205,7 +207,7 @@ export const orderEmails = safe('orders', async ({ doc, previousDoc, operation, 
       const { subject, intro } = eventText(cs, 'orderCreatedCustomer', locale, vars);
       const bank = approvedBank(site.bankTransfer);
       const payment =
-        o.paymentMethod === 'bank-transfer' && bank
+        o.paymentMethod === 'bank-transfer' && o.shippingFee !== null && bank
           ? {
               title: t.bankTitle,
               rows: rows([t.bank, bank.bankName], [t.account, bank.accountNumber], [t.accountName, bank.accountName]),
@@ -229,6 +231,10 @@ export const orderEmails = safe('orders', async ({ doc, previousDoc, operation, 
           items: lineItems(o.items, locale),
           totals: orderTotals(o, locale),
           payment,
+          cta: {
+            label: locale === 'en' ? 'Track your order' : 'Tra cứu đơn hàng',
+            url: new URL(locale === 'en' ? '/en/order-tracking' : '/tra-cuu-don-hang', brand.siteUrl).href,
+          },
           footerNote: t.footer,
         },
         related,

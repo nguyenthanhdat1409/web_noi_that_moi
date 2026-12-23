@@ -1,4 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import {
+  BYPASS_COOKIE, PREVIEW_COOKIE, PREVIEW_HEADER, PREVIEW_PARAM, previewScope, validDeadline,
+} from '@/lib/draftPreviewScope';
 import { LOCALE_COOKIE } from '@/lib/i18n/config';
 import { legacyRedirect, localizePath, resolvePublicPath } from '@/lib/i18n/routing';
 
@@ -22,21 +25,39 @@ function adminMiddleware(request: NextRequest) {
 
 // ---------------------------------------------------------------------------
 // 2) Website: URL tiếng Việt giữ nguyên (không tiền tố), tiếng Anh dưới /en/... (xem src/lib/i18n/routing.ts).
-// Không tự chuyển hướng theo ngôn ngữ trình duyệt. Chỉ trang chủ "/" đưa về "/en" khi khách ĐÃ CHỌN
-// tiếng Anh bằng nút chuyển ngôn ngữ (cookie lf-locale=en); bot tìm kiếm không có cookie nên luôn thấy bản gốc.
-// ---------------------------------------------------------------------------
+// Chỉ dùng lựa chọn tường minh của khách, không đoán theo trình duyệt.
 export function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return adminMiddleware(request);
 
-  if (pathname === '/' && request.cookies.get(LOCALE_COOKIE)?.value === 'en') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/en';
-    const res = NextResponse.redirect(url, 307);
-    res.headers.set('Vary', 'Cookie');
-    return res;
+  const deadline = searchParams.get(PREVIEW_PARAM);
+  const scope = request.cookies.get(PREVIEW_COOKIE)?.value;
+  const bypass = request.cookies.has(BYPASS_COOKIE);
+  const active = bypass && deadline && validDeadline(deadline) && scope === previewScope(pathname, deadline);
+  const stale = !active && (bypass || scope !== undefined);
+  const prefetch = request.headers.has('next-router-prefetch') || request.headers.get('purpose') === 'prefetch';
+  const override = active || stale || request.headers.has(PREVIEW_HEADER);
+  if (override) {
+    request.headers.delete(PREVIEW_HEADER);
+    if (active) request.headers.set(PREVIEW_HEADER, deadline);
+    else {
+      // Do not pass the bypass to the public render, even on a speculative fetch.
+      request.cookies.delete(BYPASS_COOKIE);
+      request.cookies.delete(PREVIEW_COOKIE);
+    }
   }
 
+  const response = publicRoute(request, !!active, !!override);
+  if (stale && !prefetch) {
+    response.cookies.delete(BYPASS_COOKIE);
+    response.cookies.delete(PREVIEW_COOKIE);
+  }
+  if (active || (stale && !prefetch)) response.headers.set('Cache-Control', 'private, no-store');
+  return response;
+}
+
+function publicRoute(request: NextRequest, preview: boolean, override: boolean) {
+  const { pathname, search } = request.nextUrl;
   const resolved = resolvePublicPath(pathname);
   if (resolved.kind === 'redirect') {
     const url = request.nextUrl.clone();
@@ -52,9 +73,17 @@ export function middleware(request: NextRequest) {
     url.search = search;
     return NextResponse.redirect(url, 301);
   }
+  if (!preview && resolved.locale === 'vi' && request.cookies.get(LOCALE_COOKIE)?.value === 'en') {
+    const url = request.nextUrl.clone();
+    url.pathname = localizePath(resolved.viPath, 'en');
+    const res = NextResponse.redirect(url, 307);
+    res.headers.set('Vary', 'Cookie');
+    res.headers.set('Cache-Control', 'private, no-store');
+    return res;
+  }
   const url = request.nextUrl.clone();
   url.pathname = resolved.internal;
-  return NextResponse.rewrite(url);
+  return NextResponse.rewrite(url, override ? { request: { headers: request.headers } } : undefined);
 }
 
 export const config = {

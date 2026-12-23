@@ -1,8 +1,10 @@
+import { Gutter } from '@payloadcms/ui';
 import type { Payload, TypedUser } from 'payload';
 import React, { Suspense } from 'react';
 import { Icon } from './admin/icons';
 import { DashboardInsights, Skeleton as InsightsSkeleton } from './dashboard/DashboardInsights';
 import { getDashboardStats, parseDashboardQuery, type DashboardStats } from '../dashboard/stats';
+import { approvedBank } from '../../lib/checkout/bankTransfer';
 import { isMockEmail } from '../email/env';
 
 type Props = { payload: Payload; user?: TypedUser | null };
@@ -40,6 +42,35 @@ function imageUrl(img: ProductDoc['featuredImage']) {
   return img.sizes?.card?.url || img.sizes?.thumbnail?.url || img.url || null;
 }
 
+const alertStyle = { background: '#fef2f2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 8, padding: '12px 16px', marginBottom: 16 };
+
+// Hướng dẫn chuyển khoản có thể chứa dữ liệu demo ở riêng một ngôn ngữ.
+export async function BankWarning({ payload }: Pick<Props, 'payload'>) {
+  const checks = await Promise.all((['vi', 'en'] as const).map(async (locale) => {
+    try {
+      const settings = await payload.findGlobal({
+        slug: 'site-settings', locale, fallbackLocale: 'vi', depth: 0, select: { bankTransfer: true },
+      });
+      return approvedBank(settings.bankTransfer) ? null : locale;
+    } catch {
+      return 'unknown';
+    }
+  }));
+  if (checks.every((result) => result === null)) return null;
+
+  return (
+    <div role="alert" style={alertStyle}>
+      {checks.includes('unknown') ? (
+        <strong>Không thể kiểm tra cấu hình chuyển khoản.</strong>
+      ) : (
+        <strong>Chuyển khoản và VietQR đang tắt trên trang {checks.filter(Boolean).map((locale) => locale === 'vi' ? 'tiếng Việt' : 'tiếng Anh').join(' và ')}.</strong>
+      )}{' '}
+      Hãy kiểm tra thông tin, xoá dữ liệu demo và xác minh tài khoản trong{' '}
+      <a href="/admin/globals/site-settings" style={{ color: 'inherit', textDecoration: 'underline' }}>Thông tin showroom → Thanh toán</a>.
+    </div>
+  );
+}
+
 export function Dashboard({ payload, user }: Props) {
   if (!user) return null;
   const roles = ((user as { roles?: string[] | null }).roles ?? []) as string[];
@@ -49,13 +80,18 @@ export function Dashboard({ payload, user }: Props) {
   const firstName = ((user as { name?: string }).name ?? '').trim().split(/\s+/).pop() || '';
 
   return (
-    <div className="lf-dash">
+    <Gutter className="dashboard lf-dash">
       {isMockEmail() ? (
-        <div role="alert" style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
+        <div role="alert" style={alertStyle}>
           <strong>Email đang ở chế độ giả lập.</strong> Showroom và khách hàng sẽ không nhận được email thông báo.
           Hãy kiểm tra trực tiếp đơn hàng, lịch hẹn và yêu cầu tư vấn.{' '}
           {isAdmin ? <a href="/admin/globals/email-settings" style={{ color: 'inherit', textDecoration: 'underline' }}>Kiểm tra cấu hình email</a> : null}
         </div>
+      ) : null}
+      {isAdmin ? (
+        <Suspense fallback={null}>
+          <BankWarning payload={payload} />
+        </Suspense>
       ) : null}
       <section className="lf-dash__hero">
         <div className="lf-dash__hero-text">
@@ -86,9 +122,7 @@ export function Dashboard({ payload, user }: Props) {
       <Suspense fallback={<InsightsSkeleton />}>
         <DashboardData payload={payload} user={user} />
       </Suspense>
-
-      <h2 className="lf-dash__section-title">Quản lý nội dung</h2>
-    </div>
+    </Gutter>
   );
 }
 

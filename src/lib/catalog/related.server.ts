@@ -40,7 +40,7 @@ export async function getRelatedProducts(doc: Doc, locale: Locale, draft = false
     const res = await payload.find({
       collection: 'products' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
       limit: 60,
       sort: ['-popularity', 'sortOrder'],

@@ -1,4 +1,4 @@
-import type { GlobalConfig, UploadField } from 'payload';
+import type { Field, GlobalConfig, UploadField } from 'payload';
 import { anyone, isAdmin } from '../access';
 import { auditGlobalAfterChange } from '../hooks/auditLog';
 
@@ -8,12 +8,23 @@ import { auditGlobalAfterChange } from '../hooks/auditLog';
 
 // Đường dẫn phòng ↔ field: src/lib/roomImageFields.ts.
 
-const room = (name: string, vi: string, en: string): UploadField => ({
+const image = (name: string, vi: string, en: string): UploadField => ({
   name,
   type: 'upload',
   relationTo: 'media',
+  filterOptions: { mimeType: { like: 'image/' } },
   label: { vi, en },
-  admin: { width: '50%' },
+  admin: { width: '33.33%' },
+});
+
+// Keep the original field as the desktop cover so existing uploads survive the upgrade.
+const room = (name: string, vi: string, en: string): Field => ({
+  type: 'row',
+  fields: [
+    image(name, vi + ' · Máy tính', en + ' · Desktop'),
+    image(name + 'Mobile', vi + ' · Điện thoại', en + ' · Mobile'),
+    image(name + 'Card', vi + ' · Thẻ trang chủ', en + ' · Home tile'),
+  ],
 });
 
 export const RoomImages: GlobalConfig = {
@@ -22,30 +33,17 @@ export const RoomImages: GlobalConfig = {
   admin: {
     group: { vi: 'Cấu hình web', en: 'Site config' },
     description: {
-      vi: 'Ảnh hiện ở menu "Theo phòng", ô "Chọn theo phòng" trên trang chủ và ảnh đầu trang từng phòng. Thêm ảnh: "Tạo mới" (tải lên) hoặc "Chọn từ thư viện". Thay ảnh: bấm × rồi chọn ảnh khác. Để trống = khung trống. Nên dùng ảnh chụp không gian thật, khổ ngang (~4:3), rộng từ 1600px. Sau khi lưu, tải lại trang web để xem thay đổi.',
-      en: 'Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. Reload the website after saving to see your changes.',
+      vi: 'Dùng ảnh ngang không chữ. Có thể dùng ảnh gốc 2400 × 1350 px, giữ chủ thể trong vùng giữa 2400 × 1100 px. Nếu không có ảnh riêng, điện thoại và thẻ trang chủ dùng bìa máy tính. Chọn điểm lấy nét trong từng ảnh. Thay đổi ảnh dùng chung sẽ áp dụng ở mọi nơi sử dụng ảnh đó.',
+      en: 'Use text-free landscape images. For a 2400 × 1350 px source, keep the subject inside the central 2400 × 1100 px. Mobile and home tiles default to the desktop cover. Set the focal point on each image. Edits to shared media apply everywhere it is used.',
     },
   },
   access: { read: anyone, update: isAdmin },
   hooks: { afterChange: [auditGlobalAfterChange] },
   fields: [
-    {
-      type: 'row',
-      fields: [
-        room('phongKhach', 'Phòng khách', 'Living room'),
-        room('phongNgu', 'Phòng ngủ', 'Bedroom'),
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        room('phongAn', 'Phòng ăn', 'Dining room'),
-        room('phongLamViec', 'Phòng làm việc', 'Home office'),
-      ],
-    },
-    {
-      type: 'row',
-      fields: [room('phongTho', 'Phòng thờ', 'Altar room')],
-    },
+    room('phongKhach', 'Phòng khách', 'Living room'),
+    room('phongNgu', 'Phòng ngủ', 'Bedroom'),
+    room('phongAn', 'Phòng ăn', 'Dining room'),
+    room('phongLamViec', 'Phòng làm việc', 'Home office'),
+    room('phongTho', 'Phòng thờ', 'Altar room'),
   ],
 };

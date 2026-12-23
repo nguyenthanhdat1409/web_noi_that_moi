@@ -8,6 +8,7 @@ import { slug as toSlug } from '@/data/site';
 import { arr, getPayloadClient, mapPost, mapProductCard, mediaAlt, mediaUrl, num, obj, str, warn, type Locale } from '../cms';
 import { priceMode } from '../priceMode';
 import { STATUS_CODE, STATUS_LABEL, type CardProduct, type ProductDetailView, type ProductImage } from '../product';
+import { catalogCard, productName, type CatalogCard } from './card';
 import { getRelatedProducts } from './related.server';
 
 type Doc = Record<string, any>;
@@ -20,7 +21,7 @@ const published = (draft: boolean, where?: Doc): Doc | undefined => {
 
 const q = (draft: boolean, locale: Locale) => ({
   locale,
-  fallbackLocale: 'vi',
+  fallbackLocale: false,
   draft,
   // Xem trước bản nháp: bỏ qua access control; bình thường chỉ đọc nội dung đã xuất bản.
   overrideAccess: draft,
@@ -36,7 +37,7 @@ export type CategoryNode = { id: string; slug: string; title: string; parentId: 
 export const getCategories = cache(async (locale: Locale = 'vi'): Promise<Map<string, CategoryNode> | null> => {
   try {
     const payload = await getPayloadClient();
-    const res = await payload.find({ collection: 'categories' as any, locale, fallbackLocale: 'vi', depth: 1, limit: 500, sort: 'order', overrideAccess: false } as any);
+    const res = await payload.find({ collection: 'categories' as any, locale, fallbackLocale: false, depth: 1, limit: 500, sort: 'order', overrideAccess: false } as any);
     const map = new Map<string, CategoryNode>();
     for (const c of res.docs as Doc[]) {
       if (!str(c.slug)) continue;
@@ -44,7 +45,7 @@ export const getCategories = cache(async (locale: Locale = 'vi'): Promise<Map<st
       map.set(String(c.id), {
         id: String(c.id),
         slug: c.slug,
-        title: str(c.title) || c.slug,
+        title: str(c.title) || (locale === 'en' ? 'Translation pending' : c.slug),
         parentId: parent == null ? null : String(typeof parent === 'object' ? parent.id : parent),
         description: str(c.description),
         image: mediaUrl(c.image, 'large'),
@@ -110,7 +111,7 @@ const FALLBACK_CATS: Record<string, string[]> = {
 const FALLBACK_CARDS: CardProduct[] = PRODUCTS.map((p) => ({ ...p, availability: STATUS_CODE[p.status], cats: FALLBACK_CATS[p.code] ?? [] }));
 
 /** Tất cả sản phẩm đã xuất bản dưới dạng thẻ. `fromCms=false` khi đang dùng dữ liệu mẫu. */
-export const getAllProductCards = cache(async (draft = false, locale: Locale = 'vi'): Promise<{ items: CardProduct[]; fromCms: boolean }> => {
+export const getAllProductCards = cache(async (draft = false, locale: Locale = 'vi'): Promise<{ items: CatalogCard[]; fromCms: boolean }> => {
   try {
     const payload = await getPayloadClient();
     const [res, cats] = await Promise.all([
@@ -121,24 +122,24 @@ export const getAllProductCards = cache(async (draft = false, locale: Locale = '
         limit: 500,
         sort: 'sortOrder',
         where: published(draft),
-        select: { name: true, code: true, slug: true, material: true, availability: true, price: true, salePrice: true, priceType: true, priceFrom: true, priceTo: true, stock: true, inStockAny: true, featuredImage: true, gallery: true, variants: true, categories: true, sortOrder: true },
+        select: { name: true, styles: true, shortDescription: true, lengthCm: true, widthCm: true, heightCm: true, code: true, slug: true, material: true, availability: true, price: true, salePrice: true, priceType: true, priceFrom: true, priceTo: true, stock: true, inStockAny: true, featuredImage: true, gallery: true, variants: true, categories: true, sortOrder: true },
       } as any),
       getCategories(locale),
     ]);
     const items = (res.docs as Doc[])
       .map((d) => {
-        const card = mapProductCard(d);
+        const card = catalogCard(d, locale);
         if (!card) return null;
         const ids = (Array.isArray(d.categories) ? d.categories : []).map(idOf).filter((x: string | null): x is string => !!x);
         card.cats = categorySlugs(ids, cats);
         return card;
       })
       .filter((x): x is CardProduct => !!x);
-    if (!items.length) return { items: FALLBACK_CARDS, fromCms: false };
+    if (!items.length) return { items: locale === 'en' ? [] : FALLBACK_CARDS, fromCms: false };
     return { items, fromCms: true };
   } catch (err) {
     warn('find(products)', err);
-    return { items: FALLBACK_CARDS, fromCms: false };
+    return { items: locale === 'en' ? [] : FALLBACK_CARDS, fromCms: false };
   }
 });
 
@@ -205,7 +206,7 @@ export async function getProductPage(slug: string, draft = false, locale: Locale
     };
   }
 
-  const name = str(doc.name) || slug;
+  const name = productName(doc, locale) || slug;
   const images: ProductImage[] = [];
   const pushImg = (m: unknown) => {
     const im = imageOf(m, name);
@@ -318,10 +319,10 @@ export const getPostCards = cache(async (draft = false, locale: Locale = 'vi'): 
       populate: { products: { id: true } },
     } as any);
     const items = (res.docs as Doc[]).map(mapPost).filter((x): x is PostCard => !!x);
-    return items.length ? { items, fromCms: true } : { items: FALLBACK_POSTS, fromCms: false };
+    return items.length ? { items, fromCms: true } : { items: locale === 'en' ? [] : FALLBACK_POSTS, fromCms: false };
   } catch (err) {
     warn('find(posts)', err);
-    return { items: FALLBACK_POSTS, fromCms: false };
+    return { items: locale === 'en' ? [] : FALLBACK_POSTS, fromCms: false };
   }
 });
 
@@ -345,6 +346,9 @@ export const getPostDoc = cache(async (slug: string, draft = false, locale: Loca
 export async function getPostPage(slug: string, draft = false, locale: Locale = 'vi') {
   const doc = await getPostDoc(slug, draft, locale);
   if (!doc) return null;
+  if (locale === 'en' && (!str(doc.title) || !hasRichText(doc.content))) {
+    return { translationMissing: true as const };
+  }
   const card = mapPost(doc);
   if (!card) return null;
   const { items: all } = await getAllProductCards(draft, locale);
@@ -355,6 +359,7 @@ export async function getPostPage(slug: string, draft = false, locale: Locale = 
   const { items: posts } = await getPostCards(draft, locale);
   const seo = obj(doc.seo);
   return {
+    translationMissing: false as const,
     post: { ...card, img: mediaUrl(doc.coverImage, 'large') || card.img },
     content: hasRichText(doc.content) ? doc.content : null,
     related,
@@ -367,6 +372,15 @@ export async function getPostPage(slug: string, draft = false, locale: Locale = 
 // ---------------------------------------------------------------------------
 // Trang tĩnh (chính sách...)
 // ---------------------------------------------------------------------------
+
+function localizedPage(doc: Doc | undefined, locale: Locale): Doc | null {
+  if (!doc || locale !== 'en') return doc ?? null;
+  const blocks = arr(doc.layout);
+  if (!str(doc.title) || !blocks.length || blocks.some((b) => b.blockType === 'richText' && !hasRichText(b.content))) {
+    return { ...doc, title: 'This page is not yet available in English.', layout: [], seo: null };
+  }
+  return doc;
+}
 
 export const getPageDoc = cache(async (slugsKey: string, draft = false, locale: Locale = 'vi'): Promise<Doc | null> => {
   const slugs = slugsKey.split('|').filter(Boolean);
@@ -384,7 +398,7 @@ export const getPageDoc = cache(async (slugsKey: string, draft = false, locale: 
     // Ưu tiên theo thứ tự slug truyền vào.
     for (const sl of slugs) {
       const d = docs.find((x) => x.slug === sl);
-      if (d) return d;
+      if (d) return localizedPage(d, locale);
     }
     return null;
   } catch (err) {
@@ -423,11 +437,11 @@ export const getPolicyDoc = cache(async (x: string, draft = false, locale: Local
     const base = { collection: 'pages' as any, ...q(draft, locale), depth: 2, limit: 1 };
     const byPrefix = await payload.find({ ...base, where: published(draft, { slug: { like: `chinh-sach-${sl}` } }) } as any);
     const pre = (byPrefix.docs as Doc[]).find((d) => typeof d.slug === 'string' && d.slug.startsWith(`chinh-sach-${sl}`));
-    if (pre) return pre;
+    if (pre) return localizedPage(pre, locale);
     const type = POLICY_TYPE_BY_PATH.find(([re]) => re.test(sl))?.[1];
     if (!type) return null;
     const byType = await payload.find({ ...base, where: published(draft, { and: [{ pageType: { equals: 'policy' } }, { policyType: { equals: type } }] }) } as any);
-    return (byType.docs[0] as Doc) ?? null;
+    return localizedPage(byType.docs[0] as Doc, locale);
   } catch (err) {
     warn(`find(pages/policy ${x})`, err);
     return null;

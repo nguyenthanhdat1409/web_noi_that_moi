@@ -7,7 +7,6 @@ import CmsImage from '@/components/CmsImage';
 import { withEm } from '@/components/Em';
 import Motion from '@/components/Motion';
 import ProductGrid from '@/components/ProductGrid';
-import ReadMore from '@/components/ReadMore';
 import { STYLE_DETAILS, productsForStyle } from '@/data/styles';
 import { getAllProductCards } from '@/lib/catalog';
 import type { Locale } from '@/lib/i18n/config';
@@ -28,7 +27,7 @@ const COPY = {
     home: 'Trang chủ', styles: 'Phong cách', style: 'Phong cách', spirit: 'Tinh thần', asideLabel: 'Bảng màu và chất liệu', palette: 'Bảng màu', materials: 'Chất liệu',
     images: (n: string) => `Hình ảnh phong cách ${n}`, traitsKicker: 'Đặc trưng', traitsA: 'Nhận ra ', traitsB: ' qua bốn điều',
     tipsKicker: 'Gợi ý phối', tipsA: 'Đưa ', tipsB: ' vào căn hộ của bạn', productsKicker: 'Sản phẩm', productsA: 'Món đồ mang tinh thần ', allProducts: 'Tất cả sản phẩm',
-    byRoom: 'Lọc theo loại', noProducts: 'Các mẫu cho phong cách này đang được cập nhật. Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để xem trực tiếp.',
+    byRoom: 'Lọc theo loại',
     ctaLabel: 'Đặt lịch xem showroom', ctaKicker: 'Showroom An Khánh', ctaTitle: (n: string) => `Xem tận tay đồ ${n} tại showroom`, ctaText: 'Đặt lịch để chúng tôi chuẩn bị sẵn những món hợp phong cách và mẫu gỗ, màu sơn, vải cho bạn chọn.', hours: 'Địa chỉ & giờ mở cửa',
     count: (n: number) => `${n} sản phẩm`, moreTips: 'Xem thêm gợi ý', swatchKicker: 'Màu & chất liệu',
     moreKicker: 'Khám phá thêm', moreA: 'Những ', moreEm: 'phong cách', moreB: ' khác',
@@ -39,7 +38,7 @@ const COPY = {
     home: 'Home', styles: 'Styles', style: 'Style', spirit: 'The spirit', asideLabel: 'Palette and materials', palette: 'Palette', materials: 'Materials',
     images: (n: string) => `${n} style images`, traitsKicker: 'Key traits', traitsA: 'Recognise ', traitsB: ' by four things',
     tipsKicker: 'Styling tips', tipsA: 'Bring ', tipsB: ' into your home', productsKicker: 'Products', productsA: 'Pieces with the spirit of ', allProducts: 'All products',
-    byRoom: 'Filter by type', noProducts: 'Pieces for this style are being updated. Visit our showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City to see them in person.',
+    byRoom: 'Filter by type',
     ctaLabel: 'Book a showroom visit', ctaKicker: 'An Khanh showroom', ctaTitle: (n: string) => `See ${n} pieces in person at our showroom`, ctaText: 'Book a visit and we will prepare matching pieces plus wood, paint and fabric samples for you to choose from.', hours: 'Address & opening hours',
     count: (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`, moreTips: 'More styling tips', swatchKicker: 'Colours & materials',
     moreKicker: 'Explore more', moreA: 'Other ', moreEm: 'styles', moreB: '',
@@ -76,10 +75,10 @@ export default async function StyleDetailPage({ params }: Props) {
   const d = style.detail;
 
   const draft = await isDraftPreview();
-  const { items: all } = await getAllProductCards(draft, locale);
+  const { items: all, fromCms } = await getAllProductCards(draft, locale);
   // Chip lọc theo nhóm loại (Sofa & ghế, Bàn…); ProductGrid tự ẩn nhóm không có sản phẩm.
   const roomGroups = PRODUCT_GROUPS.map((g) => ({ slug: g.slug, title: locale === 'en' ? g.en : g.title }));
-  const products = productsForStyle(d, all);
+  const products = fromCms ? productsForStyle(d, all) : [];
 
   // Dải ảnh: lặp lại cho đủ dài để trượt ngang không lộ khoảng trống.
   const file = (src: string) => src.split(/[?#]/)[0].split('/').pop();
@@ -125,11 +124,7 @@ export default async function StyleDetailPage({ params }: Props) {
         <div className="sd-story-copy" data-m="stagger">
           <p className="kicker accent">{c.spirit}</p>
           <h2 className="h2 sd-intro-h">{d.intro || style.desc}</h2>
-          {d.story.length > 0 && (
-            <ReadMore lines={3} className="sd-story-more">
-              {d.story.map((p, i) => <p key={i} className="sd-p">{p}</p>)}
-            </ReadMore>
-          )}
+          {d.story[0] && <p className="sd-p">{d.story[0]}</p>}
         </div>
       </section>
 
@@ -149,21 +144,19 @@ export default async function StyleDetailPage({ params }: Props) {
       )}
 
       {/* ===== Sản phẩm ===== */}
-      <section className="wrap section sd-products">
-        <div className="section-head split sd-products-head" data-m="up">
-          <div>
-            <p className="kicker accent">{c.productsKicker}</p>
-            <h2 className="h2">{c.productsA}<i>{style.name}</i></h2>
-            {products.length > 0 && <p className="muted small sd-count">{c.count(products.length)}</p>}
+      {products.length > 0 && (
+        <section className="wrap section sd-products">
+          <div className="section-head split sd-products-head" data-m="up">
+            <div>
+              <p className="kicker accent">{c.productsKicker}</p>
+              <h2 className="h2">{c.productsA}<i>{style.name}</i></h2>
+              <p className="muted small sd-count">{c.count(products.length)}</p>
+            </div>
+            <Link href="/san-pham" className="link-more small">{c.allProducts}</Link>
           </div>
-          <Link href="/san-pham" className="link-more small">{c.allProducts}</Link>
-        </div>
-        {products.length ? (
           <ProductGrid items={products} groups={roomGroups} groupLabel={c.byRoom} />
-        ) : (
-          <p className="muted">{c.noProducts}</p>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* ===== Đặc trưng: lưới 2×2 ===== */}
       {d.traits.length > 0 && (

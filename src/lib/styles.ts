@@ -27,7 +27,6 @@ const genericDetail = (it: StyleItem, slug: string): StyleDetail => ({
   tips: [],
   gallery: it.img ? [{ src: it.img, alt: it.alt }] : [],
   codes: [],
-  keywords: [],
 });
 
 export async function getStyles(locale: Locale = 'vi'): Promise<{ head: StylesData; items: StyleView[] }> {

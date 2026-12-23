@@ -5,11 +5,12 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { categoryPath, legacySubPath } from '@/data/catalog';
 import { slug as toSlug } from '@/data/site';
 import { getCategoryBySlug } from '@/lib/catalog';
-import { getSiteData } from '@/lib/cms';
+import { getRoomImages, getSiteData } from '@/lib/cms';
+import { roomImagesFor } from '@/lib/roomImages';
 import { getHeaderMenu } from '@/lib/menu';
 import Link from '@/components/i18n/Link';
 import BookingButton from './BookingButton';
-import CmsImage, { CameraGlyph } from './CmsImage';
+import RoomHero from './RoomHero';
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { pageMetadata } from '@/lib/i18n/page';
@@ -48,13 +49,11 @@ export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Lo
   const few = !!inRoom && inRoom.total < FEW_PRODUCTS;
   const roomIds = new Set(inRoom?.items.map((p) => p.id));
   const pairs = few ? (popular?.items ?? []).filter((p) => !roomIds.has(p.id)).slice(0, PAIR_LIMIT) : [];
-  // Ảnh phòng: cùng nguồn với menu "Theo phòng" (src/data/menu.ts). Chưa có → ô trống, không thay ảnh khác.
   const room = menu.rooms.rooms.find((g) => g.href === `/${slug}`);
-  const img = room?.imgLarge || '';
+  const { desktop, mobile } = roomImagesFor(await getRoomImages(locale), `/${slug}`, { url: room?.imgLarge });
   return (
     <>
-      <header className="room-hero">
-        {img ? <CmsImage src={img} alt="" sizes="100vw" priority /> : <span className="room-hero-ph"><CameraGlyph size={40} /></span>}
+      <RoomHero desktop={desktop} mobile={mobile}>
         <div className="wrap room-hero-text">
           <nav className="crumbs small" aria-label={t.common.breadcrumb}>
             <Link href="/">{t.common.home}</Link> / <span aria-current="page">{room?.title ?? r.title}</span>
@@ -62,7 +61,7 @@ export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Lo
           <h1 className="display room-hero-title">{r.title}</h1>
           <p className="room-hero-lead">{r.lead}</p>
         </div>
-      </header>
+      </RoomHero>
       <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} scope={slug} headless quickCats />
       {pairs.length > 0 && (
         <section className="wrap room-pairs" aria-labelledby="room-pairs-h">

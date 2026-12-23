@@ -1,0 +1,33 @@
+.topbar .topbar-phone { white-space: nowrap; }
+.topbar .topbar-right { display: flex; gap: 14px; }
+.topbar .locale-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 600;
+  text-decoration: none;
+}
+.locale-choice [aria-hidden] { opacity: .55; }
+.locale-choice [lang] { display: grid; min-width: 36px; place-items: center; }
+.locale-choice [aria-current] {
+  background: var(--topbar-text);
+  color: var(--wood);
+  height: 26px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.locale-choice a { height: 36px; text-decoration: none; }
+.locale-choice a:hover, .locale-choice a:focus-visible {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  outline-offset: -2px;
+}
+@media (max-width: 1023px) {
+  .topbar .topbar-in { justify-content: space-between; gap: 8px; }
+  .topbar .topbar-phone { display: none; }
+  .topbar .topbar-line { text-align: left; }
+}

@@ -1,197 +1,189 @@
-// Trang chủ theo Figma Hi-fi "01 Trang chủ" (Đạt, 17/12/2026): desktop 1440 (node 5:2), điện thoại 390 (node 5:333).
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import { box, closeBrowser, css, openPage } from './helpers';
 
 afterAll(closeBrowser);
 
-const WHITE = 'rgb(255, 255, 255)';
-const near = (a: number, b: number, tol = 4) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tol);
+const near = (a: number, b: number, tolerance = 2) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tolerance);
 
-async function sectionByHeading(p: Page, text: string) {
-  const sel = `main section:has(h2:text-is("${text}"))`;
-  await p.locator(sel).first().scrollIntoViewIfNeeded();
-  return sel;
+async function checkHero(p: Page, width: number, height: number) {
+  const hero = await box(p, '.hero');
+  near(hero.width, width);
+  near(hero.height, width < 768 ? height * 0.7 : Math.max(500, width * 0.4792));
+  expect((await css(p, '.hero-veil', ['background-image']))['background-image']).toContain('linear-gradient');
+  expect((await css(p, '.hero h1', ['color'])).color).toBe('rgb(255, 255, 255)');
+  await expect.poll(() => p.locator('.hero-slide').first().locator('img').evaluate(
+    (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+  )).toBe(true);
+  const slides = await p.locator('.hero-slide').count();
+  expect(await p.locator('.hero-dot').count()).toBe(slides > 1 ? slides : 0);
+  expect(await p.locator('.hero-dot-active').count()).toBe(slides > 1 ? 1 : 0);
+
+  const copy = await box(p, '.hero-copy');
+  const action = await box(p, '.hero .actions .btn');
+  expect(action.height).toBeGreaterThanOrEqual(width === 390 ? 47 : 48);
+  expect(action.y + action.height).toBeLessThanOrEqual(hero.y + hero.height);
+  if (width === 390) near(action.width, width - 32);
+  if (width < 1024) {
+    expect(await p.locator('.hero-picks').isVisible()).toBe(false);
+  } else if (await p.locator('.hero-picks').count()) {
+    const picks = await box(p, '.hero-picks');
+    expect(picks.x).toBeGreaterThanOrEqual(copy.x + copy.width);
+    expect(picks.width).toBeLessThanOrEqual(305);
+    near(hero.y + hero.height - picks.y - picks.height, 36);
+    near((await box(p, '.hero-picks .pick-img')).width, 46);
+  }
 }
 
-describe('Hero – máy tính 1440', () => {
-  it('cao 680px, lớp phủ tối từ trái sang, chữ trắng', async () => {
-    const p = await openPage('/');
-    near((await box(p, '.hero')).height, 680, 1);
-    const v = await css(p, '.hero-veil', ['background-image']);
-    expect(v['background-image']).toContain('rgba(31, 23, 18, 0.62)');
-    expect(v['background-image']).toContain('to right');
-    expect((await css(p, '.hero .display', ['color'])).color).toBe(WHITE);
-    expect((await css(p, '.hero .kicker', ['color'])).color).toBe(WHITE);
-    expect((await css(p, '.hero .lead', ['color'])).color).toBe(WHITE);
-    await p.close();
-  });
-  it('khối chữ căn giữa theo chiều dọc, chấm slide ở trái dưới dạng vạch 24×3 / 8×3', async () => {
-    const p = await openPage('/');
-    const hero = await box(p, '.hero');
-    const copy = await box(p, '.hero-copy');
-    near(copy.y + copy.height / 2, hero.y + hero.height / 2, 8);
-    const dot = await box(p, '.hero-dot-active');
-    near(dot.width, 24, 1);
-    near(dot.height, 3, 1);
-    const other = await box(p, '.hero-dot:not(.hero-dot-active)');
-    near(other.width, 8, 1);
-    near(dot.x, copy.x, 2);
-    near(hero.y + hero.height - (dot.y + dot.height), 37, 6);
-    await p.close();
-  });
-  it('thẻ "Sản phẩm nổi bật": hộp trắng bo 12px rộng 340, góc dưới phải, mỗi món 1 hàng ảnh 56px', async () => {
-    const p = await openPage('/');
-    const s = await css(p, '.hero-picks', ['background-color', 'border-top-left-radius']);
-    expect(s['background-color']).toBe(WHITE);
-    expect(s['border-top-left-radius']).toBe('12px');
-    const hero = await box(p, '.hero');
-    const picks = await box(p, '.hero-picks');
-    near(picks.width, 340, 2);
-    near(hero.y + hero.height - (picks.y + picks.height), 56, 6);
-    const inner = await box(p, '.hero-in');
-    const pad = parseFloat((await css(p, '.hero-in', ['padding-right']))['padding-right']);
-    near(picks.x + picks.width, inner.x + inner.width - pad, 2);
-    const img = await box(p, '.hero-picks .pick-img');
-    near(img.width, 56, 1);
-    near(img.height, 56, 1);
-    const rows = await p.$$eval('.hero-picks .pick', (els) => els.map((e) => e.getBoundingClientRect().top));
-    expect(rows.length).toBeGreaterThan(1);
-    expect(rows[1]).toBeGreaterThan(rows[0] + 50);
-    expect((await css(p, '.hero-picks .kicker', ['color'])).color).toBe('rgb(181, 83, 47)');
-    await p.close();
-  });
-});
+async function checkRooms(p: Page, width: number) {
+  const tiles = p.locator('.room-grid a.room-tile');
+  expect(await tiles.count()).toBe(5);
+  const rooms = await tiles.evaluateAll((nodes) => nodes.map((node) => {
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return { x, y, width, height, href: node.getAttribute('href'), name: node.querySelector('.room-tile-name')?.textContent };
+  }));
+  expect(new Set(rooms.map(r => r.href)).size).toBe(5);
+  for (const [i, room] of rooms.entries()) {
+    expect(room.href).toMatch(/^\//);
+    expect(room.name).toMatch(/\S/);
+    near(room.height, room.width * 0.75);
+    expect(await tiles.nth(i).locator('.room-tile-note').isVisible()).toBe(true);
+    if (width === 390) {
+      near(room.width, width - 32);
+      if (i) expect(room.y).toBeGreaterThan(rooms[i - 1].y + rooms[i - 1].height);
+    } else {
+      const first = rooms[i < 2 ? 0 : 2];
+      near(room.y, first.y);
+      near(room.width, first.width);
+      if (i === 2) expect(room.y).toBeGreaterThan(rooms[0].y + rooms[0].height);
+      else if (i) expect(room.x).toBeGreaterThan(rooms[i - 1].x + rooms[i - 1].width);
+    }
+  }
+}
 
-describe('Hero – điện thoại 390', () => {
-  it('cao 600px, chữ trắng đè lên ảnh, lớp phủ tối từ trên xuống', async () => {
-    const p = await openPage('/', 390, 844);
-    near((await box(p, '.hero')).height, 600, 1);
-    near((await box(p, '.hero-slides')).height, 600, 1);
-    const v = await css(p, '.hero-veil', ['display', 'background-image']);
-    expect(v.display).not.toBe('none');
-    expect(v['background-image']).toContain('rgba(31, 23, 18, 0.62)');
-    expect((await css(p, '.hero .display', ['color'])).color).toBe(WHITE);
-    const hero = await box(p, '.hero');
-    const copy = await box(p, '.hero-copy');
-    near(hero.y + hero.height - (copy.y + copy.height), 40, 6);
-    const btn = await box(p, '.hero .actions .btn');
-    near(btn.width, 358, 2);
-    const dot = await box(p, '.hero-dot-active');
-    near(dot.width, 24, 1);
-    expect(dot.y).toBeGreaterThan(copy.y + copy.height);
-    near(dot.x, 16, 1);
-    await p.close();
-  });
-});
+async function checkArrivals(p: Page, width: number) {
+  const section = 'main section:has(.new-head-more)';
+  const grid = section + ' .pgrid';
+  const cards = p.locator(grid + ' > .pcell');
+  const total = await cards.count();
+  expect(total).toBeGreaterThan(0);
+  const rail = width < 1024 && total >= 4;
+  expect(await p.locator(section + ' .new-head-more').isVisible()).toBe(width >= 1024);
+  expect(await p.locator(section + ' .new-more a').isVisible()).toBe(width < 1024);
+  expect(await p.locator(section + ' .new-rail-nav').isVisible()).toBe(rail);
+  if (total < 4) {
+    expect(await p.locator(section + ' :is(.new-rail, .new-rail-pos, .new-rail-btn)').count()).toBe(0);
+  }
+  const visible = p.locator(grid + ' > .pcell:visible');
+  expect(await visible.count()).toBe(width >= 1024 ? Math.min(4, total) : total);
+  const bounds = await box(p, grid);
+  expect(bounds.x).toBeGreaterThanOrEqual(-1);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
+  const first = await box(p, grid + ' .pcell');
+  const horizontal = total === 1 && width >= 560;
+  const photo = await box(p, grid + ' .pcell-img');
+  near(photo.height, photo.width * (horizontal ? 0.75 : 1.25));
+  if (horizontal) expect((await box(p, grid + ' .pcell-name')).x).toBeGreaterThan(photo.x + photo.width);
+  if (!rail && (width >= 768 || total === 1)) {
+    const row = await visible.evaluateAll(nodes => nodes.map(node => {
+      const { y, right, width, height } = node.getBoundingClientRect();
+      return { y, right, width, height };
+    }));
+    near(first.x, bounds.x);
+    near(row[row.length - 1].right, bounds.x + bounds.width);
+    for (const card of row) {
+      near(card.y, first.y);
+      near(card.width, first.width);
+      near(card.height, first.height);
+    }
+  }
+  if (rail) {
+    const track = p.locator(grid);
+    const nav = p.locator(section + ' .new-rail-nav');
+    await expect.poll(() => nav.locator('.new-rail-pos').innerText()).toBe(`1 / ${total}`);
+    expect(await nav.locator('[data-dir="prev"]').isDisabled()).toBe(true);
+    await nav.locator('[data-dir="next"]').click();
+    await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(first.width / 2);
+  }
+  for (const card of await visible.all()) {
+    expect(await card.locator('.pcell-name a').innerText()).toMatch(/\S/);
+    expect(await card.locator('.price, .price-contact').isVisible()).toBe(true);
+    const frame = card.locator('.pcell-img');
+    await frame.scrollIntoViewIfNeeded();
+    await expect.poll(() => frame.evaluate(el => {
+      const img = el.querySelector<HTMLImageElement>(':scope > img');
+      return img ? img.complete && img.naturalWidth > 0 && ['cover', 'contain'].includes(getComputedStyle(img).objectFit)
+        : el.textContent?.includes('Linh’s');
+    }), { timeout: 10000 }).toBe(true);
+  }
+}
 
-describe('Chọn theo phòng – máy tính', () => {
-  it('ô nhỏ: tên 22px, không hiện "Xem …"; ô lớn: luôn hiện "Xem …"', async () => {
-    const p = await openPage('/');
-    await p.locator('.room-grid').scrollIntoViewIfNeeded();
-    expect((await css(p, '.room-tile:nth-child(3) .room-tile-name', ['font-size']))['font-size']).toBe('22px');
-    expect((await css(p, '.room-tile:nth-child(3) .room-tile-cta', ['display'])).display).toBe('none');
-    expect((await css(p, '.room-tile:nth-child(1) .room-tile-cta', ['opacity'])).opacity).toBe('1');
-    expect((await css(p, '.room-tile:nth-child(1) .room-tile-name', ['font-size']))['font-size']).toBe('34px');
-    await p.close();
-  });
-});
+async function checkShowroom(p: Page, width: number) {
+  expect(await p.locator('.home-faq, #home-faq-h, .home-faq-list').count()).toBe(0);
+  const schemas = await p.locator('script[type="application/ld+json"]').allTextContents();
+  expect(schemas.join('')).not.toContain('FAQPage');
+  const showroom = await box(p, '.home-showroom');
+  const footer = await box(p, 'footer.footer');
+  near(footer.y, showroom.y + showroom.height);
+  const photo = await box(p, '.home-showroom-img');
+  near(photo.height, photo.width * 9 / 16);
+  const heading = await box(p, '.home-showroom h2');
+  if (width < 1024) expect(photo.y + photo.height).toBeLessThan(heading.y);
+  else expect(photo.x).toBeGreaterThan(heading.x + heading.width);
+  expect(await p.locator('.home-showroom-status').isVisible()).toBe(true);
+  expect(await p.locator('.home-showroom a.btn-ghost').getAttribute('href')).toMatch(/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/);
+  for (const button of ['.btn-primary', '.btn-ghost']) {
+    const action = await box(p, '.home-showroom ' + button);
+    expect(action.height).toBeGreaterThanOrEqual(48);
+    if (width === 390) near(action.width, width - 32);
+  }
+}
 
-describe('Sản phẩm mới – điện thoại', () => {
-  it('dưới carousel: "n / tổng" bên trái + 2 nút tròn 40px ‹ › bên phải', async () => {
-    const p = await openPage('/', 390, 844);
-    await p.locator('.new-rail-nav').scrollIntoViewIfNeeded();
-    const pos = await box(p, '.new-rail-nav .new-rail-pos');
-    const prev = await box(p, '.new-rail-nav button[data-dir="prev"]');
-    const next = await box(p, '.new-rail-nav button[data-dir="next"]');
-    near(prev.width, 40, 1);
-    near(prev.height, 40, 1);
-    near(pos.x, 16, 2);
-    near(next.x + next.width, 374, 2);
-    expect((await css(p, '.new-rail-nav button[data-dir="next"]', ['border-top-left-radius', 'background-color'])))
-      .toEqual({ 'border-top-left-radius': '20px', 'background-color': WHITE });
-    // Figma điện thoại: chỉ 1 nút "Xem tất cả hàng mới" dưới carousel, không lặp link ở đầu khối.
-    expect(await p.locator('main section:has(.new-rail-nav) .section-head .link-more').isVisible()).toBe(false);
-    await p.close();
+describe('Trang chủ', () => {
+  it.each([[390, 844], [768, 1024], [1366, 768], [1440, 900]])('bố cục %i × %i', async (width, height) => {
+    const p = await openPage('/', width, height);
+    try {
+      expect(await p.locator('.recent').count()).toBe(0);
+      await checkHero(p, width, height);
+      await checkRooms(p, width);
+      await checkArrivals(p, width);
+      await checkShowroom(p, width);
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    } finally {
+      await p.close();
+    }
   });
-});
 
-describe('Ghé showroom', () => {
-  it('máy tính: nền #F3ECE1, 2 cột (chữ trái, ảnh phải 656×400 bo 14px), có trạng thái mở cửa, nút đặt lịch + chỉ đường', async () => {
-    const p = await openPage('/');
-    const sec = await sectionByHeading(p, 'Ghé showroom 67 Xuân Thuỷ');
-    expect((await css(p, sec, ['background-color']))['background-color']).toBe('rgb(243, 236, 225)');
-    // Figma: 560 | 64 | 656 trong khung 1280; khung nội dung của site hẹp hơn (--wrap 1280 gồm lề 32px) → giữ tỉ lệ cột và tỉ lệ ảnh.
-    const img = await box(p, `${sec} .home-showroom-img`);
-    const inner = await box(p, `${sec} .home-showroom-in`);
-    const pad = parseFloat((await css(p, `${sec} .home-showroom-in`, ['padding-left']))['padding-left']);
-    near(img.width, ((inner.width - 2 * pad - 64) * 656) / 1216, 3);
-    near(img.height / img.width, 400 / 656, 0.01);
-    expect((await css(p, `${sec} .home-showroom-img`, ['border-top-left-radius']))['border-top-left-radius']).toBe('14px');
-    const h2 = await box(p, `${sec} h2`);
-    expect(h2.x).toBeLessThan(img.x);
-    expect(await p.locator(`${sec} .status`).count()).toBe(1);
-    expect(await p.locator(`${sec} .btn-primary`).count()).toBe(1);
-    const dir = p.locator(`${sec} a.btn-ghost`);
-    expect(await dir.getAttribute('href')).toMatch(/google\.[a-z.]+\/maps/);
-    await p.close();
+  it.each([390, 1440])('/en – mặc định ẩn FAQ ở %i px', async width => {
+    const p = await openPage('/en', width, 900);
+    try {
+      expect(await p.locator('html').getAttribute('lang')).toMatch(/^en/);
+      await checkShowroom(p, width);
+    } finally {
+      await p.close();
+    }
   });
-  it('điện thoại: ảnh ở trên, 2 nút rộng hết khung', async () => {
-    const p = await openPage('/', 390, 844);
-    const sec = await sectionByHeading(p, 'Ghé showroom 67 Xuân Thuỷ');
-    const img = await box(p, `${sec} .home-showroom-img`);
-    const h2 = await box(p, `${sec} h2`);
-    expect(img.y).toBeLessThan(h2.y);
-    near(img.width, 358, 2);
-    near((await box(p, `${sec} .btn-primary`)).width, 358, 2);
-    near((await box(p, `${sec} a.btn-ghost`)).width, 358, 2);
-    await p.close();
-  });
-});
 
-describe('Hỏi đáp', () => {
-  it('máy tính: khối "Câu hỏi thường gặp" rộng 880, câu đầu mở sẵn, câu hỏi 17px', async () => {
-    const p = await openPage('/');
-    const sec = await sectionByHeading(p, 'Câu hỏi thường gặp');
-    const items = p.locator(`${sec} details`);
-    expect(await items.count()).toBeGreaterThanOrEqual(4);
-    expect(await items.first().getAttribute('open')).not.toBeNull();
-    expect(await items.nth(1).getAttribute('open')).toBeNull();
-    near((await box(p, `${sec} .home-faq-list`)).width, 880, 2);
-    expect((await css(p, `${sec} summary`, ['font-size']))['font-size']).toBe('17px');
-    expect((await css(p, `${sec} details`, ['border-top-color']))['border-top-color']).toBe('rgb(231, 222, 208)');
-    await p.close();
-  });
-  it('điện thoại: câu hỏi 15px', async () => {
-    const p = await openPage('/', 390, 844);
-    const sec = await sectionByHeading(p, 'Câu hỏi thường gặp');
-    expect((await css(p, `${sec} summary`, ['font-size']))['font-size']).toBe('15px');
-    await p.close();
-  });
-});
-
-describe('Đã xem gần đây – trang chủ', () => {
-  const seed = async (w: number) => {
-    const p = await openPage('/', w, 900);
-    await p.evaluate(() => localStorage.setItem('lf-recent-v1', JSON.stringify(['1', '2', '3', '4', '5', '7'])));
-    await p.reload({ waitUntil: 'networkidle' });
-    await p.locator('.recent').scrollIntoViewIfNeeded();
-    await p.waitForSelector('.recent .pcell');
-    return p;
-  };
-  it('máy tính: chỉ 4 thẻ, 1 hàng', async () => {
-    const p = await seed(1440);
-    const tops = await p.$$eval('.recent .pcell', (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-    expect(tops.length).toBe(4);
-    expect(new Set(tops).size).toBe(1);
-    await p.close();
-  });
-  it('điện thoại: lưới 2 cột (không cuộn ngang)', async () => {
-    const p = await seed(390);
-    const a = await box(p, '.recent .pcell:nth-child(1)');
-    const b = await box(p, '.recent .pcell:nth-child(2)');
-    near(a.y, b.y, 1);
-    near(a.width, 173, 3);
-    await p.close();
+  it.each([390, 1440])('đã xem gần đây – giới hạn 4 thẻ ở %i px', async width => {
+    const p = await openPage('/', width, 900);
+    try {
+      const ids = ['101', '102', '103', '104', '105'];
+      await p.route('**/api/catalog?ids=*', route => {
+        const requested = new URL(route.request().url()).searchParams.get('ids')!.split(',');
+        return route.fulfill({ json: { items: requested.map(id => ({
+          id, name: 'Ghế ' + id, href: '/san-pham/ghe-' + id, img: '/images/hero.webp', alt: 'Ghế',
+        })) } });
+      });
+      await p.evaluate(ids => localStorage.setItem('lf-recent-v1', JSON.stringify(ids)), ids);
+      await p.reload({ waitUntil: 'networkidle' });
+      const cards = p.locator('.recent-home .pcell');
+      await cards.first().waitFor();
+      expect(await cards.locator('.card-title').allTextContents()).toEqual(ids.slice(0, 4).map(id => 'Ghế ' + id));
+      const tops = await cards.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+      expect(new Set(tops).size).toBe(width === 390 ? 2 : 1);
+      expect(await p.locator('.recent-rail').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    } finally {
+      await p.close();
+    }
   });
 });

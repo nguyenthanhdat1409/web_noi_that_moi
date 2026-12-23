@@ -241,6 +241,23 @@ export const Products: CollectionConfig = {
               ],
             },
             {
+              name: 'styles',
+              type: 'select',
+              hasMany: true,
+              label: { vi: 'Phong cách', en: 'Styles' },
+              options: [
+                { value: 'duong-dai', label: { vi: 'Đương đại', en: 'Contemporary' } },
+                { value: 'moc-mac', label: { vi: 'Mộc mạc', en: 'Rustic' } },
+                { value: 'toi-gian', label: { vi: 'Tối giản', en: 'Minimalist' } },
+              ],
+              admin: {
+                description: {
+                  vi: 'Chọn phong cách để hiển thị sản phẩm trên trang tương ứng. Để trống sẽ dùng danh sách mã sản phẩm cũ.',
+                  en: 'Choose the styles this product appears under. Leave blank to use the legacy product code list.',
+                },
+              },
+            },
+            {
               name: 'collections',
               type: 'relationship',
               relationTo: 'product-collections',

@@ -13,7 +13,7 @@ const t = (vi: string, en: string): Text => ({ vi, en });
 const cat = (slug: string, vi: string, en: string): MenuLinkDef => ({ label: t(vi, en), href: `/danh-muc/${slug}` });
 
 /** Thanh thông tin trên cùng: 1 dòng, số điện thoại (lấy từ Cài đặt doanh nghiệp) bấm gọi được. */
-export const TOPBAR = { text: t('Miễn phí giao & lắp nội khu Q2, Thủ Đức', 'Free delivery & assembly in District 2, Thu Duc') };
+export const TOPBAR = { text: t('Miễn phí giao và lắp đặt từ 1 triệu tại Quận 1–12 và Bình Thạnh', 'Free delivery and assembly from VND 1 million in Districts 1–12 and Binh Thanh') };
 
 /** Thanh menu chính. `panel` = mục có menu xổ ra; không có = link thẳng. */
 export const MENU_BAR: { key: 'products' | 'rooms' | 'collections' | 'inspiration' | 'about'; label: Text; href: string; panel: boolean }[] = [

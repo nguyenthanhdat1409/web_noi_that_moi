@@ -39,12 +39,9 @@ export const STYLE_DETAILS_EN: Record<string, StyleCopy> = {
   },
   'duong-dai': {
     name: 'Contemporary',
-    headline: 'Clean lines, *materials that speak*',
+    headline: 'Fewer lines. More character.',
     intro: 'Clear forms and clean surfaces, pairing dark wood with stone, upholstery and abstract art: modern, but never cold.',
-    story: [
-      'Contemporary is the style of the present: it follows no fixed template, keeps only what is needed and lets materials speak. Walnut and dark ironwood sit beside cloud-veined stone, a cream upholstered headboard and one large painting on the wall.',
-      'What sets it apart is proportion: low, long volumes, square edges and open space beneath the legs so the floor can breathe. Solid wood makes this style far warmer than factory-made furniture.',
-    ],
+    story: ['Let light fall across the wood to bring out the grain. A single bold colour against a neutral palette gives the room its own character.'],
     traits: [
       { title: 'Clear forms', text: 'Square headboards, long low TV consoles, straight edges and neat joinery.' },
       { title: 'Material contrast', text: 'Dark wood, light stone and soft fabric, each surface with its own feel.' },
@@ -69,12 +66,9 @@ export const STYLE_DETAILS_EN: Record<string, StyleCopy> = {
   },
   'moc-mac': {
     name: 'Rustic',
-    headline: 'Morning sun, *raw wood* and rough linen',
+    headline: 'Morning sun, natural wood, bare feet.',
     intro: 'Light wood with visible grain, rattan, rough-woven fabric and plenty of sunlight: a home that feels like a weekend in the countryside.',
-    story: [
-      'Rustic is the feeling of letting go: bare feet on the floor, sunlight through the trees casting shadows on white walls. The wood does not need to shine: a thin oil finish, clearly visible grain and sometimes even the maker\'s hand marks.',
-      'This style suits apartments with many windows or townhouses with a small yard. A few low oak or ironwood pieces, a rattan chair and a rough linen throw are enough for a slow-living corner.',
-    ],
+    story: ['Sunlight through the window, the grain beneath your fingertips and the softness of fabric give the room a relaxed feel. Let natural wood set the tone.'],
     traits: [
       { title: 'Visible grain', text: 'Oak and ironwood in a matte oil finish, so you can feel the wood.' },
       { title: 'Slats and rattan', text: 'Slatted headboards, rattan seats and seagrass baskets add a gentle rhythm.' },
@@ -101,10 +95,7 @@ export const STYLE_DETAILS_EN: Record<string, StyleCopy> = {
     name: 'Minimalist',
     headline: 'Fewer things, *more living*',
     intro: 'Every piece has a reason to be there: true proportions, flat surfaces and empty space planned as part of the design.',
-    story: [
-      'Minimalism is not emptiness, it is curation. With fewer pieces, each one has to be better: a bed with a single-panel headboard, a dining table with angled legs, a desk with slender legs that you never tire of looking at.',
-      'Solid wood is minimalism\'s best companion: the grain itself is the pattern, no decoration needed. We can make pieces to measure so everything fits neatly into walls, alcoves and corners.',
-    ],
+    story: ['Choose pieces you use every day in proportions that suit the room. Space around each piece leaves room to move and lets the wood grain stand out.'],
     traits: [
       { title: 'True proportions', text: 'Sized for the room, leaving walkways of at least 80 cm.' },
       { title: 'Flat surfaces', text: 'Plain fronts, recessed or no handles, hidden joints.' },

@@ -16,7 +16,7 @@ import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 import SmoothScroll from '@/components/SmoothScroll';
 import { SITE } from '@/data/site';
 import { getFooterData, getNavigationData, getSiteData } from '@/lib/cms';
-import { getHeaderMenu } from '@/lib/menu';
+import { filterFooterColumns, getHeaderMenu } from '@/lib/menu';
 import { LOCALES, OG_LOCALE, isLocale, type Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { localeAlternates } from '@/lib/i18n/routing';
@@ -37,14 +37,14 @@ type Props = { children: React.ReactNode; params: Promise<{ lang: string }> };
 const META: Record<Locale, { title: string; description: string; ogTitle: string; ogDescription: string; keywords: string[] }> = {
   vi: {
     title: "Nội thất gỗ Đông Dương | Showroom An Khánh, TP.HCM | Linh's Furniture",
-    description: 'Showroom nội thất gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Giường, tủ, bàn ăn, bàn thờ phong cách Đông Dương – có sẵn và đặt làm theo kích thước từ 2016. Mở cửa cả tuần.',
+    description: 'Showroom nội thất gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Giường, tủ, bàn ăn, bàn thờ phong cách Đông Dương – có sẵn và đặt làm theo kích thước. Mở cửa cả tuần.',
     ogTitle: "Nội thất gỗ Đông Dương – Showroom Phường An Khánh, TP.HCM | Linh's Furniture",
     ogDescription: 'Giường, tủ, bàn ăn gỗ tự nhiên phong cách Đông Dương. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Có sẵn và đặt làm theo yêu cầu.',
     keywords: ['nội thất quận 2', 'nội thất thảo điền', 'nội thất gỗ tự nhiên', 'nội thất đông dương', 'showroom nội thất quận 2', 'giường gỗ thảo điền', 'tủ gỗ quận 2', 'bàn ăn gỗ tự nhiên', 'nội thất gỗ hcm', "linh's furniture"],
   },
   en: {
     title: "Indochine Solid-Wood Furniture | An Khanh showroom, Ho Chi Minh City | Linh's Furniture",
-    description: 'Solid-wood furniture showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Indochine-style beds, cabinets, dining tables and altars – in stock and made to measure since 2016. Open every day.',
+    description: 'Solid-wood furniture showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Indochine-style beds, cabinets, dining tables and altars – in stock and made to measure. Open every day.',
     ogTitle: "Indochine Solid-Wood Furniture – An Khanh showroom, Ho Chi Minh City | Linh's Furniture",
     ogDescription: 'Indochine-style solid-wood beds, cabinets and dining tables. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. In stock and made to order.',
     keywords: ['furniture district 2', 'furniture thao dien', 'solid wood furniture saigon', 'indochine furniture', 'furniture showroom ho chi minh city', "linh's furniture"],
@@ -112,7 +112,7 @@ export default async function RootLayout({ children, params }: Props) {
               <CartProvider locale={locale}>
                 <Header menu={menu} brands={brands} site={site} />
                 <main id="main">{children}</main>
-                <Footer site={site} hoursText={hoursText} footer={footer} locale={locale} brands={brands} />
+                <Footer site={site} hoursText={hoursText} footer={{ ...footer, columns: filterFooterColumns(footer.columns, menu) }} locale={locale} brands={brands} />
                 <ContactFab site={fabSite} />
                 <MiniCart />
               </CartProvider>

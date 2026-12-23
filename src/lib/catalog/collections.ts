@@ -3,22 +3,51 @@
 import { cache } from 'react';
 import { getPayloadClient, mediaAlt, mediaUrl, obj, str, warn, type Locale } from '../cms';
 import type { CardProduct } from '../product';
+import { getPublishedMembership } from './membership';
 import { getCardsByIds } from './search';
 
 type Doc = Record<string, any>;
 
-export type CollectionSummary = { slug: string; title: string; kicker: string; img: string; alt: string; /** Câu đầu của mô tả (chữ thường, rỗng nếu CMS chưa có). */ lead: string };
+export type CollectionSummary = { slug: string; title: string; kicker: string; img: string; alt: string; lead: string };
 export type CollectionPage = CollectionSummary & { description: unknown; seo: Doc | null; products: CardProduct[] };
 
-const idOf = (v: unknown) => (v == null ? null : typeof v === 'object' ? (obj(v)?.id != null ? String(obj(v)!.id) : null) : String(v));
+// Only fill blanks and replace the original seed text. Subsequent CMS edits win.
+const COPY: Record<string, { vi: string; en: string; legacy: string }> = {
+  'giuong-go-dong-duong': {
+    vi: 'Gỗ trầm, dáng thấp, mặt giường thoáng gió cho những đêm Sài Gòn. Có cỡ 1m6, 1m8 và nhận làm theo nệm của bạn.',
+    en: 'Dark wood, a low frame and an airy bed base for Saigon nights. Available in 1.6 m and 1.8 m widths or made to fit your mattress.',
+    legacy: 'Giường gỗ tự nhiên phong cách Đông Dương: gỗ trầm màu, đường chạm tiết chế, phản nan thoáng khí hợp khí hậu Sài Gòn. Mỗi mẫu có hai kích thước 1m6 và 1m8, nhận đặt làm theo nệm sẵn có; mền gối nhung may đi kèm theo kích thước giường.',
+  },
+  'tu-son-mau': {
+    vi: 'Một chiếc tủ, cả căn phòng sáng lên. Sơn nhiều lớp, chà tay, pha đúng màu bạn mang tới.',
+    en: 'One cabinet brightens the whole room. We build up the finish in layers, sand it by hand and match the colour you bring us.',
+    legacy: 'Tủ gỗ sơn màu làm điểm nhấn cho phòng khách, phòng ngủ – sơn nhiều lớp, chà tay, nhận sơn theo mẫu màu yêu cầu. Đi cùng là những món nhỏ giúp góc tủ hoàn chỉnh: đèn gốm men lam, bàn console gỗ hương.',
+  },
+  'phan-nan': {
+    vi: 'Những thanh gỗ đặt thưa, nệm thoáng, giấc ngủ mát.',
+    en: 'Spaced wooden slats let air flow beneath the mattress for a cooler night’s sleep.',
+    legacy: 'Đầu giường, mặt tủ ghép từ những thanh nan gỗ thẳng – thoáng, nhẹ mắt và hợp khí hậu Sài Gòn.',
+  },
+  'tay-nam-dong': {
+    vi: 'Chi tiết nhỏ nhất, cũng là thứ bạn chạm vào nhiều nhất.',
+    en: 'The smallest detail is the one you touch most often.',
+    legacy: 'Tay nắm đồng thau tròn – điểm nhấn kim loại duy nhất, lên màu đẹp hơn theo năm tháng.',
+  },
+};
 
-const summary = (d: Doc): CollectionSummary => ({
+function descriptionFor(d: Doc, locale: Locale): string | undefined {
+  const entry = Object.hasOwn(COPY, d.slug) ? COPY[d.slug] : undefined;
+  const text = lexicalText(d.description);
+  return entry && (!text || text === entry.legacy || text === entry.vi) ? entry[locale] : undefined;
+}
+
+const summary = (d: Doc, locale: Locale): CollectionSummary => ({
   slug: String(d.slug),
-  title: str(d.title) || String(d.slug),
+  title: str(d.title) || (locale === 'en' ? 'Translation pending' : String(d.slug)),
   kicker: str(d.kicker) || '',
   img: mediaUrl(d.coverImage, 'large'),
   alt: mediaAlt(d.coverImage) || str(d.title) || '',
-  lead: firstSentence(lexicalText(d.description)),
+  lead: descriptionFor(d, locale) ?? firstSentence(lexicalText(d.description)),
 });
 
 /** Chữ thuần của rich text (Lexical) – chỉ để lấy một dòng mô tả ngắn. */
@@ -47,16 +76,18 @@ export const getCollections = cache(async (locale: Locale = 'vi'): Promise<Colle
     const res = await payload.find({
       collection: 'product-collections' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
-      limit: 100,
+      limit: 0,
       pagination: false,
       sort: ['-featured', 'title'],
       where: { _status: { equals: 'published' } },
       overrideAccess: false,
-      select: { slug: true, title: true, kicker: true, coverImage: true, description: true },
+      populate: { products: { id: true } },
+      select: { products: true, slug: true, title: true, kicker: true, coverImage: true, description: true },
     } as any);
-    return (res.docs as Doc[]).filter((d) => d.slug).map(summary);
+    const { collectionIds } = await getPublishedMembership(locale);
+    return (res.docs as Doc[]).filter((d) => d.slug && collectionIds(d).length).map((d) => summary(d, locale));
   } catch (err) {
     warn('find(product-collections)', err);
     return null;
@@ -70,7 +101,7 @@ export const getCollectionPage = cache(async (slug: string, locale: Locale = 'vi
     const res = await payload.find({
       collection: 'product-collections' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       draft,
       overrideAccess: draft,
       depth: 1,
@@ -79,9 +110,11 @@ export const getCollectionPage = cache(async (slug: string, locale: Locale = 'vi
     } as any);
     const d = (res.docs as Doc[])[0];
     if (!d) return null;
-    const ids = (Array.isArray(d.products) ? d.products : []).map(idOf).filter((x: string | null): x is string => !!x);
+    const { collectionIds } = await getPublishedMembership(locale);
+    const ids = collectionIds(d);
     const products = (await getCardsByIds(ids, locale)) ?? [];
-    return { ...summary(d), description: d.description, seo: obj(d.seo), products };
+    if (!draft && !products.length) return null;
+    return { ...summary(d, locale), description: draft ? d.description : descriptionFor(d, locale) ?? d.description, seo: obj(d.seo), products };
   } catch (err) {
     warn('find(product-collection)', err);
     return null;

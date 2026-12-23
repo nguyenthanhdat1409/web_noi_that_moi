@@ -86,7 +86,12 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    leads: {
+      orders: 'orders';
+      appointments: 'appointments';
+    };
+  };
   collectionsSelect: {
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-imports': ProductImportsSelect<false> | ProductImportsSelect<true>;
@@ -112,6 +117,8 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('vi' | 'en') | ('vi' | 'en')[];
   globals: {
+    shipping: Shipping;
+    reviews: Review;
     'site-settings': SiteSetting;
     homepage: Homepage;
     'room-images': RoomImage;
@@ -120,6 +127,8 @@ export interface Config {
     'email-settings': EmailSetting;
   };
   globalsSelect: {
+    shipping: ShippingSelect<false> | ShippingSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'room-images': RoomImagesSelect<false> | RoomImagesSelect<true>;
@@ -204,6 +213,10 @@ export interface Product {
   categories?: (number | Category)[] | null;
   primaryCategory?: (number | null) | Category;
   rooms?: ('phong-khach' | 'phong-an' | 'phong-ngu' | 'phong-lam-viec' | 'phong-tho')[] | null;
+  /**
+   * Choose the styles this product appears under. Leave blank to use the legacy product code list.
+   */
+  styles?: ('duong-dai' | 'moc-mac' | 'toi-gian')[] | null;
   collections?: (number | ProductCollection)[] | null;
   material?: string | null;
   /**
@@ -705,7 +718,6 @@ export interface FeaturedCollectionsBlock {
     href?: string | null;
     cutout?: boolean | null;
     imagePosition?: string | null;
-    id?: string | null;
   };
   small?:
     | {
@@ -905,7 +917,7 @@ export interface BrandStoryBlock {
   facts?:
     | {
         /**
-         * VD: 2016 (số sẽ có hiệu ứng đếm), Gỗ tự nhiên
+         * VD: 100 (số sẽ có hiệu ứng đếm), Gỗ tự nhiên
          */
         value: string;
         label?: string | null;
@@ -965,6 +977,16 @@ export interface Lead {
   status: 'new' | 'contacted' | 'booked' | 'visited' | 'converted' | 'dropped';
   assignedTo?: (number | null) | User;
   language?: ('vi' | 'en') | null;
+  orders?: {
+    docs?: (number | Order)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  appointments?: {
+    docs?: (number | Appointment)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * Sales staff can only add new notes.
    */
@@ -985,30 +1007,6 @@ export interface Lead {
         id?: string | null;
       }[]
     | null;
-  updatedBy?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "appointments".
- */
-export interface Appointment {
-  id: number;
-  lead?: (number | null) | Lead;
-  customerName: string;
-  phone: string;
-  /**
-   * Empty = use lead email
-   */
-  email?: string | null;
-  scheduledAt: string;
-  product?: (number | null) | Product;
-  productText?: string | null;
-  status: 'scheduled' | 'confirmed' | 'visited' | 'no-show' | 'cancelled';
-  assignedTo?: (number | null) | User;
-  language?: ('vi' | 'en') | null;
-  note?: string | null;
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -1068,6 +1066,30 @@ export interface Order {
     | number
     | boolean
     | null;
+  updatedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appointments".
+ */
+export interface Appointment {
+  id: number;
+  lead?: (number | null) | Lead;
+  customerName: string;
+  phone: string;
+  /**
+   * Empty = use lead email
+   */
+  email?: string | null;
+  scheduledAt: string;
+  product?: (number | null) | Product;
+  productText?: string | null;
+  status: 'scheduled' | 'confirmed' | 'visited' | 'no-show' | 'cancelled';
+  assignedTo?: (number | null) | User;
+  language?: ('vi' | 'en') | null;
+  note?: string | null;
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -1424,6 +1446,7 @@ export interface ProductsSelect<T extends boolean = true> {
   categories?: T;
   primaryCategory?: T;
   rooms?: T;
+  styles?: T;
   collections?: T;
   material?: T;
   materials?: T;
@@ -1736,7 +1759,6 @@ export interface FeaturedCollectionsBlockSelect<T extends boolean = true> {
         href?: T;
         cutout?: T;
         imagePosition?: T;
-        id?: T;
       };
   small?:
     | T
@@ -1944,6 +1966,8 @@ export interface LeadsSelect<T extends boolean = true> {
   status?: T;
   assignedTo?: T;
   language?: T;
+  orders?: T;
+  appointments?: T;
   notes?:
     | T
     | {
@@ -2183,11 +2207,69 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping".
+ */
+export interface Shipping {
+  id: number;
+  useDefaultPolicy?: boolean | null;
+  /**
+   * The first matching row replaces the default policy for that district. Leave fee blank for a call or enter 0 for free delivery.
+   */
+  zones?:
+    | {
+        province: string;
+        district: string;
+        fee?: number | null;
+        freeFrom?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  entries?:
+    | {
+        author: string;
+        quote: string;
+        source: string;
+        approved?: boolean | null;
+        photoConsent?: boolean | null;
+        photo?: (number | null) | Media;
+        /**
+         * Để trống nếu đánh giá chỉ xuất hiện ở trang chủ.
+         */
+        products?: (number | Product)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
   id: number;
   name: string;
+  /**
+   * Leave blank to keep existing terms. Once set, use {{warrantyMonths}} months on the warranty policy page.
+   */
+  warrantyMonths?: number | null;
+  foundingYear?: number | null;
+  aboutHighlights?:
+    | {
+        heading: string;
+        caption: string;
+        id?: string | null;
+      }[]
+    | null;
   company?: string | null;
   taxId?: string | null;
   promo?: string | null;
@@ -2213,6 +2295,13 @@ export interface SiteSetting {
     lat?: number | null;
     lng?: number | null;
   };
+  bookingCapacity?: number | null;
+  bookingClosures?:
+    | {
+        date: string;
+        id?: string | null;
+      }[]
+    | null;
   openingHours?:
     | {
         dayOfWeek: '0' | '1' | '2' | '3' | '4' | '5' | '6';
@@ -2262,6 +2351,18 @@ export interface Homepage {
         | RichTextBlock
       )[]
     | null;
+  /**
+   * Leave empty to use the showroom image from the About menu.
+   */
+  showroomImage?: (number | null) | Media;
+  showFaq?: boolean | null;
+  questions?:
+    | {
+        q: string;
+        a: string;
+        id?: string | null;
+      }[]
+    | null;
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -2272,7 +2373,7 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
- * Shown in the "Rooms" menu, the homepage "Shop by room" tiles and each room page header. Add: "Create new" (upload) or "Choose from existing". Replace: click × and pick another. Empty = empty frame. Use a real landscape room photo (~4:3), at least 1600px wide. Reload the website after saving to see your changes.
+ * Use text-free landscape images. For a 2400 × 1350 px source, keep the subject inside the central 2400 × 1100 px. Mobile and home tiles default to the desktop cover. Set the focal point on each image. Edits to shared media apply everywhere it is used.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "room-images".
@@ -2280,10 +2381,20 @@ export interface Homepage {
 export interface RoomImage {
   id: number;
   phongKhach?: (number | null) | Media;
+  phongKhachMobile?: (number | null) | Media;
+  phongKhachCard?: (number | null) | Media;
   phongNgu?: (number | null) | Media;
+  phongNguMobile?: (number | null) | Media;
+  phongNguCard?: (number | null) | Media;
   phongAn?: (number | null) | Media;
+  phongAnMobile?: (number | null) | Media;
+  phongAnCard?: (number | null) | Media;
   phongLamViec?: (number | null) | Media;
+  phongLamViecMobile?: (number | null) | Media;
+  phongLamViecCard?: (number | null) | Media;
   phongTho?: (number | null) | Media;
+  phongThoMobile?: (number | null) | Media;
+  phongThoCard?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2489,10 +2600,59 @@ export interface EmailSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping_select".
+ */
+export interface ShippingSelect<T extends boolean = true> {
+  useDefaultPolicy?: T;
+  zones?:
+    | T
+    | {
+        province?: T;
+        district?: T;
+        fee?: T;
+        freeFrom?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  entries?:
+    | T
+    | {
+        author?: T;
+        quote?: T;
+        source?: T;
+        approved?: T;
+        photoConsent?: T;
+        photo?: T;
+        products?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   name?: T;
+  warrantyMonths?: T;
+  foundingYear?: T;
+  aboutHighlights?:
+    | T
+    | {
+        heading?: T;
+        caption?: T;
+        id?: T;
+      };
   company?: T;
   taxId?: T;
   promo?: T;
@@ -2513,6 +2673,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         lat?: T;
         lng?: T;
+      };
+  bookingCapacity?: T;
+  bookingClosures?:
+    | T
+    | {
+        date?: T;
+        id?: T;
       };
   openingHours?:
     | T
@@ -2556,6 +2723,15 @@ export interface HomepageSelect<T extends boolean = true> {
         cta?: T | CtaBlockSelect<T>;
         richText?: T | RichTextBlockSelect<T>;
       };
+  showroomImage?: T;
+  showFaq?: T;
+  questions?:
+    | T
+    | {
+        q?: T;
+        a?: T;
+        id?: T;
+      };
   seo?:
     | T
     | {
@@ -2574,10 +2750,20 @@ export interface HomepageSelect<T extends boolean = true> {
  */
 export interface RoomImagesSelect<T extends boolean = true> {
   phongKhach?: T;
+  phongKhachMobile?: T;
+  phongKhachCard?: T;
   phongNgu?: T;
+  phongNguMobile?: T;
+  phongNguCard?: T;
   phongAn?: T;
+  phongAnMobile?: T;
+  phongAnCard?: T;
   phongLamViec?: T;
+  phongLamViecMobile?: T;
+  phongLamViecCard?: T;
   phongTho?: T;
+  phongThoMobile?: T;
+  phongThoCard?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

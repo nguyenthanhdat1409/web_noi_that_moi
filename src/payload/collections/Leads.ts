@@ -184,6 +184,16 @@ export const Leads: CollectionConfig = {
     },
     customerLanguageField,
     {
+      name: 'orders', type: 'join', collection: 'orders', on: 'lead', defaultSort: '-createdAt',
+      label: { vi: 'Đơn hàng', en: 'Orders' },
+      admin: { allowCreate: false, defaultColumns: ['orderNumber', 'createdAt', 'total', 'status'] },
+    },
+    {
+      name: 'appointments', type: 'join', collection: 'appointments', on: 'lead', defaultSort: '-scheduledAt',
+      label: { vi: 'Lịch hẹn', en: 'Appointments' },
+      admin: { allowCreate: false, defaultColumns: ['scheduledAt', 'productText', 'status'] },
+    },
+    {
       name: 'notes',
       type: 'array',
       label: { vi: 'Ghi chú chăm sóc', en: 'Notes' },

@@ -1,10 +1,12 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import './ProductDetail.css';
 import { statusText } from '@/lib/i18n/dict';
-import { STATUS_TONE, displayPrice, isSoldOut, vnd, type ProductDetailView, type ProductImage } from '@/lib/product';
+import { STATUS_TONE, displayPrice, isRemote, isSoldOut, vnd, type ProductDetailView, type ProductImage } from '@/lib/product';
 import { useLocale, useT } from './i18n/LocaleProvider';
 import WishlistHeart from './wishlist/WishlistHeart';
-import { useBooking } from './Booking';
+import { useBooking, useBookingProduct } from './Booking';
 import AddToCart from './cart/AddToCart';
 import { canBuyDirect, priceMode } from '@/lib/priceMode';
 import Link from './i18n/Link';
@@ -48,6 +50,8 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
 
   const variant = vi >= 0 ? p.variants[vi] : undefined;
   const code = variant?.code || p.code;
+  const bookingName = [p.name, code].filter(Boolean).join(' – ');
+  useBookingProduct(bookingName, p.id, variant?.code);
   const { price, was, now } = displayPrice(p, variant);
   const soldOut = isSoldOut(p, variant);
   const needsChoice = direct && p.variants.length > 0 && !variant;
@@ -81,6 +85,19 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
     }
   };
 
+  const [viewing, setViewing] = useState(false);
+  const [pastActions, setPastActions] = useState(false);
+  const actions = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!actions.current || typeof IntersectionObserver === 'undefined') return;
+    // Wait for the entire group, including Zalo, to leave through the top.
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastActions(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(actions.current);
+    return () => observer.disconnect();
+  }, []);
+
   const main = images[ii];
   const step = (d: number) => setIi((i) => (i + d + images.length) % images.length);
 
@@ -90,7 +107,13 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
       <div className="pd-gallery">
         <div className="pd-main">
           {main ? (
-            <CmsImage key={main.src} src={main.src} alt={main.alt} sizes="(max-width: 900px) 100vw, 640px" priority />
+            <button type="button" className="pd-enlarge" aria-haspopup="dialog" onClick={() => setViewing(true)}
+              aria-label={`${locale === 'en' ? 'Enlarge image' : 'Phóng to ảnh'} – ${main.alt || p.name}`}>
+              {/* Bound the inline 1x/2x requests. Remote assets bypass the optimizer. */}
+              <Image key={main.src} src={isRemote(main.src) ? main.thumb : main.src} alt={main.alt}
+                width={540} height={540} priority unoptimized={isRemote(main.src)} />
+              <span aria-hidden="true"><Icon name="search" size={18} /></span>
+            </button>
           ) : (
             <span className="pd-main-empty"><CameraGlyph size={40} /></span>
           )}
@@ -102,6 +125,9 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
             </>
           )}
         </div>
+        {viewing && main && (
+          <ProductLightbox image={main} index={ii} count={images.length} step={step} close={() => setViewing(false)} />
+        )}
         {images.length > 1 && (
           <div className="pd-thumbs" role="list">
             {images.map((im, i) => (
@@ -163,8 +189,11 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
           ))}
         </div>}
         {p.shortDescription && <p className="pd-short">{p.shortDescription}</p>}
+        {locale === 'en' && !p.shortDescription && !children && (
+          <p className="pd-short small muted">The English description is not available yet.</p>
+        )}
 
-        <div className="pd-actions">
+        <div className="pd-actions" ref={actions}>
           {custom && (
             <p className={`small ${styles.policy}`}>
               {tp.deposit} {tp.leadTime}: {duration || tp.defaultTime}{' '}
@@ -176,7 +205,7 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
           ) : (
             <button type="button" className="btn btn-primary btn-square" onClick={() => setQuoting(true)}>{quoteLabel}</button>
           )}
-          <button type="button" className="btn btn-ghost btn-square" onClick={() => open(`${p.name} – ${code}`)}>
+          <button type="button" className="btn btn-ghost btn-square" onClick={() => open(bookingName, { name: bookingName, productId: p.id, variantCode: variant?.code })}>
             {tp.bookVisit}
           </button>
           <div className="pd-actions-row">
@@ -185,7 +214,11 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
           </div>
         </div>
 
-        <div className="pd-mbar">
+        {pastActions && <div className="pd-mbar">
+          <div className="pd-selection small">
+            <b>{price || t.common.contactPrice}</b>
+            {variant?.size && <span>{tp.size}: {variant.size}</span>}
+          </div>
           {!direct ? (
             <button type="button" className={`btn btn-primary pd-mbar-add ${styles.sticky}`} onClick={() => setQuoting(true)}>{quoteLabel}</button>
           ) : soldOut ? (
@@ -196,7 +229,7 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
             <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} compact />
           )}
           <a className="btn btn-ghost pd-mbar-zalo" href={site.zalo} target="_blank" rel="noopener"><span className="mnav-zalo" aria-hidden="true">Z</span> {t.fab.zalo}</a>
-        </div>
+        </div>}
 
         <ul className="pd-perks small">
           {tp.perks.map((perk) => <li key={perk}><Icon name="check" size={16} /> {perk}</li>)}
@@ -206,5 +239,79 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
     {quoting && <ProductQuote p={p} variant={variant} phoneDisplay={site.phoneDisplay} onClose={() => setQuoting(false)} />}
     <ProductSpecs p={p} variant={variant} specs={specs}>{children}</ProductSpecs>
     </>
+  );
+}
+
+function ProductLightbox({ image, index, count, step, close }: {
+  image: ProductImage; index: number; count: number; step: (delta: number) => void; close: () => void;
+}) {
+  const t = useT();
+  const en = useLocale() === 'en';
+  const dialog = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const zoomLabel = zoomed ? (en ? 'Zoom out' : 'Thu nhỏ') : (en ? 'Zoom in' : 'Phóng to');
+
+  useLayoutEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  useLayoutEffect(() => {
+    const el = stage.current!;
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+  }, [zoomed, index]);
+
+  function navigate(delta: number) {
+    if (count < 2) return;
+    drag.current = null;
+    setZoomed(false);
+    step(delta);
+  }
+
+  return (
+    <dialog className="pd-viewer" ref={dialog} data-lenis-prevent aria-label={t.product.viewImage(index + 1)}
+      onCancel={(event) => { event.preventDefault(); close(); }}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          navigate(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }}>
+      <div className="pd-viewer-tools">
+        <span aria-live="polite">{index + 1} / {count}</span>
+        <button type="button" aria-label={zoomLabel} onClick={() => setZoomed(!zoomed)}>{zoomed ? '−' : '+'}</button>
+        <button type="button" aria-label={t.common.close} onClick={close}><Icon name="close" /></button>
+      </div>
+      <div ref={stage} className="pd-viewer-stage" data-zoomed={zoomed}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          const el = event.currentTarget;
+          el.setPointerCapture(event.pointerId);
+          drag.current = { x: event.clientX, y: event.clientY, left: el.scrollLeft, top: el.scrollTop };
+        }}
+        onPointerMove={(event) => {
+          if (!event.isPrimary || !zoomed || !drag.current) return;
+          event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX;
+          event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY;
+        }}
+        onPointerCancel={() => { drag.current = null; }}
+        onPointerUp={(event) => {
+          if (!event.isPrimary || !drag.current) return;
+          const dx = event.clientX - drag.current.x;
+          const dy = event.clientY - drag.current.y;
+          drag.current = null;
+          if (Math.hypot(dx, dy) < 8) setZoomed(!zoomed);
+          else if (!zoomed && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) navigate(dx < 0 ? 1 : -1);
+        }}>
+        <Image key={image.src} src={image.src} alt={image.alt} width={1600} height={1600} unoptimized loading="eager" draggable={false} />
+      </div>
+      {count > 1 && <>
+        <button type="button" className="pd-viewer-prev" aria-label={t.product.prevImage} onClick={() => navigate(-1)}><Icon name="left" /></button>
+        <button type="button" className="pd-viewer-next" aria-label={t.product.nextImage} onClick={() => navigate(1)}><Icon name="right" /></button>
+      </>}
+    </dialog>
   );
 }

@@ -1,36 +1,25 @@
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload';
+import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload';
 import { adminFieldOnly, adminOrAssigned, isAdmin, isAdminUser, isLoggedIn } from '../access';
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
 import { autoAssignBeforeChange } from '../hooks/autoAssign';
 import { normalizePhone, staffFilter, validateVnPhone } from './Leads';
 import { appointmentEmails } from '../email/hooks';
 import { customerLanguageField } from '../email/fields';
+import { canReserve } from '../../lib/booking/availability';
+import { checkLeadScope, detachAppointmentLead, syncAppointmentLead } from '../hooks/appointmentLead';
 
-const relId = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? (v as { id: number | string }).id : (v as number | string | null | undefined));
-
-const appointmentBeforeChange: CollectionBeforeChangeHook = ({ data, operation, req }) => {
+const appointmentBeforeChange: CollectionBeforeChangeHook = async ({ data, operation, req, originalDoc }) => {
+  const active = (status: string) => status === 'scheduled' || status === 'confirmed';
+  const start = Date.parse(data.scheduledAt ?? originalDoc?.scheduledAt);
+  const changed = !active(originalDoc?.status) || start !== Date.parse(originalDoc?.scheduledAt);
+  if (!req.context.webSlotReserved && changed && start > Date.now() && active(data.status ?? originalDoc?.status ?? 'scheduled')) {
+    if (!await canReserve(req, start, false, originalDoc?.id)) {
+      throw new APIError(req.i18n.language === 'en' ? 'Time slot is full' : 'Khung giờ đã kín', 409, undefined, true);
+    }
+  }
   if (operation === 'create' && req.user && !isAdminUser(req) && !data.assignedTo) data.assignedTo = req.user.id;
   if (data.phone) data.phone = normalizePhone(data.phone);
   return data;
-};
-
-// Khi lịch hẹn chuyển sang "Đã đến" thì cập nhật lead tương ứng.
-const syncLeadVisited: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
-  const leadId = relId(doc.lead);
-  if (doc.status === 'visited' && previousDoc?.status !== 'visited' && leadId) {
-    try {
-      await req.payload.update({
-        collection: 'leads',
-        id: leadId,
-        data: { status: 'visited' },
-        overrideAccess: true,
-        req,
-      });
-    } catch (err) {
-      req.payload.logger.error({ err, msg: `Không cập nhật được lead ${leadId}` });
-    }
-  }
-  return doc;
 };
 
 export const Appointments: CollectionConfig = {
@@ -53,9 +42,9 @@ export const Appointments: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeChange: [appointmentBeforeChange, autoAssignBeforeChange('appointments')],
-    afterChange: [syncLeadVisited, auditAfterChange, appointmentEmails],
-    afterDelete: [auditAfterDelete],
+    beforeChange: [checkLeadScope, appointmentBeforeChange, autoAssignBeforeChange('appointments')],
+    afterChange: [syncAppointmentLead, auditAfterChange, appointmentEmails],
+    afterDelete: [detachAppointmentLead, auditAfterDelete],
   },
   fields: [
     { name: 'lead', type: 'relationship', relationTo: 'leads', label: { vi: 'Khách hàng tiềm năng', en: 'Lead' } },

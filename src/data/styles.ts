@@ -1,7 +1,7 @@
 // Nội dung chi tiết từng phong cách (/phong-cach, /phong-cach/[slug]).
-// CMS chưa có trường "phong cách" cho sản phẩm → gán sản phẩm theo danh sách mã + từ khoá chất liệu/tên.
+// Phong cách do admin chọn, sản phẩm cũ dùng danh sách mã đã duyệt.
 // Tên, mô tả ngắn và ảnh đại diện vẫn lấy từ khối "Phong cách" của trang chủ (CMS), dữ liệu dưới đây bổ sung phần còn lại.
-import type { CardProduct } from '@/lib/product';
+import type { CatalogCard } from '@/lib/catalog/card';
 
 export type Swatch = { name: string; hex: string };
 export type StyleImage = { src: string; alt: string; pos?: string };
@@ -21,8 +21,6 @@ export type StyleDetail = {
   gallery: StyleImage[];
   /** Mã sản phẩm tiêu biểu (ưu tiên theo thứ tự). */
   codes: string[];
-  /** Từ khoá (không dấu) dò trong tên + chất liệu để bổ sung khi thiếu sản phẩm. */
-  keywords: string[];
   /** object-position ảnh hero trên điện thoại (dải ngang) để giữ món đồ trong khung; mặc định "center 70%". */
   heroPos?: string;
 };
@@ -60,17 +58,13 @@ export const STYLE_DETAILS: StyleDetail[] = [
     // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
     gallery: [],
     codes: ['C812', 'C815C', 'C819', 'C788', 'C862', 'C753F', 'C478', 'C042', 'C753H', 'C905'],
-    keywords: ['tay nam dong', 'go huong', 'go do', 'son mau', 'man voan'],
   },
   {
     slug: 'duong-dai',
     name: 'Đương đại',
-    headline: 'Đường nét gọn, *chất liệu biết nói*',
+    headline: 'Ít đường nét. Nhiều cá tính.',
     intro: 'Khối hình rõ ràng, bề mặt sạch, phối gỗ tối cùng đá, vải bọc và tranh trừu tượng – hiện đại nhưng không lạnh.',
-    story: [
-      'Đương đại là phong cách của hiện tại: không bám một khuôn mẫu nào, chỉ giữ những gì cần thiết và để chất liệu tự lên tiếng. Gỗ óc chó, gỗ căm xe màu tối đứng cạnh mặt đá vân mây, đầu giường bọc nệm kem và một bức tranh lớn trên tường.',
-      'Điều làm nên sự khác biệt là tỉ lệ: những khối thấp, dài, cạnh vuông vức, khoảng hở dưới chân để sàn nhà “thở”. Đồ gỗ tự nhiên giúp phong cách này ấm hơn hẳn so với nội thất công nghiệp.',
-    ],
+    story: ['Để ánh sáng lướt trên mặt gỗ và làm nổi đường vân. Một mảng màu đậm giữa những gam trung tính là đủ để căn phòng có nét riêng.'],
     traits: [
       { title: 'Khối hình rõ', text: 'Đầu giường vuông, kệ tivi dài thấp, cạnh thẳng và mối ghép gọn.' },
       { title: 'Tương phản chất liệu', text: 'Gỗ tối – đá sáng – vải mềm, mỗi bề mặt một cảm giác.' },
@@ -94,17 +88,13 @@ export const STYLE_DETAILS: StyleDetail[] = [
     // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
     gallery: [],
     codes: ['C836', 'C780B', 'C445', 'C462', 'C852', 'C806', 'C851', 'C905'],
-    keywords: ['oc cho', 'marble', 'mat da', 'boc', 'duong dai'],
   },
   {
     slug: 'moc-mac',
     name: 'Mộc mạc',
-    headline: 'Nắng sớm, *gỗ mộc* và vải thô',
+    headline: 'Nắng sớm, gỗ mộc, chân trần.',
     intro: 'Gỗ sáng màu để lộ vân, mây tre đan, vải thô và nhiều ánh nắng – ngôi nhà như vừa về quê nghỉ cuối tuần.',
-    story: [
-      'Mộc mạc là cảm giác thả lỏng: bước chân trần trên sàn, nắng xuyên qua tán cây đổ bóng lên tường trắng. Đồ gỗ ở đây không cần bóng loáng – lớp dầu mỏng, vân gỗ hiện rõ, đôi khi còn thấy dấu tay của người thợ.',
-      'Phong cách này đặc biệt hợp với căn hộ nhiều cửa sổ hoặc nhà phố có sân nhỏ. Chỉ cần vài món gỗ sồi, căm xe dáng thấp, một chiếc ghế mặt mây và chăn vải thô là đủ cho một góc sống chậm.',
-    ],
+    story: ['Nắng qua cửa sổ, thớ gỗ dưới tay và lớp vải mềm mang lại cảm giác thư thả. Hãy để màu gỗ tự nhiên làm nền cho căn phòng.'],
     traits: [
       { title: 'Gỗ để lộ vân', text: 'Gỗ sồi, căm xe hoàn thiện dầu mờ – sờ thấy được thớ gỗ.' },
       { title: 'Nan & mây đan', text: 'Đầu giường nan sọc, mặt ghế mây, giỏ cói tạo nhịp điệu nhẹ.' },
@@ -128,17 +118,13 @@ export const STYLE_DETAILS: StyleDetail[] = [
     // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
     gallery: [],
     codes: ['C816', 'C780', 'C855', 'C808', 'C440', 'C780B', 'C905', 'C042'],
-    keywords: ['go soi', 'may', 'nan', 'linen', 'can xe'],
   },
   {
     slug: 'toi-gian',
     name: 'Tối giản',
-    headline: 'Ít món hơn, *sống nhiều hơn*',
+    headline: 'Ít món hơn, sống nhiều hơn',
     intro: 'Mỗi món đồ đều có lý do để ở đó: tỉ lệ chuẩn, bề mặt phẳng, khoảng trống được tính toán như một phần của thiết kế.',
-    story: [
-      'Tối giản không phải là trống trải, mà là chọn lọc. Khi số món ít đi, từng món phải đẹp hơn: một chiếc giường đầu liền tấm, một bàn ăn chân xéo, một bàn làm việc chân thanh mảnh – nhìn lâu vẫn không chán.',
-      'Gỗ tự nhiên là bạn đồng hành tốt nhất của tối giản: vân gỗ tự nó đã là hoạ tiết, không cần thêm trang trí. Chúng tôi có thể đặt làm theo đúng kích thước để mọi món khớp vào tường, hốc, góc nhà gọn gàng.',
-    ],
+    story: ['Chọn những món bạn dùng mỗi ngày, vừa vặn với căn phòng. Khoảng trống quanh mỗi món giúp bạn đi lại thoải mái và nhìn rõ vẻ đẹp của vân gỗ.'],
     traits: [
       { title: 'Tỉ lệ chuẩn', text: 'Kích thước vừa với căn phòng, chừa lối đi tối thiểu 80 cm.' },
       { title: 'Bề mặt phẳng', text: 'Mặt tủ trơn, tay nắm âm hoặc không tay nắm, mối ghép giấu kín.' },
@@ -162,7 +148,6 @@ export const STYLE_DETAILS: StyleDetail[] = [
     // Ảnh phong cách: chưa có ảnh được duyệt → để trống, chèn sau (không tự lấy ảnh sản phẩm).
     gallery: [],
     codes: ['C485', 'C806', 'C851', 'C852', 'C780', 'C808', 'C440', 'C462'],
-    keywords: ['thanh manh', 'lien tam', 'chan xeo', 'oc cho'],
   },
 ];
 
@@ -173,22 +158,8 @@ export const styleSlug = (name: string) => fold(name).trim().replace(/\s+/g, '-'
 
 export const getStyleDetail = (slug: string) => STYLE_DETAILS.find((d) => d.slug === slug);
 
-/**
- * Sản phẩm của một phong cách: theo danh sách mã trước, rồi bổ sung theo từ khoá
- * (tên + chất liệu) cho đủ `min` món. Tối đa `max` món.
- */
-export function productsForStyle(detail: Pick<StyleDetail, 'codes' | 'keywords'>, all: CardProduct[], { min = 4, max = 8 } = {}): CardProduct[] {
-  const byCode = detail.codes
-    .map((c) => all.find((p) => p.code.toUpperCase() === c.toUpperCase()))
-    .filter((p): p is CardProduct => !!p);
-  const out = [...byCode];
-  if (out.length < min) {
-    for (const p of all) {
-      if (out.length >= max) break;
-      if (out.includes(p)) continue;
-      const hay = fold(`${p.name} ${p.material}`);
-      if (detail.keywords.some((k) => hay.includes(k))) out.push(p);
-    }
-  }
-  return out.slice(0, max);
+/** Admin selections take priority. Legacy codes never trigger matching by name or material. */
+export function productsForStyle(detail: Pick<StyleDetail, 'slug' | 'codes'>, all: CatalogCard[]): CatalogCard[] {
+  const codes = new Set(detail.codes.map((code) => code.toUpperCase()));
+  return all.filter((p) => p.styles?.length ? p.styles.includes(detail.slug) : codes.has(p.code.trim().toUpperCase()));
 }

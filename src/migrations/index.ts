@@ -20,6 +20,8 @@ import * as migration_20261212_095246_order_phone_normalize from './20261212_095
 import * as migration_20261217_075208_room_images from './20261217_075208_room_images';
 import * as migration_20261218_141558_sheet_63_68_contact_footer_policies from './20261218_141558_sheet_63_68_contact_footer_policies';
 import * as migration_20261222_100647_shop_release from './20261222_100647_shop_release';
+import * as migration_20261222_160839_shop_waves34 from './20261222_160839_shop_waves34';
+import * as migration_20261223_032208_shipping_warranty from './20261223_032208_shipping_warranty';
 
 export const migrations = [
   {
@@ -130,6 +132,16 @@ export const migrations = [
   {
     up: migration_20261222_100647_shop_release.up,
     down: migration_20261222_100647_shop_release.down,
-    name: '20261222_100647_shop_release'
+    name: '20261222_100647_shop_release',
+  },
+  {
+    up: migration_20261222_160839_shop_waves34.up,
+    down: migration_20261222_160839_shop_waves34.down,
+    name: '20261222_160839_shop_waves34',
+  },
+  {
+    up: migration_20261223_032208_shipping_warranty.up,
+    down: migration_20261223_032208_shipping_warranty.down,
+    name: '20261223_032208_shipping_warranty'
   },
 ];

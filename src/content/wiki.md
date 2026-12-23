@@ -1,28 +1,26 @@
 # Hướng dẫn sử dụng website Linh's Furniture
 
-Tài liệu cho chủ cửa hàng và nhân viên vận hành. Gồm 3 phần:
+**Thao tác thường dùng** · [Thêm sản phẩm](#b4-san-pham) · [Nhập từ Excel](#b6-nhap-tu-excel) · [Sửa bản tiếng Anh](#b1-dang-nhap-dang-xuat-tai-khoan) · [Đổi ảnh phòng](#b10-menu-chan-trang-thong-tin-showroom) · [Xử lý lịch hẹn](#b13-lich-hen) · [Tạo đơn và kiểm tra kho](#b14-don-hang-va-ton-kho)
 
-- **Phần A – Website**: khách xem sản phẩm, tìm kiếm, đặt hàng, đặt lịch, liên hệ ra sao.
-- **Phần B – Trang quản trị** (`/admin`): quản lý sản phẩm, nội dung, khách hàng, lịch hẹn, đơn hàng, email.
-- **Phần C – Câu hỏi thường gặp**.
+Phần A hướng dẫn khách mua hàng. Phần B dành cho chủ cửa hàng và nhân viên dùng [trang quản trị](/admin). Phần C giúp xử lý các lỗi thường gặp.
 
-> Ảnh minh hoạ chụp từ bản chạy thử với **dữ liệu mẫu** (tên khách, đơn hàng trong ảnh là giả). Giao diện thật giống hệt, chỉ khác dữ liệu.
+> Ảnh minh hoạ dùng dữ liệu mẫu. Một số ảnh còn tên nút hoặc bố cục cũ. Hãy làm theo tên mục trong phần hướng dẫn bên cạnh ảnh.
 
 ## A. Website
 
 ### A1. Trang chủ và menu
 
-Trang chủ ghép từ các **khối** (ảnh lớn đầu trang, phong cách, không gian, sản phẩm nổi bật, bài viết, câu chuyện thương hiệu…). Mọi khối sửa được trong admin – xem [B7](#b7-noi-dung-trang-chu-trang-bai-viet).
+Khách có thể xem sản phẩm theo phòng, phong cách hoặc bộ sưu tập. Để sửa ảnh lớn, khối nội dung, lời khách hàng và hỏi đáp, xem [B7](#b7-noi-dung-trang-chu-trang-bai-viet).
 
 ![Trang chủ](/wiki/w-trang-chu.webp)
 
 Thanh trên cùng hiện **Đang mở cửa / Đã đóng cửa** (tự tính theo giờ Việt Nam từ giờ mở cửa cài trong admin), dòng khuyến mãi, địa chỉ và hotline.
 
-Di chuột vào **Sản phẩm** để mở menu lớn: các nhóm phòng (ảnh + danh mục con), ô *Ghé showroom* và dải **Thương hiệu khác** (Mền gối nhung, Black or White – mở trang ngoài ở tab mới).
+Trên máy tính, mở **Sản phẩm** để chọn loại hàng, **Theo phòng** để chọn không gian hoặc **Bộ sưu tập** để xem các mẫu được phối cùng nhau. Tìm **Thương hiệu khác** trong **Về chúng tôi** nếu cửa hàng đã thêm liên kết.
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
 
-Trên điện thoại, bấm biểu tượng ☰ để mở menu: ô tìm kiếm, **Mua theo phòng**, Thương hiệu khác, các trang, giờ mở cửa và nút đặt lịch / chỉ đường / gọi.
+Trên điện thoại, bấm ☰ để mở menu rồi chọn nhóm muốn xem.
 
 ![Menu điện thoại](/wiki/m-menu.webp)
 
@@ -32,15 +30,15 @@ Trang **Sản phẩm** (`/san-pham`) và các trang phòng (`/phong-khach`, `/ph
 
 - **Danh mục**, **khoảng giá** (kéo thanh hoặc nhập số), chất liệu, màu, kích thước.
 - **Chỉ hiện sản phẩm còn hàng**.
-- **Sắp xếp**: Đề xuất, Mới nhất, Giá tăng / giảm dần, Phổ biến.
+- **Sắp xếp**: Đề xuất, Mới nhất, Giá tăng dần, Giá giảm dần, Bán chạy.
 
-Bộ lọc ghi vào đường dẫn (ví dụ `?cat=phong-khach&stock=1`), nên **copy link gửi khách** là khách thấy đúng kết quả đã lọc.
+Sau khi lọc, sao chép địa chỉ trang để gửi khách. Khi mở lại, khách thấy các điều kiện lọc đó và kết quả theo hàng hiện có.
 
 ![Danh sách sản phẩm](/wiki/w-san-pham.webp)
 
-Mỗi thẻ sản phẩm có: nhãn tình trạng (*Có sẵn tại showroom*, *Mới về*, *Nhận đặt làm*, hoặc **Hết hàng**), nút ♡ yêu thích, giá (giá gốc gạch ngang nếu đang khuyến mãi; chưa có giá thì hiện **Liên hệ**) và nút **Thêm vào giỏ**.
+Trên thẻ sản phẩm, xem mã, tình trạng và giá. Mẫu còn hàng, mua trực tiếp được và không cần chọn kích cỡ hay màu có nút thêm nhanh. Với mẫu có nhiều lựa chọn, mở chi tiết trước.
 
-Ô 🔍 trên header tìm theo **tên, mã sản phẩm (ví dụ C836A), danh mục, chất liệu, màu** – gõ có dấu hay không dấu đều được. Trang kết quả là `/tim-kiem?q=…`, dùng chung bộ lọc.
+Gõ tên hoặc mã vào ô tìm kiếm. Ví dụ, gõ `giuong` để tìm Giường hoặc `C819` để tìm theo mã. Trang kết quả cũng có bộ lọc.
 
 ![Tìm kiếm](/wiki/w-tim-kiem.webp)
 
@@ -54,8 +52,9 @@ Trang chi tiết có bộ ảnh, giá, chất liệu, thông số, chọn **bi�
 
 ![Chi tiết sản phẩm](/wiki/w-chi-tiet.webp)
 
-- Biến thể hết hàng vẫn chọn được để xem, nhưng nút mua tắt và hiện ghi chú *nhận đặt làm*.
-- Không mua quá số lượng tồn kho (nếu sản phẩm đang theo dõi tồn kho).
+- Bấm ảnh để xem lớn. Dùng mũi tên để chuyển ảnh, phóng to để xem chi tiết.
+- Kiểm tra mã, ảnh, giá và tồn kho của đúng kích cỡ hoặc màu khách chọn. Mẫu hết hàng không mua trực tiếp được.
+- Với hàng đặt làm, giá **Liên hệ** hoặc khoảng giá chưa có giá riêng từng mẫu, dùng lựa chọn tư vấn hoặc liên hệ showroom để chốt giá trước.
 
 ### A4. Giỏ hàng và đặt hàng online
 
@@ -67,18 +66,15 @@ Trang **Giỏ hàng** (`/gio-hang`): đổi số lượng, xoá món, xem tổng
 
 ![Giỏ hàng](/wiki/w-gio-hang.webp)
 
-Trang **Thanh toán** (`/thanh-toan`): khách nhập họ tên, **số điện thoại** (di động Việt Nam), email (không bắt buộc), địa chỉ giao hàng, ghi chú; chọn **Thanh toán khi nhận hàng (COD)** hoặc **Chuyển khoản**.
+Ở bước **Thanh toán**, nhập họ tên, số điện thoại di động Việt Nam, địa chỉ giao hàng và email nếu muốn nhận thông báo. Chọn hình thức thanh toán đang hiển thị. Chuyển khoản chỉ có khi cửa hàng đã cấu hình và xác minh tài khoản.
 
 ![Thanh toán](/wiki/w-thanh-toan.webp)
 
-Khi khách bấm **Đặt hàng**, hệ thống:
+1. Bấm **Đặt hàng**. Nếu giá hoặc tồn kho vừa thay đổi, kiểm tra lại giỏ trước khi gửi tiếp.
+2. Khi thấy trang thành công, lưu mã đơn dạng `LF-YYMMDD-XXXX`. Với đơn chuyển khoản, đối chiếu người nhận, số tiền và nội dung chuyển khoản trước khi thanh toán.
+3. Bấm **Tra cứu đơn hàng** trên trang thành công hoặc ở chân trang. Tại [trang tra cứu](/tra-cuu-don-hang), nhập đúng mã đơn và số điện thoại đã đặt để xem trạng thái đơn, thanh toán và các món đã đặt.
 
-1. **Tính lại giá và tồn kho từ hệ thống** (không tin giá trên trình duyệt). Giá vừa đổi hoặc món vừa hết → báo khách xem lại giỏ, không tạo đơn.
-2. **Trừ tồn kho** và tạo **Đơn hàng** (nguồn *Website*, trạng thái *Mới*, thanh toán *Chờ xác nhận*) – cùng lúc, lỗi thì không có gì được ghi.
-3. **Tự giao nhân viên phụ trách** (xem [B12](#b12-tu-giao-nhan-vien-phu-trach)) và gửi email (xem [B15](#b15-email-tu-dong)).
-4. Khách thấy trang **Đặt hàng thành công** kèm mã đơn (`LF-YYMMDD-XXXX`) và hướng dẫn chuyển khoản (nếu chọn chuyển khoản).
-
-Chống đặt trùng: bấm nút 2 lần chỉ ra **1 đơn**; một số điện thoại đặt tối đa 3 đơn / 10 phút.
+Nếu đã chuyển khoản nhưng đơn còn **Chờ xác nhận**, liên hệ cửa hàng kèm mã đơn để đối chiếu. Tránh chuyển tiền lần nữa.
 
 ### A5. Yêu thích
 
@@ -91,11 +87,11 @@ Bấm ♡ trên thẻ hoặc trang sản phẩm để lưu. Trang **Yêu thích*
 
 ### A6. Đặt lịch xem showroom
 
-Nút **Đặt lịch** có trên header, nút liên hệ nổi, trang chi tiết sản phẩm, trang Liên hệ. Khách chọn ngày, khung giờ (chỉ hiện giờ còn trong giờ mở cửa), nhập họ tên, số điện thoại / Zalo, món muốn xem.
+Mở **Đặt lịch**, chọn ngày trong 30 ngày tới và khung giờ còn trống theo giờ Việt Nam. Ngày nghỉ hoặc kín lịch không chọn được. Nhập tên, điện thoại, món muốn xem và email nếu muốn nhận xác nhận. Nếu khung giờ vừa hết chỗ, chọn lại rồi gửi.
 
 ![Đặt lịch](/wiki/w-dat-lich.webp)
 
-Hệ thống tạo **Khách hàng tiềm năng** + **Lịch hẹn**, tự giao nhân viên và gửi email báo.
+Sau khi đặt thành công, khách có thể chọn **Thêm vào lịch điện thoại (.ics)** hoặc mở bản đồ. Nhân viên xem yêu cầu trong **Khách liên hệ** và **Lịch hẹn**. Chỉ gửi yêu cầu tư vấn sẽ không giữ chỗ.
 
 ### A7. Liên hệ, bản đồ, chỉ đường
 
@@ -103,9 +99,7 @@ Trang **Liên hệ** (`/lien-he`): địa chỉ, giờ mở cửa, điện tho�
 
 ![Liên hệ](/wiki/w-lien-he.webp)
 
-Mọi nút **Chỉ đường** (trang Liên hệ, chân trang, menu điện thoại, form đặt lịch) mở Google Maps ở chế độ **chỉ đường tới showroom** (điện thoại mở thẳng app Google Maps). Bản đồ và chỉ đường lấy theo **Tên + Địa chỉ** trong admin – đổi địa chỉ là bản đồ đổi theo.
-
-Nút **Liên hệ** nổi góc phải dưới: Zalo, Gọi, Đặt lịch.
+Bấm **Chỉ đường** để mở Google Maps và kiểm tra điểm đến. Nút liên hệ nổi cho phép gọi, mở Zalo hoặc đặt lịch.
 
 ### A8. Bản tiếng Anh
 
@@ -128,7 +122,15 @@ Vào `/admin`, nhập email và mật khẩu.
 - **Quên mật khẩu**: bấm *Quên mật khẩu*, link đặt lại gửi qua email (cần đã bật gửi email thật – [B15](#b15-email-tu-dong)).
 - Bấm avatar góc phải: **Tài khoản của tôi** (đổi tên, mật khẩu), **Hướng dẫn sử dụng**, **Xem website**, **Đăng xuất**. Đăng xuất xong quay về **trang chủ website**.
 - Mở lại tài liệu này bất cứ lúc nào: mục **Hướng dẫn sử dụng** ở cuối menu trái (hoặc trong menu avatar) – mở ở tab mới.
-- Ô **Ngôn ngữ** cạnh avatar đổi ngôn ngữ **nội dung đang sửa** (Tiếng Việt / English). Giao diện admin mặc định tiếng Việt.
+- Trong **Tài khoản của tôi**, chọn **Ngôn ngữ giao diện** để đổi ngôn ngữ các điều khiển của hệ thống. Một số phần riêng của cửa hàng vẫn dùng tiếng Việt.
+- Trên thanh đầu trang, **Đang nhập nội dung** cho biết bản đang sửa. Lưu trước khi đổi giữa **Tiếng Việt** và **English**. Thanh màu vàng nhạt báo đang nhập bản tiếng Anh.
+
+**Soạn bản tiếng Anh cho sản phẩm, bài viết hoặc trang**
+
+1. Lưu bản tiếng Việt, mở lại mục đó và xem số ô còn thiếu ở **Bản tiếng Anh**. Hệ thống đếm những ô đã có nội dung tiếng Việt mà tiếng Anh còn trống.
+2. Mở bản tiếng Anh. Nếu cần, chọn **Chép tiếng Việt vào ô trống để dịch**. Các ô đã có chữ được giữ nguyên.
+3. Dịch phần vừa chép, kiểm tra cả tiêu đề, nội dung và SEO. Số ô trống bằng 0 chỉ cho biết đã điền đủ. Hãy đọc lại bản dịch trước khi đăng.
+4. Giữ nguyên mã, giá, tồn kho và ảnh dùng chung nếu chỉ sửa lời văn. Xem trước bản tiếng Anh rồi kiểm tra lại cả hai ngôn ngữ sau khi đăng.
 
 ![Menu tài khoản](/wiki/a-menu-tai-khoan.webp)
 
@@ -138,142 +140,169 @@ Vào `/admin`, nhập email và mật khẩu.
 
 | Chức năng | Admin | Sale |
 |---|---|---|
-| Sản phẩm, danh mục, bộ sưu tập | Tạo / sửa / xoá | Chỉ xem |
-| Giá, đơn giá, phí ship, giảm giá | Sửa được | Không |
+| Sản phẩm | Tạo, sửa, xoá | Sửa nội dung qua **Chỉnh sửa đầy đủ** |
+| Danh mục và bộ sưu tập | Tạo, sửa, xoá | Chỉ xem |
+| Giá, tồn kho, đơn giá, phí vận chuyển, giảm giá | Sửa được | Không |
 | Nội dung web, menu, chân trang, thông tin showroom | Sửa được | Không |
-| Thư viện media | Tải lên, sửa, xoá | Tải lên, sửa |
-| Import Excel | Có | Không |
-| Khách hàng tiềm năng, lịch hẹn, đơn hàng | Thấy **tất cả** | Chỉ thấy việc **được giao cho mình** |
+| Thư viện ảnh | Tải lên, sửa, xoá | Tải lên, sửa |
+| Nhập từ Excel | Có | Không |
+| Khách liên hệ, lịch hẹn, đơn hàng | Thấy **tất cả** | Chỉ thấy việc **được giao cho mình** |
 | Giao người phụ trách | Có | Không |
 | Mở lại đơn đã huỷ, bỏ xác nhận thanh toán nhập nhầm | Có | Không |
-| Xoá lead / lịch hẹn / đơn | Có | Không |
+| Xoá khách liên hệ / lịch hẹn / đơn | Có | Không |
 | Email, người dùng, nhật ký thao tác | Có | Chỉ hồ sơ của mình |
 
 Thêm nhân viên (Admin): **Hệ thống › Người dùng › Tạo mới** – họ tên, email, số điện thoại, mật khẩu, **Vai trò** (*Quản trị* / *Nhân viên bán hàng*).
 
 ![Người dùng](/wiki/a-nguoi-dung.webp)
 
-### B3. Tổng quan (Dashboard)
+### B3. Tổng quan
 
-Màn hình đầu sau khi đăng nhập:
-
-- **Bộ lọc thời gian** (Hôm nay, 7 ngày, 30 ngày, Tháng này, Tháng trước) và **so sánh với kỳ trước** (mũi tên tăng / giảm).
-- Thẻ số liệu: khách mới, lịch hẹn, đơn hàng, doanh thu.
-- **Biểu đồ doanh thu** theo ngày / tuần / tháng.
-- Khu **Cần bạn xử lý**: lead mới chưa liên hệ, đơn chờ xác nhận thanh toán, lịch hẹn hôm nay…
-- Nút **làm mới** và **xuất Excel** số liệu.
+1. Sau khi đăng nhập, mở **Cần bạn xử lý** và **Lịch hẹn hôm nay** dưới lời chào. Bấm vào từng việc hoặc lịch để xem chi tiết.
+2. Dùng chuông để xem khách mới, đơn chờ thanh toán và lịch hẹn. Khi đang mở trang quản trị, có thể bật **Phát âm thanh** và cho phép trình duyệt hiện thông báo đơn mới.
+3. Trên máy tính, bấm **Ctrl + K** hoặc **⌘ + K** để tìm nhanh sản phẩm, đơn hàng hoặc khách. Nhập ít nhất hai ký tự, dùng mũi tên rồi Enter để mở kết quả.
+4. Chọn khoảng ngày, so sánh với kỳ trước hoặc xuất báo cáo Excel. Bốn thẻ gồm khách mới, đơn chờ thanh toán, lịch hẹn và sản phẩm đang bán. Đơn chờ và số sản phẩm đang bán phản ánh tình hình hiện tại. Di chuột hoặc đưa tiêu điểm vào biểu tượng thông tin để xem cách tính.
 
 ![Tổng quan](/wiki/a-tong-quan.webp)
 
-Admin thấy số liệu toàn cửa hàng; Sale chỉ thấy phần được giao cho mình.
+Sale kiểm tra các việc được giao. Nếu có cảnh báo email giả lập, chủ động kiểm tra đơn và lịch trong trang quản trị.
 
 ### B4. Sản phẩm
 
-**Sản phẩm** hiện dạng quản lý kho: xem **lưới / danh sách**, lọc theo danh mục, tình trạng, tồn kho; chọn nhiều sản phẩm để **sửa hàng loạt** (tình trạng, xuất bản / ẩn…); bấm một sản phẩm để mở **bảng sửa nhanh** bên phải.
+Vào **Sản phẩm › Sản phẩm**. Tìm theo tên có hoặc không dấu, hoặc theo mã để tránh tạo trùng. Chọn **Lưới** hoặc **Danh sách** để xem ảnh và lọc nhanh. Chọn **Bảng** để chỉnh cột, dùng bộ lọc nâng cao hoặc mở thùng rác.
 
 ![Danh sách sản phẩm trong admin](/wiki/a-san-pham.webp)
 
-Bấm **Chỉnh sửa đầy đủ** (hoặc *Thêm sản phẩm*) để mở form chi tiết:
+**Thêm một sản phẩm**
+
+1. Với quyền Admin, bấm **+ Thêm sản phẩm**. Kiểm tra thanh ngôn ngữ đang ở **Tiếng Việt**. Để sửa mẫu cũ, bấm vào mẫu rồi chọn **Chỉnh sửa đầy đủ**.
+2. Trong **Thông tin**, nhập **Tên sản phẩm**, **Mã sản phẩm** duy nhất và chọn **Ảnh đại diện**. Chọn **Kiểu giá** theo bảng dưới.
+3. Chọn ít nhất một **Danh mục** theo loại hàng. Chọn **Danh mục chính** trong các mục vừa chọn. Điền **Phòng**, **Phong cách** và **Bộ sưu tập** để mẫu xuất hiện đúng nơi. Ví dụ, một bàn trà có thể thuộc danh mục Bàn trà, phòng khách và phong cách Tối giản.
+4. Nhập chất liệu, kích thước theo cm, mô tả ngắn, mô tả chi tiết và thông số. Chọn riêng **Chất liệu (bộ lọc)** và **Nhóm màu (bộ lọc)** để khách lọc được.
+5. Trong **Hình ảnh & video**, thêm ảnh phụ và video hoặc đường dẫn YouTube. Vào **Kích cỡ / màu** nếu có nhiều lựa chọn. Mỗi dòng cần một mã riêng, có thể dùng mã gợi ý. Kiểm tra ảnh, giá, ô **Còn hàng** và tồn kho của từng dòng.
+6. Ở **Danh mục & liên quan**, chọn sản phẩm liên quan theo thứ tự muốn giới thiệu hoặc để trống cho web tự gợi ý. Ở **Nâng cao**, để trống **Đường dẫn (tự tạo)** khi thêm mới để lấy theo tên. Hạn chế đổi đường dẫn đã gửi khách. Kiểm tra thứ tự, tiêu đề, mô tả và ảnh SEO.
+7. Chọn tình trạng hàng. Đánh dấu **Nổi bật (trang chủ)** hoặc **Bán chạy** nếu phù hợp. Bấm từng mục trong **Còn thiếu gì để xuất bản?** để quay về ô cần sửa.
+8. Bấm **Lưu bản nháp** rồi xem trước. Chọn **Đăng lên web** khi đã kiểm tra đúng ảnh, giá, danh mục và lựa chọn mua. Mở trang sản phẩm ngoài web để kiểm tra lại. **Lưu và thêm sản phẩm khác** lưu nháp và mở mẫu mới.
+
+Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng tab và kiểm tra các nút lưu ở đáy màn hình.
 
 ![Sửa sản phẩm](/wiki/a-san-pham-sua.webp)
 
-| Phần | Nội dung |
+| Kiểu giá | Cách nhập |
 |---|---|
-| Thanh bên | **Mã sản phẩm** (bắt buộc, không trùng – dùng khi import Excel), đường dẫn (slug), tình trạng, nổi bật trang chủ, thứ tự. |
-| Thông tin | Tên, **giá** (trống = *Liên hệ*), **giá khuyến mãi**, **tồn kho**, chất liệu, **Chất liệu (bộ lọc)** và **Nhóm màu (bộ lọc)** – dùng cho bộ lọc trên website, mô tả ngắn, mô tả chi tiết, **thông số** (cặp Tên – Giá trị). |
-| Hình ảnh & video | Ảnh đại diện, bộ ảnh, video / link YouTube. |
-| Biến thể | Mã biến thể, kích thước, màu, chất liệu, giá riêng, ảnh, **còn hàng**, **tồn kho** riêng. |
-| Liên kết | Danh mục, bộ sưu tập, sản phẩm liên quan. |
-| SEO | Tiêu đề, mô tả hiển thị trên Google. |
+| Giá cụ thể | Nhập giá lớn hơn 0 hoặc giá riêng cho từng lựa chọn. Giá khuyến mãi phải lớn hơn 0 và thấp hơn giá gốc. |
+| Khoảng giá | Nếu có giá từng lựa chọn, điền đủ tất cả để tự tính khoảng. Nếu chỉ báo khoảng tham khảo, nhập Giá từ và Giá đến lớn hơn Giá từ. |
+| Liên hệ | Dùng khi cần tư vấn giá. Khách liên hệ cửa hàng để chốt đơn. |
 
-**Tồn kho:** ô *Tồn kho* để **trống = không theo dõi** (luôn bán được). Nhập số thì website trừ khi có đơn, hết thì hiện *Hết hàng*. Sản phẩm có biến thể thì nhập tồn kho ở **từng biến thể**.
+**Tồn kho** để trống nghĩa là không theo dõi số lượng. Nhập 0 khi hết hàng. Với nhiều kích cỡ hoặc màu, quản lý tồn theo từng dòng. Xem [B14](#b14-don-hang-va-ton-kho) để biết lúc trừ và hoàn kho.
 
-Sản phẩm **tự lưu nháp** khi đang gõ – muốn khách thấy phải bấm **Xuất bản** ([B8](#b8-ban-nhap-xem-truoc-phien-ban-thung-rac)).
+**Rà soát mẫu thiếu thông tin** bằng bộ lọc **Bản nháp** và cảnh báo thiếu ảnh trên Tổng quan nếu có. Kiểm tra từng mã, bổ sung dữ liệu hoặc gỡ khỏi web khi cần. Chỉ chuyển vào thùng rác sau khi đã xác định mẫu trùng hoặc ngừng kinh doanh. Khi sửa hàng loạt, kiểm tra số lượng và mã đã chọn trước khi đổi tình trạng hoặc đăng.
 
 ### B5. Danh mục và bộ sưu tập
 
-**Danh mục**: tên, đường dẫn, mô tả, ảnh, **danh mục cha** (để làm danh mục con, ví dụ *Sofa góc chữ L* thuộc *Phòng khách*), thứ tự, hiện trong menu, SEO.
+Chọn **+ Thêm danh mục**, nhập tên loại hàng, ảnh, thứ tự và chọn **Hiện trong menu Sản phẩm** nếu cần. Để trống **Danh mục cha** cho nhóm cấp đầu. Ví dụ, đặt Sofa góc dưới Sofa & ghế. Cấu hình phòng riêng theo [B10](#b10-menu-chan-trang-thong-tin-showroom).
 
 ![Danh mục](/wiki/a-danh-muc.webp)
 
-**Bộ sưu tập**: tên, giới thiệu, ảnh bìa, danh sách sản phẩm, nổi bật, SEO; có bản nháp / xuất bản như sản phẩm.
+Chọn **+ Thêm bộ sưu tập**, điền tên, giới thiệu, ảnh bìa rồi chọn sản phẩm theo thứ tự mong muốn. Đăng bộ sưu tập và ít nhất một sản phẩm. Web cũng lấy các mẫu đã gắn bộ sưu tập từ trang sản phẩm. Muốn bỏ một mẫu, kiểm tra cả hai nơi.
 
-### B6. Import sản phẩm từ Excel
+### B6. Nhập từ Excel
 
-Dùng khi thêm / cập nhật nhiều sản phẩm một lúc (chỉ Admin).
+Admin vào **Sản phẩm › Nhập từ Excel**. Có thể mở nhanh bằng nút **Import Excel** trong danh sách sản phẩm.
 
-![Lịch sử import](/wiki/a-import.webp)
+![Nhập từ Excel](/wiki/a-import.webp)
 
-1. **Sản phẩm › Import Excel › Tải file mẫu (.xlsx)**. File có 3 sheet: `SanPham` (điền từ dòng 2, cột có `*` là bắt buộc), `HuongDan` (giải thích từng cột), `DanhMuc` (danh mục và bộ sưu tập đang có).
-2. Điền dữ liệu: mã, tên, giá, giá khuyến mãi, chất liệu, danh mục / bộ sưu tập (tên hoặc slug **đã có**), tình trạng, thông số (`Tên: Giá trị; …`), **ảnh** (tên file **đã có trong Thư viện media**, ảnh đầu = ảnh đại diện)…
-3. **+ Đợt import mới**: chọn file, **chế độ** (tạo mới + cập nhật theo mã / chỉ tạo mới / chỉ cập nhật), **trạng thái** (xuất bản ngay / lưu nháp). Lần đầu nên bật **Chỉ kiểm tra** để xem lỗi trước.
-4. Bấm **Lưu** → xem kết quả: số dòng tạo mới, cập nhật, bỏ qua, lỗi và **lỗi từng dòng**. Sửa file rồi import lại.
+1. Bấm **Tải file mẫu (.xlsx)**. Đọc trang tính `HuongDan` và tra giá trị trong `DanhMuc`. Điền `SanPham` từ dòng 2, giữ nguyên tiêu đề cột, tối đa 2.000 dòng mỗi đợt.
+2. Mỗi dòng cần **Mã sản phẩm**. Khi tạo mới, điền cả **Tên sản phẩm** tiếng Việt. Có thể nhập **Tên tiếng Anh**. Tránh lặp mã kể cả khi viết hoa khác nhau. Nếu mã đang ở thùng rác, kiểm tra và khôi phục mẫu cũ khi phù hợp.
+3. Điền `KieuGia` theo bảng ở [B4](#b4-san-pham). Dùng **Giá (VNĐ)** cho giá cụ thể, `GiaTu` và `GiaDen` cho khoảng giá. Không nhập 0 thay cho Liên hệ.
+4. Tạo sẵn danh mục, bộ sưu tập và tải ảnh lên **Thư viện ảnh**. Dùng tên hoặc phần cuối đường dẫn theo `DanhMuc`. Cột `Phong` có thể chứa nhiều phòng. Ngăn cách các giá trị bằng dấu phẩy. Khi thay danh mục, giữ cả danh mục chính hiện tại.
+5. Cột **Ảnh** dùng đúng tên file, gồm cả đuôi file. Đặt ảnh đại diện đầu tiên, sau đó là các ảnh phụ. Cột **Thông số** ghi mỗi dòng một cặp như `Chất liệu: Gỗ sồi`. Điền các kích cỡ, màu, tồn kho và phong cách trong trang sửa sản phẩm nếu file mẫu không có các cột này.
+6. Bấm **+ Đợt import mới**, chọn file và chế độ. **Chỉ tạo mới** bỏ qua mã đã có. **Chỉ cập nhật mã đã có** bỏ qua mã mới. **Tạo mới + cập nhật theo mã** làm cả hai. Ô trống khi cập nhật giữ dữ liệu cũ. Với cột chứa danh sách, điền đủ các mục muốn giữ.
+7. Chọn **Lưu bản nháp** để duyệt sau hoặc **Xuất bản ngay** nếu đã sẵn sàng đăng cả các thay đổi nháp hiện có. Để đăng cần ảnh đại diện và ít nhất một danh mục.
+8. Bấm **Lưu** để kiểm tra file. Bước này chưa ghi vào sản phẩm. Mở **Chi tiết từng dòng**, đối chiếu số dòng tạo mới, cập nhật, bỏ qua và lỗi. Nếu có lỗi, sửa file và tạo đợt mới.
+9. Khi hết lỗi và có dòng cần ghi, bấm **Xác nhận import**. Xem lại kết quả trong **Nhập từ Excel** rồi tìm vài mã để kiểm tra. Nếu kết quả là **Thành công một phần**, đối chiếu các dòng đã ghi trước khi làm lại. Nếu mất kết nối, mở lại đợt đó để kiểm tra trước khi thử tiếp.
 
-Quy tắc: khi cập nhật, ô trống = giữ giá trị cũ; tối đa 2000 dòng / đợt; không đổi tên tiêu đề cột.
+### B7. Nội dung trang chủ, trang, bài viết
 
-### B7. Nội dung: trang chủ, trang, bài viết
+**Nội dung › Trang chủ**
 
-**Nội dung › Trang chủ**: thêm / xoá / kéo thả các **khối** (Hero, Banner có hẹn giờ hiển thị, Bộ sưu tập, Phong cách, Không gian, Sản phẩm nổi bật theo tab, Bài viết, Câu chuyện thương hiệu, Kêu gọi hành động, Văn bản).
+- Dùng **Thêm khối nội dung** để thêm ảnh lớn, banner, bộ sưu tập, phong cách, sản phẩm, bài viết hoặc văn bản. Sắp xếp các khối rồi xem trước. Một số phần như Đã xem gần đây và Ghé showroom có vị trí riêng trên web.
+- Trong **Hero (ảnh lớn đầu trang)**, chọn ảnh nền, thêm ảnh trình chiếu nếu muốn và kiểm tra tiêu đề trên điện thoại. Điền **Ảnh ghé showroom** riêng hoặc để trống để dùng ảnh từ menu Về chúng tôi.
+- Để hiện hỏi đáp, thêm đủ câu hỏi và câu trả lời rồi bật **Hiện Hỏi đáp ở trang chủ**.
 
 ![Trang chủ trong admin](/wiki/a-trang-chu.webp)
 
-Mẹo: trong tiêu đề, bọc chữ bằng `*…*` để in nghiêng (ví dụ `Nội thất gỗ mang *hồn Đông Dương*`).
+**Nội dung › Trang** dùng cho giới thiệu và chính sách. Chọn loại trang, điền tiêu đề và thêm khối nội dung. Khi sửa chính sách, kiểm tra cả liên kết ở chân trang.
 
-**Nội dung › Trang**: trang tĩnh (giới thiệu, chính sách đổi trả, bảo hành, giao hàng, thanh toán…). **Nội dung › Cảm hứng**: bài viết blog (tiêu đề, chuyên mục, ảnh bìa, nội dung, sản phẩm liên quan).
+**Nội dung › Cảm hứng (bài viết)** dùng cho bài viết. Nhập tiêu đề, chuyên mục, tóm tắt, ảnh bìa và nội dung. Chọn **Ảnh bìa nền trong suốt** nếu ảnh phù hợp. Kiểm tra **Sản phẩm liên quan** và thay mẫu đã gỡ hoặc chưa đăng nếu có cảnh báo.
 
-> Sau khi **Xuất bản**, website có thể mất **khoảng 1–2 phút** mới hiện nội dung mới (trang được lưu đệm để tải nhanh). Tải lại trang sau 1 phút.
+**Nội dung › Khách hàng nói gì** dùng để nhập đánh giá có nguồn. Nhập tên hiển thị, lời khách và liên kết đánh giá Google Maps. Đọc lại nguồn rồi đánh dấu **Đã đối chiếu nguồn và duyệt đăng**. Chỉ thêm ảnh công trình khi khách đã đồng ý đăng ảnh. Chọn sản phẩm liên quan để hiện đánh giá trên trang sản phẩm đó, hoặc để trống nếu chỉ dùng ở trang chủ.
+
+**Cấu hình web › Giao hàng & lắp đặt** cho phép đổi phí theo tỉnh, thành và quận, huyện. Đặt vùng ưu tiên ở trên. Dòng đầu tiên khớp địa chỉ sẽ thay quy tắc mặc định. Nhập 0 khi giao miễn phí, để trống phí khi showroom cần gọi báo giá. Nếu có ngưỡng miễn phí, đơn đạt ngưỡng sẽ được miễn phí. Kiểm tra lại thông báo trên web và chính sách giao hàng khi đổi phí.
+
+**Thông tin showroom › Thời hạn bảo hành (tháng)** chỉ nhập khi cửa hàng đã chốt thời hạn chung. Trong trang bảo hành, dùng `{{warrantyMonths}} tháng` cho tiếng Việt và `{{warrantyMonths}} months` cho tiếng Anh để hiển thị theo cấu hình. Kiểm tra cả hai bản trước khi đăng.
 
 ### B8. Bản nháp, xem trước, phiên bản, thùng rác
 
-Áp dụng cho Sản phẩm, Bộ sưu tập, Trang, Bài viết, Trang chủ.
+- **Lưu bản nháp** để làm tiếp. Nếu đã có bản đăng, khách vẫn xem bản đã đăng cho tới khi bạn cập nhật hoặc gỡ xuống. Với sản phẩm mới, nhập tên và mã trước khi trông chờ tự lưu.
+- Khi có **Xem trước**, mở để kiểm tra trang. Thanh **Đang xem bản nháp** báo bạn đang xem nội dung chưa công bố. Bấm **Thoát** để kiểm tra bản công khai. Chế độ này chỉ áp dụng cho trang đang xem và hết hạn sau tối đa 30 phút. Nếu có **Xem trực tiếp**, dùng để xem bên cạnh biểu mẫu.
+- Bấm **Đăng lên web** để công bố thay đổi. Để tạm ngưng hiển thị, mở menu ba chấm và chọn **Gỡ khỏi web**. Kiểm tra kết quả ở cửa sổ khác sau khi thoát xem trước.
+- Trong **Lịch sử chỉnh sửa**, so sánh bản cũ rồi chọn khôi phục nếu cần. Kiểm tra lại trạng thái sau khi khôi phục.
+- Với mục có **Thùng rác**, mở danh sách và chọn thùng rác để tìm bản đã xoá. Xem kỹ tên và mã trước khi khôi phục. Không phải mục nào cũng có thùng rác.
 
-- **Lưu nháp / tự lưu**: bản nháp **không** hiện cho khách.
-- **Xuất bản**: đưa lên website. Muốn gỡ xuống: *Bỏ xuất bản*.
-- **Xem trước**: mở website ở chế độ nháp (góc dưới có thanh *Đang xem bản nháp · Thoát*). Tab **Xem trực tiếp** hiện website cạnh form.
-- **Phiên bản**: lưu tối đa 30 phiên bản – xem, so sánh, khôi phục.
-- **Thùng rác**: xoá sẽ vào thùng rác, khôi phục được.
+### B9. Thư viện ảnh
 
-### B9. Thư viện media
+Trong **Sản phẩm › Thư viện ảnh**, tải ảnh hoặc video MP4, WebM. Nhập **Mô tả ảnh (alt)** ngắn gọn về sản phẩm trong ảnh. Dùng cột **Loại file** để phân biệt định dạng.
 
-**Sản phẩm › Thư viện media**: tải ảnh (hoặc video mp4 / webm), kéo thả nhiều file một lúc. Ảnh tự tạo các cỡ nhỏ (WebP) để web tải nhanh.
+![Thư viện ảnh](/wiki/a-media.webp)
 
-![Thư viện media](/wiki/a-media.webp)
+Trong ô chọn ảnh, xem kích thước đề xuất và cảnh báo. Chọn **Cắt ảnh hoặc đặt điểm lấy nét** để giữ phần quan trọng trong khung. Thay đổi một ảnh dùng chung có thể ảnh hưởng nhiều trang. Nếu chỉ muốn thay một vị trí, tải ảnh mới với tên khác rồi gắn ở vị trí đó.
 
-- Điền **Mô tả ảnh (alt)** – tốt cho Google và người khiếm thị.
-- Ảnh sản phẩm, ảnh danh mục, ảnh menu hiển thị trong **khung vuông 1:1** → nên dùng **ảnh vuông**. Với ảnh không vuông, đặt **điểm lấy nét** (focal point) vào phần chính của sản phẩm để web cắt ảnh quanh điểm đó.
-- Thay ảnh: nên **đặt tên file mới** (ảnh trùng tên có thể vẫn hiện bản cũ một thời gian vì được lưu đệm).
+| Vị trí | Kích thước gợi ý (px) |
+|---|---|
+| Sản phẩm | 1600 × 2000 |
+| Banner trang chủ | 2400 × 1150 |
+| Bìa phòng máy tính | 2400 × 1100 |
+| Bìa phòng điện thoại | 1200 × 900 |
+| Thẻ phòng trang chủ | 1600 × 1200 |
+| Ảnh bìa bộ sưu tập | 1200 × 900 |
+| Ảnh bìa bài viết | 2400 × 1350 |
+| Ảnh chia sẻ SEO | 1200 × 630 |
 
 ### B10. Menu, chân trang, thông tin showroom
 
-**Cấu hình web › Menu điều hướng**:
+Trong **Cấu hình web › Menu điều hướng**, kiểm tra từng liên kết sau khi lưu.
 
-- **Menu chính**: nhãn + đường dẫn.
-- **Menu "Theo phòng"**: mỗi phòng (tên, đường dẫn trang phòng, **Ảnh thẻ** – bấm *Chọn từ thư viện* hoặc tải ảnh mới; để trống = khung trống), mục con.
-- **Thương hiệu khác (link ngoài)**: tên, URL, mô tả ngắn, mở tab mới. Xoá hết = ẩn mục này.
+- **Menu chính** chứa nhãn và đường dẫn cho các mục sau Sản phẩm, Theo phòng và Bộ sưu tập.
+- **Phòng** quản lý tên nhóm, đường dẫn phòng và danh mục thuộc phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
+- **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới.
+
+Trong **Cấu hình web › Ảnh loại phòng**, chọn phòng rồi đặt ảnh **Máy tính**, **Điện thoại** và **Thẻ trang chủ**. Nếu hai ảnh sau để trống, web dùng ảnh máy tính. Kiểm tra cả trang phòng và thẻ trên trang chủ sau khi lưu.
 
 ![Menu điều hướng](/wiki/a-menu.webp)
 
-**Cấu hình web › Chân trang**: giới thiệu ngắn, các cột liên kết, dòng bản quyền, mạng xã hội.
+Trong **Cấu hình web › Chân trang**, sửa phần giới thiệu ngắn, cột liên kết, dòng bản quyền và mạng xã hội.
 
-**Cấu hình web › Thông tin showroom**:
+Trong **Cấu hình web › Thông tin showroom**, chọn phần cần sửa rồi kiểm tra lại trên website.
 
 ![Thông tin showroom](/wiki/a-thong-tin.webp)
 
-| Tab | Nội dung |
+| Phần | Nội dung |
 |---|---|
-| Doanh nghiệp | Tên thương hiệu, tên công ty, mã số thuế, dòng khuyến mãi đầu trang. |
-| Liên hệ | Số điện thoại, email, Zalo, Facebook, Instagram. |
-| Địa chỉ | Địa chỉ đầy đủ / ngắn (**bản đồ và nút Chỉ đường lấy theo Tên + Địa chỉ đầy đủ**), link Google Maps (tuỳ chọn). |
-| Giờ mở cửa | Giờ mở – đóng từng thứ, ô *Nghỉ*. Dùng cho trạng thái *Đang mở cửa* và khung giờ đặt lịch. |
-| Thanh toán | Ngân hàng, số tài khoản, chủ tài khoản, nội dung chuyển khoản (hiện ở trang đặt hàng thành công và email). |
+| Doanh nghiệp | Tên thương hiệu, năm thành lập, tên công ty, mã số thuế và thông báo thanh trên cùng. |
+| Liên hệ | Số điện thoại viết liền và dạng hiển thị, email, email phụ, Zalo, Facebook, Instagram. |
+| Bộ Công Thương | Ảnh logo được cấp và liên kết hồ sơ tương ứng khi có. |
+| Địa chỉ | Địa chỉ đầy đủ và ngắn, đường dẫn bản đồ, toạ độ. Kiểm tra đúng tên cửa hàng và địa chỉ đầy đủ trước khi thử Chỉ đường. |
+| Giờ mở cửa | Cài giờ theo thứ, ngày nghỉ, **Số khách tối đa mỗi khung giờ** và **Ngày nghỉ bổ sung** theo dạng `YYYY-MM-DD`. Kiểm tra cả dòng giờ hiển thị và lịch khách có thể chọn. |
+| Thanh toán | Nhập ngân hàng, số tài khoản, chủ tài khoản và hướng dẫn. Dùng `{orderNumber}` để chèn mã đơn. Chỉ bật **Đã xác minh tài khoản và cho phép chuyển khoản** sau khi đối chiếu thông tin. |
 
-### B11. Khách hàng tiềm năng (Lead)
+### B11. Khách liên hệ
 
-**Bán hàng › Khách hàng tiềm năng**: lead từ form website hoặc nhân viên tự tạo (khách gọi điện, Zalo, đến trực tiếp…).
+Vào **Bán hàng › Khách liên hệ**. Tìm theo số điện thoại trước khi tạo hồ sơ cho khách gọi điện, nhắn Zalo hoặc đến cửa hàng. Mở hồ sơ để xem **Đơn hàng** và **Lịch hẹn** đã liên kết trong phạm vi quyền của bạn. Đơn từ giỏ hàng dùng hồ sơ cùng số điện thoại nếu tìm thấy, nếu chưa có thì tạo hồ sơ mới.
 
-![Danh sách lead](/wiki/a-lead.webp)
+![Danh sách khách liên hệ](/wiki/a-lead.webp)
 
-![Chi tiết lead](/wiki/a-lead-chi-tiet.webp)
+![Chi tiết khách liên hệ](/wiki/a-lead-chi-tiet.webp)
 
 - **Loại yêu cầu**: Tư vấn, Báo giá, Đặt làm theo yêu cầu, Đặt lịch xem showroom.
 - **Nguồn**: Website, Zalo, Facebook, Điện thoại, Khách đến trực tiếp, Khác.
@@ -283,23 +312,19 @@ Mẹo: trong tiêu đề, bọc chữ bằng `*…*` để in nghiêng (ví dụ
 
 ### B12. Tự giao nhân viên phụ trách
 
-Lead, lịch hẹn, đơn hàng **đến từ website** được tự giao:
+Hệ thống ưu tiên giao yêu cầu trên web cho người đang phụ trách khách, dựa trên hồ sơ hoặc số điện thoại. Với khách mới, hệ thống xét khối lượng công việc của Sale. Nếu chưa có người nhận, Admin kiểm tra và chọn **Người phụ trách**.
 
-1. Cho **người đang phụ trách khách đó** (cùng lead, hoặc cùng số điện thoại ở lead / đơn / lịch hẹn trước).
-2. Nếu khách mới: cho **Sale đang ít việc nhất** (lead chưa chốt + đơn chưa xong + lịch hẹn sắp tới); bằng nhau thì người lâu chưa được giao.
-3. Chưa có tài khoản Sale: để trống – Admin thấy và giao tay.
-
-Người được giao nhận email *Bạn được giao…*. Bản ghi tạo trong admin: Sale tạo thì tự giao cho chính mình; Admin tự chọn.
+Khi Sale tạo hồ sơ trong trang quản trị, kiểm tra lại tên mình ở mục phụ trách. Khi đổi người nhận, Admin nên kiểm tra cả hồ sơ khách, lịch và đơn liên quan.
 
 ### B13. Lịch hẹn
 
-**Bán hàng › Lịch hẹn**: khách, số điện thoại, **thời gian hẹn**, sản phẩm, ghi chú, người phụ trách.
+Vào **Bán hàng › Lịch hẹn**. Để ghi lịch đặt qua điện thoại, bấm **+ Thêm lịch hẹn**, chọn **Khách liên hệ** nếu có, nhập tên, số điện thoại, thời gian, sản phẩm muốn xem và ghi chú. Kiểm tra email và người phụ trách rồi lưu.
 
 ![Lịch hẹn](/wiki/a-lich-hen.webp)
 
-- **Trạng thái**: Đã đặt, Đã xác nhận, Đã đến, Không đến, Đã huỷ.
-- Chuyển sang **Đã đến** → lead liên quan tự thành *Đã đến showroom*.
-- Chuyển sang **Đã xác nhận** / **Đã huỷ** → khách nhận email (nếu có email).
+- Sau khi gọi xác nhận, chuyển từ **Đã đặt** sang **Đã xác nhận**. Khi khách tới, chọn **Đã đến**. Nếu khách vắng mặt hoặc huỷ, chọn **Không đến** hoặc **Đã huỷ**.
+- Khi hồ sơ khách được liên kết và có quyền cập nhật, lịch đang đặt hoặc đã xác nhận đưa khách sang **Đã hẹn**. Chọn **Đã đến** đưa khách sang **Đã đến showroom**. Khi huỷ hoặc khách không đến, hồ sơ trở về **Đã liên hệ** nếu không còn lịch đang đặt hay đã xác nhận khác. Hồ sơ **Đã chốt** được giữ nguyên.
+- Kiểm tra lịch trong trang quản trị ngay cả khi chưa nhận email. Email phụ thuộc địa chỉ người nhận và cấu hình [B15](#b15-email-tu-dong).
 
 ### B14. Đơn hàng và tồn kho
 
@@ -309,9 +334,12 @@ Người được giao nhận email *Bạn được giao…*. Bản ghi tạo tr
 
 ![Chi tiết đơn](/wiki/a-don-hang-chi-tiet.webp)
 
-Tạo đơn tay: chọn lead (nếu có), nhập khách hàng, thêm **dòng hàng** (sản phẩm, mã biến thể, số lượng – đơn giá trống thì lấy giá sản phẩm), phí vận chuyển, giảm giá (Admin), hình thức thanh toán, mã / ảnh chứng từ chuyển khoản. **Mã đơn** và **tổng tiền** tự tính khi lưu.
+1. Bấm **+ Thêm đơn hàng**, chọn **Khách liên hệ** nếu có rồi kiểm tra tên, số điện thoại và địa chỉ giao hàng.
+2. Thêm từng dòng hàng, chọn sản phẩm, đúng mã kích cỡ hoặc màu và số lượng. Khi để trống đơn giá, kiểm tra giá hệ thống lấy sau khi lưu. Admin có thể điều chỉnh đơn giá, phí vận chuyển và giảm giá.
+3. Xem thành tiền từng dòng và tổng cộng dự tính. Chọn hình thức thanh toán, nhập mã chuyển khoản nếu có. Lưu rồi kiểm tra mã đơn và tổng cuối cùng. Chỉ xác nhận thanh toán sau khi đối chiếu khoản đã nhận.
+4. Cập nhật **Trạng thái đơn** riêng với **Thanh toán**. Dòng hàng của đơn hoàn thành hoặc đã huỷ bị khoá. Khi cần sửa, Admin mở lại đúng trạng thái và lưu trước khi chỉnh dòng hàng.
 
-**Tồn kho tự cập nhật theo đơn:**
+**Tồn kho** thay đổi với các mẫu có theo dõi số lượng. Khi hoàn kho, hệ thống chỉ hoàn phần đã trừ.
 
 | Thao tác | Tồn kho |
 |---|---|
@@ -330,7 +358,7 @@ Tạo đơn tay: chọn lead (nếu có), nhập khách hàng, thêm **dòng hà
 
 ### B15. Email tự động
 
-**Email › Cấu hình email** (Admin): bật / tắt gửi email, tên / email người gửi, email nội bộ nhận thông báo (lọc theo Đơn hàng / Lead / Lịch hẹn), gửi thêm cho Admin / Sale phụ trách, nút **Gửi email thử**; tab *Sự kiện & nội dung* bật / tắt từng loại email, sửa tiêu đề, lời mở đầu (có bản tiếng Anh cho khách chọn English).
+**Email › Cấu hình email** (Admin): bật / tắt gửi email, tên / email người gửi, email nội bộ nhận thông báo (lọc theo Đơn hàng / Lead / Lịch hẹn), gửi thêm cho Admin / Sale phụ trách, nút thử email theo chế độ hiện tại; tab *Sự kiện & nội dung* bật / tắt từng loại email, sửa tiêu đề, lời mở đầu (có bản tiếng Anh cho khách chọn English).
 
 ![Cấu hình email](/wiki/a-email-cau-hinh.webp)
 
@@ -339,7 +367,7 @@ Tạo đơn tay: chọn lead (nếu có), nhập khách hàng, thêm **dòng hà
 | Đơn hàng mới | Nhân viên + khách |
 | Đổi trạng thái đơn (mặc định: Đang giao, Hoàn thành, Đã huỷ) | Khách |
 | Xác nhận thanh toán | Khách |
-| Lead mới từ website | Nhân viên + khách (nếu có email) |
+| Khách liên hệ mới từ website | Nhân viên + khách (nếu có email) |
 | Lịch hẹn mới; xác nhận / huỷ lịch hẹn | Nhân viên + khách |
 | Được giao phụ trách | Sale được giao |
 
@@ -347,36 +375,44 @@ Tạo đơn tay: chọn lead (nếu có), nhập khách hàng, thêm **dòng hà
 
 ![Lịch sử email](/wiki/a-email-lich-su.webp)
 
-> Khi chưa cài khoá gửi mail (chế độ **thử**), hệ thống **không gửi thật** nhưng vẫn lưu email vào Lịch sử email để xem nội dung. Email lỗi tự gửi lại tối đa 3 lần.
+> **Giả lập – chưa gửi** nghĩa là người nhận chưa được gửi email. Khi thấy cảnh báo trên Tổng quan, chủ động liên hệ khách. **Đã gửi** cho biết dịch vụ gửi thư đã nhận yêu cầu. Kiểm tra trạng thái giao thư nếu cần xác nhận thêm.
 
 ### B16. Nhật ký thao tác
 
-**Hệ thống › Nhật ký thao tác** (Admin): mọi thao tác tạo / sửa / xoá trên sản phẩm, nội dung, lead, lịch hẹn, đơn hàng, người dùng, cấu hình đều được ghi – thời gian, người làm, đối tượng, chi tiết thay đổi. Không ai sửa / xoá được nhật ký.
+Admin mở **Hệ thống › Nhật ký thao tác**. Đối chiếu thời gian, người thực hiện, thao tác, đối tượng như **Sản phẩm** và mã bản ghi. Mở dòng để xem chi tiết đã ghi. Nhật ký chỉ dùng để tra cứu. Để khôi phục nội dung, xem [B8](#b8-ban-nhap-xem-truoc-phien-ban-thung-rac).
 
 ![Nhật ký thao tác](/wiki/a-nhat-ky.webp)
 
 ## C. Câu hỏi thường gặp
 
-**Sửa nội dung rồi mà website chưa đổi?**
-Kiểm tra đã bấm **Xuất bản** chưa (bản tự lưu chỉ là nháp). Đã xuất bản thì chờ 1–2 phút rồi tải lại trang.
+**Đã sửa nhưng khách chưa thấy thay đổi?**
 
-**Sale không thấy lead / đơn hàng?**
-Sale chỉ thấy việc được giao. Admin mở bản ghi, chọn **Người phụ trách**.
+Kiểm tra đúng ngôn ngữ và trạng thái đăng. Thoát bản xem trước rồi tải lại trang. Nếu thiếu mẫu trong một nhóm, kiểm tra danh mục, phòng, phong cách và bộ sưu tập đã chọn ở [B4](#b4-san-pham). Kiểm tra cả bộ lọc khách đang dùng.
 
-**Không lưu được đơn, báo "Không đủ tồn kho"?**
-Sản phẩm / biến thể đang theo dõi tồn kho và không đủ số lượng. Nhập thêm tồn kho ở sản phẩm, hoặc để trống ô tồn kho nếu không muốn theo dõi.
+**Vì sao không có nút mua ngay?**
 
-**Không đổi được trạng thái đơn?**
-Đơn *Hoàn thành* / *Đã huỷ* đã kết thúc – nhờ Admin mở lại. *Đã hoàn tiền* chỉ chọn được sau khi *Đã xác nhận* thanh toán.
+Kiểm tra tình trạng đặt làm, kiểu giá, lựa chọn kích cỡ hoặc màu, ô Còn hàng và tồn kho. Nếu chỉ nhập khoảng tham khảo hoặc Liên hệ, khách cần liên hệ cửa hàng.
 
-**Ảnh sản phẩm bị cắt mất phần quan trọng?**
-Khung ảnh là hình vuông. Dùng ảnh vuông, hoặc mở ảnh trong Thư viện media và kéo **điểm lấy nét** vào sản phẩm.
+**Sale không thấy khách hoặc đơn hàng?**
 
-**Import Excel báo lỗi danh mục / ảnh không tồn tại?**
-Tạo danh mục hoặc tải ảnh lên Thư viện media trước; xem tên đúng trong sheet `DanhMuc` của file mẫu mới nhất.
+Nhờ Admin kiểm tra người phụ trách trên đúng bản ghi. Việc được giao một hồ sơ khách không đảm bảo thấy tất cả các đơn của khách đó.
+
+**Đơn báo không đủ tồn kho?**
+
+Đối chiếu đúng mã và số lượng thực tế tại kho. Điều chỉnh số lượng đặt hoặc nhờ Admin cập nhật số tồn đúng trước khi thử lại.
+
+**Ảnh bị cắt mất phần quan trọng?**
+
+Mở [Thư viện ảnh](#b9-thu-vien-anh), kiểm tra kích thước và điểm lấy nét. Nếu chỉ bị trên điện thoại, kiểm tra xem phòng đó đã có ảnh điện thoại riêng chưa.
+
+**Không thấy nút Xác nhận import?**
+
+Mở đúng đợt trong [Nhập từ Excel](#b6-nhap-tu-excel). Kiểm tra trạng thái, lỗi từng dòng và số dòng sẽ tạo hoặc cập nhật. Đợt đã xác nhận, còn lỗi hoặc chỉ có dòng bỏ qua sẽ không có nút này.
 
 **Khách không nhận được email?**
-Mở **Email › Lịch sử email**, xem trạng thái dòng email đó (*Gửi lỗi* / *Bị trả về* có ghi lý do; *Bỏ qua* thường do sự kiện đang tắt). Thử **Gửi email thử**.
+
+Đối chiếu địa chỉ email và xem **Email › Lịch sử email**. Nếu bị bỏ qua, kiểm tra sự kiện đang bật. Nếu gửi lỗi hoặc bị trả về, đọc lý do trước khi thử lại. Khi hệ thống đang giả lập, kiểm tra đơn hoặc lịch trực tiếp.
 
 **Lỡ xoá hoặc sửa sai?**
-Vào **Thùng rác** để khôi phục, hoặc tab **Phiên bản** để quay lại bản cũ.
+
+Kiểm tra **Thùng rác** nếu có, hoặc mở **Lịch sử chỉnh sửa** để tìm bản cần khôi phục.

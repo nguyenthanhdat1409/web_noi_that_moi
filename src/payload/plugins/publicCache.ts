@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache.js';
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, PayloadRequest, Plugin } from 'payload';
 
 const publicCollections = new Set(['products', 'product-collections', 'categories', 'media', 'pages', 'posts']);
-const publicGlobals = new Set(['homepage', 'navigation', 'footer', 'room-images', 'site-settings']);
+const publicGlobals = new Set(['shipping', 'reviews', 'homepage', 'navigation', 'footer', 'room-images', 'site-settings']);
 
 export function refresh(req: PayloadRequest, slug: string) {
   try {

@@ -6,8 +6,9 @@
 import { cache } from 'react';
 import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
+import { DEFAULT_WARRANTY_MONTHS, warrantyMonths } from './warranty';
 import { mapsLinks } from './maps';
-import { roomImageField } from './roomImageFields';
+import { roomImagesFor, slotImage } from './roomImages';
 import { PRODUCT_GROUPS } from '@/data/catalog';
 import { footerColumns, roomNote } from '@/data/menu';
 import {
@@ -118,6 +119,7 @@ const _getGlobal = cache(async (slug: string, locale: Locale, draft: boolean, de
 export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 1); // depth 1: ảnh logo Bộ Công Thương
 export const getNavigation = (locale: Locale = 'vi') => _getGlobal('navigation', locale, false, 1);
 export const getRoomImages = (locale: Locale = 'vi') => _getGlobal('room-images', locale, false, 1);
+export const mapShowroomImage = (doc: Doc | null) => slotImage(doc?.showroomImage, 'large');
 export const getFooter = (locale: Locale = 'vi') => _getGlobal('footer', locale, false, 0);
 export const getHomepage = ({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}) =>
   _getGlobal('homepage', locale, draft, 2);
@@ -251,6 +253,13 @@ export function mapSiteSettings(doc: Doc | null): SiteData {
   const site = mergeStrings(SITE, doc, [
     'name', 'company', 'taxId', 'promo', 'phone', 'phoneDisplay', 'email', 'emailAlt', 'zalo', 'facebook', 'instagram', 'address', 'addressShort', 'maps',
   ]);
+  const highlights = arr(doc?.aboutHighlights).flatMap(row => {
+    const heading = s(row.heading), caption = s(row.caption);
+    return heading && caption ? [{ number: heading, label: caption }] : [];
+  });
+  if (highlights.length === 3) site.aboutHighlights = highlights;
+  site.warrantyMonths = warrantyMonths(doc?.warrantyMonths) ?? DEFAULT_WARRANTY_MONTHS;
+  site.foundingYear = n(doc?.foundingYear) ?? null;
   site.geo = { lat: n(doc?.geo?.lat) ?? SITE.geo.lat, lng: n(doc?.geo?.lng) ?? SITE.geo.lng };
   // Link Google Maps luôn tính từ tên + địa chỉ (đúng địa điểm doanh nghiệp trên Google), xem src/lib/maps.ts.
   {
@@ -297,12 +306,10 @@ export function mapNavigation(doc: Doc | null, roomImages: Doc | null = null): N
         .map((it) => ({ label: s(it.label), href: s(it.href) }))
         .filter((it) => !!it.label)
         .map((it) => (it.href ? { label: it.label!, href: it.href } : it.label!));
-      // Ảnh trống → để trống (không lấy ảnh khác thay). Menu / trang chủ / trang phòng dùng ảnh trong src/data/menu.ts.
-      const field = roomImageField(href);
-      const image = roomImages && field ? roomImages[field] : g.image;
-      const img = mediaUrl(image, 'thumbnail');
-      const imgCard = mediaUrl(image, 'card');
-      const imgLarge = mediaUrl(image, 'large');
+      const images = roomImagesFor(roomImages, href, g.image);
+      const img = images.thumb?.src || '';
+      const imgCard = images.tile?.src || '';
+      const imgLarge = images.desktop?.src || '';
       return { title, href, img, imgCard, imgLarge, note: roomNote(href), items };
     })
     .filter((g): g is MegaGroup => !!g);

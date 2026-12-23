@@ -64,7 +64,7 @@ export async function handleCheckout(request: Request, deps: CheckoutDeps): Prom
         // Không làm hỏng đơn đã tạo vì lỗi làm mới cache.
       }
     }
-    return json({ ok: true, orderNumber: result.orderNumber, total: result.total, paymentMethod: result.paymentMethod, duplicate: result.duplicate }, result.duplicate ? 200 : 201);
+    return json({ ok: true, orderNumber: result.orderNumber, total: result.total, shippingFee: result.shippingFee, paymentMethod: result.paymentMethod, duplicate: result.duplicate }, result.duplicate ? 200 : 201);
   } catch (err) {
     if (deps.isTooManyOrders?.(err)) return fail('TOO_MANY_ORDERS', 429);
     deps.logError?.(err);

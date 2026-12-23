@@ -29,7 +29,8 @@ export function pageMetadata(locale: Locale, viPath: string, m: MetaInput = {}):
   const ogTitle = m.ogTitle ?? (typeof m.title === 'string' ? m.title : m.title?.absolute);
   const ogDescription = m.ogDescription ?? m.description;
   return {
-    ...(m.title ? { title: m.title } : {}),
+    ...(m.title ? { title: typeof m.title === 'string' && /linh['’]s furniture/i.test(m.title)
+      ? { absolute: m.title.replace(/(linh['’]s furniture)(?:\s*\|\s*linh['’]s furniture)+/gi, '$1') } : m.title } : {}),
     ...(m.description ? { description: m.description } : {}),
     alternates: localeAlternates(viPath, locale),
     openGraph: {

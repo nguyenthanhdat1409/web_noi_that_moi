@@ -9,12 +9,16 @@ import { getLatestPosts, getSiteData, mapHomepage, mediaUrl } from '@/lib/cms';
 import { INTL_LOCALE, type Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { pageMetadata } from '@/lib/i18n/page';
+import { warrantyContent, warrantyText } from '@/lib/warranty';
 import RichText from './RichText';
 import SectionRenderer from './SectionRenderer';
 
 const HOME_BLOCKS = new Set(['hero', 'featuredCollections', 'styles', 'spaces', 'featuredProducts', 'journal', 'brandStory']);
 
 type PageRef = { slugsKey: string } | { policy: string };
+const isWarranty = (ref: PageRef, policyType: unknown) =>
+  policyType === 'warranty' || ('policy' in ref && ref.policy === 'bao-hanh');
+
 const loadDoc = (ref: PageRef, draft: boolean, locale: Locale) =>
   'policy' in ref ? getPolicyDoc(ref.policy, draft, locale) : getPageDoc(ref.slugsKey, draft, locale);
 
@@ -22,8 +26,9 @@ export async function cmsPageMetadata(ref: PageRef, viPath: string, locale: Loca
   const draft = await isDraftPreview();
   const doc = await loadDoc(ref, draft, locale);
   if (!doc) return { title: getDict(locale).page.notFound, robots: { index: false } };
-  const title = doc.seo?.title || doc.title;
-  const description = doc.seo?.description || undefined;
+  const months = isWarranty(ref, doc.policyType) ? (await getSiteData(locale)).site.warrantyMonths : null;
+  const title = warrantyText(doc.seo?.title || doc.title || getDict(locale).page.notFound, months);
+  const description = warrantyText(doc.seo?.description || '', months) || undefined;
   const image = mediaUrl(doc.seo?.image, 'large');
   return pageMetadata(locale, viPath, { title, ...(description ? { description } : {}), ...(image ? { images: [image] } : {}) });
 }
@@ -32,8 +37,10 @@ export default async function CmsPage({ page, crumb, locale }: { page: PageRef; 
   const draft = await isDraftPreview();
   const doc = await loadDoc(page, draft, locale);
   if (!doc) notFound();
+  if (locale === 'en' && !doc.title) return <section className="wrap section"><h1 className="h2">English translation coming soon</h1></section>;
   const t = getDict(locale);
   const { site } = await getSiteData(locale);
+  const months = isWarranty(page, doc.policyType) ? site.warrantyMonths : null;
   const blocks: any[] = Array.isArray(doc.layout) ? doc.layout : [];
   const needsPosts = blocks.some((b) => b?.blockType === 'journal');
   const latestPosts = needsPosts ? await getLatestPosts(3, draft, locale) : [];
@@ -48,7 +55,7 @@ export default async function CmsPage({ page, crumb, locale }: { page: PageRef; 
           {crumb && <> / <span className="muted">{crumb.label}</span></>}
         </nav>
         {isPolicy && <p className="kicker accent">{t.page.policy}</p>}
-        <h1 className="h2">{doc.title}</h1>
+        <h1 className="h2">{warrantyText(doc.title, months)}</h1>
         {isPolicy && updated && !Number.isNaN(updated.getTime()) && (
           <p className="muted small">{t.page.updated} {updated.toLocaleDateString(INTL_LOCALE[locale], { timeZone: 'Asia/Ho_Chi_Minh' })}</p>
         )}
@@ -58,7 +65,7 @@ export default async function CmsPage({ page, crumb, locale }: { page: PageRef; 
           if (b?.blockType === 'richText') {
             return (
               <div key={b.id ?? i} className={`wrap page-rt${b.width === 'wide' ? ' wide' : ''}`}>
-                <RichText data={b.content} />
+                <RichText data={warrantyContent(b.content, months)} />
               </div>
             );
           }

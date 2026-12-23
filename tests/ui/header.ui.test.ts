@@ -16,7 +16,13 @@ describe('Top bar', () => {
     const bar = await box(p, '.topbar');
     const phone = await box(p, '.topbar a[href^="tel:"]');
     expect(phone.x).toBeGreaterThan(bar.width / 2);
-    expect(await p.locator('.topbar').getByText(/^(EN|VI)$/).count()).toBe(1);
+    expect(await p.locator('.topbar .locale-choice [aria-current]').innerText()).toBe('VI');
+    const en = p.locator('.topbar .locale-choice a');
+    expect(await en.innerText()).toBe('EN');
+    await en.click();
+    await p.waitForURL('**/en');
+    expect(await p.locator('.topbar .locale-choice [aria-current]').innerText()).toBe('EN');
+    expect((await p.context().cookies()).find(c => c.name === 'lf-locale')?.value).toBe('en');
     await p.close();
   });
 });

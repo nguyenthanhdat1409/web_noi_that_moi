@@ -23,6 +23,8 @@ export function generateStaticParams() {
   return [];
 }
 
+const missingTranslation = 'This article is not yet available in English.';
+
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -31,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const draft = await isDraftPreview();
   const data = await getPostPage(slug, draft, locale);
   if (!data) return { title: getDict(locale).post.notFound, robots: { index: false } };
+  if (data.translationMissing) return { title: missingTranslation, robots: { index: false } };
   const title = data.seo.title || data.post.title;
   const description = data.seo.description || data.post.desc || undefined;
   return pageMetadata(locale, `/cam-hung/${slug}`, {
@@ -49,6 +52,14 @@ export default async function PostPage({ params }: Props) {
   const draft = await isDraftPreview();
   const [data, { site }] = await Promise.all([getPostPage(slug, draft, locale), getSiteData(locale)]);
   if (!data) notFound();
+  if (data.translationMissing) {
+    return (
+      <header className="wrap page-head">
+        <h1 className="h2">{missingTranslation}</h1>
+        <Link href="/cam-hung" className="link-more">{t.post.allPosts}</Link>
+      </header>
+    );
+  }
   const { post, content, related, more } = data;
 
   const jsonLd = {

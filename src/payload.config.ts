@@ -1,3 +1,5 @@
+import Shipping from './payload/globals/Shipping';
+import { Reviews } from './payload/globals/Reviews';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { buildConfig } from 'payload';
@@ -32,7 +34,9 @@ import { EmailSettings } from './payload/globals/EmailSettings';
 import { sendEmailTask } from './payload/email/task';
 import { emailEnv, isMockEmail } from './payload/email/env';
 import { publicCache } from './payload/plugins/publicCache';
+import { uploadHelp } from './payload/plugins/uploadHelp';
 import { ADMIN_DATE_FORMAT, adminList } from './payload/plugins/adminList';
+import { adminUX } from './payload/plugins/adminUX';
 import { dashboardEndpoints } from './payload/dashboard/endpoints';
 
 const filename = fileURLToPath(import.meta.url);
@@ -76,13 +80,14 @@ export default buildConfig({
       beforeNavLinks: ['/payload/components/admin/NavDashboardLink#NavDashboardLink'],
       afterNavLinks: ['/payload/components/admin/NavWikiLink#NavWikiLink'],
       actions: [
+        '/payload/components/admin/MobileBack#MobileBack',
         '/payload/components/admin/HeaderSearch#HeaderSearch',
         '/payload/components/admin/HeaderNotifications#HeaderNotifications',
         '/payload/components/admin/AccountMenu#AccountMenu',
       ],
       beforeLogin: ['/payload/components/admin/LoginIntro#LoginIntro'],
       afterLogin: ['/payload/components/admin/LoginPasswordToggle#LoginPasswordToggle'],
-      beforeDashboard: ['/payload/components/Dashboard#Dashboard'],
+      views: { dashboard: { Component: '/payload/components/Dashboard#Dashboard' } },
       // Đăng xuất → về trang chủ website thay vì màn hình đăng nhập admin.
       logout: { Button: '/payload/components/admin/Logout#NavLogoutButton' },
     },
@@ -97,7 +102,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [Products, ProductImports, Categories, ProductCollections, Media, Pages, Posts, Leads, Appointments, Orders, EmailLogs, Users, AuditLogs],
-  globals: [SiteSettings, Homepage, RoomImages, Navigation, Footer, EmailSettings],
+  globals: [Shipping, Reviews, SiteSettings, Homepage, RoomImages, Navigation, Footer, EmailSettings],
   // Dashboard admin: /api/dashboard/stats (JSON) và /api/dashboard/export (Excel).
   endpoints: dashboardEndpoints,
   // Hàng đợi gửi email (Payload Jobs): job được chạy ngay sau mỗi request (next/server `after`);
@@ -127,6 +132,8 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   plugins: [
     adminList,
+    uploadHelp,
+    adminUX,
     publicCache,
     s3Storage({
       enabled: useS3,

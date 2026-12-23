@@ -2,11 +2,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { cache } from 'react';
 import { categoryPath, isRoomSlug, type RoomSlug } from '@/data/catalog';
-import { getNavigationData, getPayloadClient, mapProductCard, warn } from '../cms';
+import { getNavigationData, getPayloadClient, warn } from '../cms';
 import type { Locale } from '../i18n/config';
 import type { CardProduct } from '../product';
 import { COLOR_VALUES, MATERIAL_VALUES, normalizeQuery, normalizeSearch, sizeGroupOf } from './facets';
 import { EMPTY_FILTERS, PAGE_SIZE, buildProductWhere, legacyCategoryIds, productSort, type Filters } from './filters';
+import { catalogCard } from './card';
 import { getCategories, type CategoryNode } from './index';
 import { groupRoomCategories, legacyRoomCategories, menuCategorySlugs, type FacetCategory } from './roomFilters';
 
@@ -15,6 +16,7 @@ type Doc = Record<string, any>;
 /** Field cần cho thẻ sản phẩm (giữ payload nhỏ). */
 export const CARD_SELECT = {
   name: true,
+  shortDescription: true,
   code: true,
   slug: true,
   material: true,
@@ -114,7 +116,7 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
     const res = await payload.find({
       collection: 'products' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
       where,
       sort: productSort(filters.sort),
@@ -123,11 +125,33 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
       overrideAccess: false,
       select: CARD_SELECT,
     } as any);
-    const items = (res.docs as Doc[]).map(mapProductCard).filter((x): x is CardProduct => !!x);
+    const items = (res.docs as Doc[]).map((d) => catalogCard(d, locale)).filter((x): x is CardProduct => !!x);
     return { items, total: res.totalDocs, page: filters.page, hasMore: filters.page * pageSize < res.totalDocs };
   } catch (err) {
     warn('searchProducts', err);
     return null;
+  }
+}
+
+/* Only the homepage rail is padded. Menu features and filtered lists remain strictly new. */
+export async function getHomeArrivals(locale: Locale, limit = 6): Promise<CardProduct[]> {
+  const fresh = await searchProducts({ filters: { ...EMPTY_FILTERS, avail: ['new'], sort: 'newest' }, locale, pageSize: limit });
+  const items = fresh?.items ?? [];
+  const target = Math.min(4, limit);
+  if (!fresh || items.length >= target) return items;
+  try {
+    const payload = await getPayloadClient();
+    const result = await payload.find({
+      collection: 'products', locale, fallbackLocale: false, depth: 1, overrideAccess: false,
+      where: { and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }] },
+      limit: target, sort: productSort('recommended'), select: CARD_SELECT,
+    });
+    const seen = new Set(items.map((p) => p.id));
+    const additions = result.docs.map((d) => catalogCard(d, locale)).filter((p): p is CardProduct => !!p && !seen.has(p.id));
+    return [...items, ...additions].slice(0, target);
+  } catch (err) {
+    warn('home featured products', err);
+    return items;
   }
 }
 
@@ -140,7 +164,7 @@ export async function getCardsByIds(ids: string[], locale: Locale): Promise<Card
     const res = await payload.find({
       collection: 'products' as any,
       locale,
-      fallbackLocale: 'vi',
+      fallbackLocale: false,
       depth: 1,
       limit: clean.length,
       pagination: false,
@@ -149,7 +173,7 @@ export async function getCardsByIds(ids: string[], locale: Locale): Promise<Card
       select: CARD_SELECT,
     } as any);
     const byId = new Map((res.docs as Doc[]).map((d) => [String(d.id), d]));
-    return clean.map((id) => byId.get(id)).filter(Boolean).map((d) => mapProductCard(d!)).filter((x): x is CardProduct => !!x);
+    return clean.map((id) => byId.get(id)).filter(Boolean).map((d) => catalogCard(d!, locale)).filter((x): x is CardProduct => !!x);
   } catch (err) {
     warn('getCardsByIds', err);
     return null;

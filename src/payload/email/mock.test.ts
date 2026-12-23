@@ -21,7 +21,7 @@ vi.mock('./env', () => ({
   isMockEmail: vi.fn(),
   emailEnv: config,
 }));
-vi.mock('@payloadcms/ui', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@payloadcms/ui', () => ({ Gutter: 'div', useAuth: () => ({ user: null }) }));
 vi.mock('next/server', () => ({ after: vi.fn() }));
 vi.mock('../dashboard/stats', () => ({ getDashboardStats: async () => null, parseDashboardQuery: () => ({}) }));
 vi.mock('../components/dashboard/DashboardInsights', () => ({ DashboardInsights: () => null, Skeleton: () => null }));
@@ -84,6 +84,12 @@ describe('Lịch sử email', () => {
     expect(send).toHaveBeenCalledOnce();
     expect(update.mock.calls[0][0].data).toMatchObject({ status: 'sent', provider: 'resend', sentAt: expect.any(String) });
     expect(update.mock.calls[0][0].data).not.toHaveProperty('deliveredAt');
+  });
+
+  it('không ghi đã gửi nếu Resend không trả về mã email', async () => {
+    vi.mocked(isMockEmail).mockReturnValue(false);
+    send.mockResolvedValueOnce({ data: { id: ' ' } });
+    await expect(runTask()).rejects.toThrow('Resend không trả về id');
   });
 
   it('sửa hiển thị log cũ cả trên chi tiết và cột trạng thái', async () => {

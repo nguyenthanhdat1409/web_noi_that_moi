@@ -8,6 +8,9 @@ const catTitle = (slug: string) => PRODUCT_GROUPS.flatMap((g) => g.items).find((
 export const SITE = {
   name: "Linh's Furniture",
   url: 'https://linhfurniture.com',
+  aboutHighlights: undefined as { number: string; label: string }[] | undefined,
+  warrantyMonths: null as number | null,
+  foundingYear: null as number | null,
   company: 'Công ty TNHH Một Thành Viên Đồ Gỗ Linh',
   taxId: '0319174441',
   phone: '0902317767',
@@ -22,7 +25,7 @@ export const SITE = {
   geo: { lat: 10.803745, lng: 106.7313128 },
   facebook: 'https://www.facebook.com/linhsfurniture/',
   instagram: 'https://www.instagram.com/linhfurniture67/',
-  promo: 'Miễn phí giao hàng & lắp đặt nội khu Quận 2, Thủ Đức · Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM',
+  promo: 'Miễn phí giao và lắp đặt từ 1 triệu tại Quận 1–12 và Bình Thạnh · Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM',
   /** Tự tạo từ tên + địa chỉ (src/lib/maps.ts); mapSiteSettings tính lại theo dữ liệu CMS. */
   directions: '',
   mapEmbed: '',
@@ -101,7 +104,7 @@ export type FooterData = {
 /** Cột liên kết footer: dựng từ cấu hình menu (src/data/menu.ts → footerColumns), cùng nguồn với menu header. */
 export const FOOTER_COLUMNS: FooterColumn[] = footerColumns('vi');
 
-export const FOOTER_ABOUT = 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. An Khánh, TP.HCM, từ 2016.';
+export const FOOTER_ABOUT = 'Nội thất gỗ phong cách Đông Dương, có sẵn và đặt làm theo yêu cầu. An Khánh, TP.HCM.';
 
 /** Mạng xã hội mặc định lấy từ thông tin doanh nghiệp (đã gộp CMS). */
 export const defaultSocial = (site: Site): SocialLink[] => [

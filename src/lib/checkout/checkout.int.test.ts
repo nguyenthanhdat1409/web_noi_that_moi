@@ -113,6 +113,27 @@ describe('placeOrder (Payload + Postgres)', () => {
     expect(logs.docs.map((d) => (d as unknown as { event: string }).event)).toContain('order.created.customer');
   });
 
+  it('recalculates delivery and rejects a stale fee before saving', async () => {
+    const destination = { province: 'TP.HCM', district: 'Quận 12', ward: 'An Phú Đông', street: '10 Nguyễn Văn Quá' };
+    const data = base({
+      destination, expectedTotal: 12_000_000, expectedShippingFee: 0,
+      lines: [{ productId: variantId, variantCode: `${RUN}-V18`, qty: 1 }],
+    });
+    const stale = await placeOrder(payload, { ...data, expectedShippingFee: null });
+    expect(stale).toMatchObject({ ok: false, code: 'PRICE_CHANGED' });
+    const free = await placeOrder(payload, data);
+    expect(free).toMatchObject({ ok: true, total: 12_000_000, shippingFee: 0 });
+    const outside = await placeOrder(payload, base({
+      destination: { ...destination, district: 'Hóc Môn' }, expectedShippingFee: null,
+      expectedTotal: 12_000_000, lines: data.lines,
+    }));
+    expect(outside).toMatchObject({ ok: true, shippingFee: null });
+    if (outside.ok) {
+      const order = await payload.findByID({ collection: 'orders', id: outside.orderId, depth: 0 });
+      expect(order.shippingFee).toBeNull();
+    }
+  });
+
   it('không tin giá client: expectedTotal sai → PRICE_CHANGED, không tạo đơn, không trừ kho', async () => {
     const before = (await stockOf(simpleId)).stock;
     const res = await placeOrder(payload, base({ expectedTotal: 1, lines: [{ productId: simpleId, variantCode: null, qty: 1 }] }));

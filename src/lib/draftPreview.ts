@@ -1,4 +1,5 @@
 import { draftMode, headers } from 'next/headers';
+import { PREVIEW_HEADER, validDeadline } from './draftPreviewScope';
 import { cache } from 'react';
 import { hasRole } from '@/payload/access';
 import { getPayloadClient } from './cms';
@@ -10,6 +11,7 @@ export const isDraftPreview = cache(async (): Promise<boolean> => {
   if (!(await draftMode()).isEnabled) return false;
 
   const requestHeaders = await headers();
+  if (!validDeadline(requestHeaders.get(PREVIEW_HEADER))) return false;
   try {
     const payload = await getPayloadClient();
     const { user } = await payload.auth({ headers: requestHeaders });

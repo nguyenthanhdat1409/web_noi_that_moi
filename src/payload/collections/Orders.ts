@@ -1,5 +1,7 @@
 import { moneyComponents } from '../fields/money';
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
+import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload';
+import { checkLeadScope } from '../hooks/appointmentLead';
+import { amount, lineAmount, lockedOrder, orderAmount } from '../../lib/orders/totals';
 import { adminFieldOnly, adminOrAssigned, isAdmin, isAdminUser, isLoggedIn } from '../access';
 import { auditAfterChange, auditAfterDelete } from '../hooks/auditLog';
 import { normalizePhone, staffFilter, validateVnPhone } from './Leads';
@@ -23,7 +25,9 @@ type Item = {
 
 const relId = (v: unknown) =>
   v && typeof v === 'object' && 'id' in v ? (v as { id: number | string }).id : (v as number | string | null | undefined);
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0);
+const itemSignature = (item: Item) => JSON.stringify([
+  item.id, String(relId(item.product) ?? ''), item.variantCode || '', item.description || '', item.quantity, item.unitPrice,
+]);
 const isEmpty = (v: unknown) => v === null || v === undefined || v === '';
 
 // LF-YYMMDD-XXXX theo giờ Việt Nam.
@@ -70,10 +74,19 @@ const orderBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc
   // Cập nhật một phần (vd. sửa hàng loạt trạng thái trong danh sách) không gửi `items` → giữ dòng hàng cũ,
   // tránh xoá trắng đơn (và tránh hoàn kho nhầm ở hook tồn kho).
   const items: Item[] = Array.isArray(data.items) ? data.items : Array.isArray(originalDoc?.items) ? originalDoc.items.map((it: Item) => ({ ...it, product: relId(it.product) })) : [];
+  const locked = operation === 'update' && lockedOrder(originalDoc?.status);
+  if (locked) {
+    const saved: Item[] = originalDoc?.items ?? [];
+    if (items.length !== saved.length || items.some((item, i) => itemSignature(item) !== itemSignature(saved[i]))) {
+      throw new APIError(req.i18n.language === 'en'
+        ? 'Items on a cancelled or completed order are locked.'
+        : 'Không thể sửa dòng hàng của đơn đã huỷ hoặc hoàn thành.', 400, undefined, true);
+    }
+  }
   let subtotal = 0;
   for (const item of items) {
     const productId = relId(item.product);
-    if (productId && (isEmpty(item.unitPrice) || isEmpty(item.description))) {
+    if (!locked && productId && (isEmpty(item.unitPrice) || isEmpty(item.description))) {
       try {
         const product = (await req.payload.findByID({
           collection: 'products',
@@ -98,16 +111,16 @@ const orderBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc
         req.payload.logger.warn({ err, msg: `Không tìm thấy sản phẩm ${productId}` });
       }
     }
-    const qty = Math.max(1, num(item.quantity) || 1);
+    const qty = Math.max(1, amount(item.quantity) || 1);
     item.quantity = qty;
-    item.unitPrice = num(item.unitPrice);
-    item.lineTotal = qty * item.unitPrice;
+    item.unitPrice = amount(item.unitPrice);
+    item.lineTotal = lineAmount(qty, item.unitPrice);
     subtotal += item.lineTotal;
   }
   data.items = items;
-  const shippingFee = data.shippingFee ?? originalDoc?.shippingFee;
-  const discount = data.discount ?? originalDoc?.discount;
-  data.total = Math.max(0, subtotal + num(shippingFee) - num(discount));
+  const shippingFee = data.shippingFee === undefined ? originalDoc?.shippingFee : data.shippingFee;
+  const discount = data.discount === undefined ? originalDoc?.discount : data.discount;
+  data.total = orderAmount(subtotal, shippingFee, discount);
 
   // Xác nhận thanh toán: ghi lại ai xác nhận, lúc nào (không cho sửa tay).
   const wasConfirmed = originalDoc?.paymentStatus === 'confirmed';
@@ -143,7 +156,7 @@ export const Orders: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    beforeChange: [orderBeforeChange, autoAssignBeforeChange('orders'), orderStatusAndStockBeforeChange],
+    beforeChange: [checkLeadScope, orderBeforeChange, autoAssignBeforeChange('orders'), orderStatusAndStockBeforeChange],
     afterChange: [auditAfterChange, orderEmails, popularityAfterChange],
     afterDelete: [auditAfterDelete, orderStockAfterDelete, popularityAfterDelete],
   },
@@ -195,6 +208,7 @@ export const Orders: CollectionConfig = {
     },
     {
       name: 'items',
+      admin: { components: { Field: '/payload/components/admin/OrderFields#OrderItems' } },
       type: 'array',
       label: { vi: 'Sản phẩm', en: 'Items' },
       labels: { singular: { vi: 'Dòng hàng', en: 'Item' }, plural: { vi: 'Dòng hàng', en: 'Items' } },
@@ -224,7 +238,7 @@ export const Orders: CollectionConfig = {
               name: 'lineTotal',
               type: 'number',
               label: { vi: `Thành tiền (${money.vi})`, en: `Line total (${money.en})` },
-              admin: { components: moneyComponents, readOnly: true },
+              admin: { components: { ...moneyComponents, Field: '/payload/components/admin/OrderFields#OrderTotal' }, readOnly: true },
             },
           ],
         },
@@ -255,7 +269,7 @@ export const Orders: CollectionConfig = {
           name: 'total',
           type: 'number',
           label: { vi: `Tổng cộng (${money.vi})`, en: `Total (${money.en})` },
-          admin: { components: moneyComponents, readOnly: true },
+          admin: { components: { ...moneyComponents, Field: '/payload/components/admin/OrderFields#OrderTotal' }, readOnly: true },
         },
       ],
     },

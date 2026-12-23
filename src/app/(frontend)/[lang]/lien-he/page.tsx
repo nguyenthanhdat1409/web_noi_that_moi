@@ -1,3 +1,4 @@
+import { warrantyTerm } from '@/lib/warranty';
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import { getSiteData } from '@/lib/cms';
@@ -33,8 +34,8 @@ const COPY = {
     faqTitle: 'Câu hỏi thường gặp',
     faqs: [
       { q: 'Có cần đặt lịch trước khi ghé showroom không?', a: 'Không cần – bạn có thể ghé bất kỳ lúc nào trong giờ mở cửa. Tuy nhiên nếu muốn tư vấn riêng về đặt làm theo kích thước, đặt lịch trước giúp chúng tôi chuẩn bị tốt hơn.' },
-      { q: 'Showroom có sản phẩm mẫu không hay chỉ nhận đặt?', a: 'Showroom trưng bày hơn 50 món có sẵn, bạn có thể mua và mang về ngay. Ngoài ra chúng tôi nhận đặt làm theo kích thước và màu gỗ theo yêu cầu.' },
-      { q: 'Có giao hàng và lắp đặt tại nhà không?', a: 'Có – miễn phí giao hàng và lắp đặt trong nội khu Quận 2 và Thủ Đức. Các quận khác trong TP.HCM có phí vận chuyển tùy khoảng cách.' },
+      { q: 'Showroom có sản phẩm mẫu không hay chỉ nhận đặt?', a: 'Bạn có thể xem mẫu tại showroom. Hãy gọi trước để kiểm tra món bạn muốn xem. Ngoài ra chúng tôi nhận đặt làm theo kích thước và màu gỗ theo yêu cầu.' },
+      { q: 'Có giao hàng và lắp đặt tại nhà không?', a: 'Có. Đơn từ 1 triệu đồng tại Quận 1–12 và Bình Thạnh được miễn phí giao và lắp đặt. Với đơn khác, showroom gọi báo phí theo khoảng cách.' },
       { q: 'Thời gian làm hàng đặt mất bao lâu?', a: 'Thông thường 3–5 tuần tuỳ độ phức tạp và loại gỗ. Chúng tôi sẽ xác nhận thời gian cụ thể khi nhận đơn.' },
     ],
     bandKicker: 'Tư vấn trực tiếp',
@@ -67,8 +68,8 @@ const COPY = {
     faqTitle: 'Frequently asked questions',
     faqs: [
       { q: 'Do I need to book before visiting?', a: 'No – drop by any time during opening hours. If you would like dedicated advice on made-to-measure pieces, booking ahead helps us prepare.' },
-      { q: 'Does the showroom have pieces in stock or only made to order?', a: 'We display more than 50 pieces in stock that you can buy and take home right away. We also make furniture to your measurements and wood colour.' },
-      { q: 'Do you deliver and assemble at home?', a: 'Yes – delivery and assembly are free within District 2 and Thu Duc. Other districts of Ho Chi Minh City are charged by distance.' },
+      { q: 'Does the showroom have pieces in stock or only made to order?', a: 'You can see samples at the showroom. Please call ahead to check a specific piece. We also make furniture to your measurements and wood colour.' },
+      { q: 'Do you deliver and assemble at home?', a: 'Yes. Delivery and assembly are free for orders from VND 1 million in Districts 1–12 and Binh Thanh. For other orders we will call with a quote based on distance.' },
       { q: 'How long do made-to-order pieces take?', a: 'Usually 3–5 weeks depending on complexity and wood type. We confirm the exact time when you order.' },
     ],
     bandKicker: 'Personal advice',
@@ -89,6 +90,13 @@ export default async function LienHePage({ params }: LangProps) {
   const c = COPY[locale];
   // Thông tin showroom từ CMS (Global "Thông tin showroom"); lỗi/trống → dữ liệu mặc định.
   const { site, hours, hoursText } = await getSiteData(locale);
+  const faqs = [...c.faqs];
+  if (site.warrantyMonths) {
+    const term = warrantyTerm(site.warrantyMonths, locale);
+    faqs.push(locale === 'vi'
+      ? { q: 'Đồ gỗ được bảo hành bao lâu?', a: `Đồ gỗ được bảo hành ${term} kể từ ngày giao hàng đối với lỗi kỹ thuật do nhà sản xuất.` }
+      : { q: 'How long is the warranty on wooden furniture?', a: `The warranty covers manufacturing defects in wooden furniture for ${term} from the date of delivery.` });
+  }
   const jsonLd = contactJsonLd(site, hours);
   const hourGroups = groupHours(hours);
   return (
@@ -203,7 +211,7 @@ export default async function LienHePage({ params }: LangProps) {
         <div className="lienhe-faq">
           <h2 className="h2 lienhe-faq-title">{c.faqTitle}</h2>
           <div className="lienhe-faq-grid">
-            {c.faqs.map(({ q, a }) => (
+            {faqs.map(({ q, a }) => (
               <div key={q} className="lienhe-faq-item">
                 <h3 className="lienhe-faq-q">{q}</h3>
                 <p className="lienhe-faq-a">{a}</p>

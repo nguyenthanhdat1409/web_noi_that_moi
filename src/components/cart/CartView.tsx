@@ -8,9 +8,10 @@ import { useCart, useCartQuote, type QuoteState } from './CartProvider';
 import './cart-checkout.css';
 
 /** Khung tóm tắt tiền (trang giỏ hàng + thanh toán). */
-export function CartSummary({ quote, items, children }: { quote: QuoteState; items?: React.ReactNode; children: React.ReactNode }) {
+export function CartSummary({ quote, items, children, shippingFee }: { shippingFee?: number | null; quote: QuoteState; items?: React.ReactNode; children: React.ReactNode }) {
   const { totals, t, locale, cart } = useCart();
   const shown = quote.totals ?? totals;
+  const totalLabel = shippingFee === null ? t.subtotal : t.total;
   const [open, setOpen] = useState(false);
   const hasError = quote.error || cart.lines.some((l) => l.error);
   const expanded = open || hasError;
@@ -43,9 +44,9 @@ export function CartSummary({ quote, items, children }: { quote: QuoteState; ite
         {items}
         <div className="csum">
           <div className="cart-row"><span>{t.subtotal}</span><span>{formatVnd(shown.subtotal, locale)}</span></div>
-          <div className="cart-row"><span>{t.shipping}</span><span className="muted small csum-ship">{t.shippingNote}</span></div>
+          <div className="cart-row"><span>{t.shipping}</span><span className="muted small csum-ship">{shippingFee === undefined ? t.shippingNote : shippingFee === null ? t.callForFee : shippingFee === 0 ? t.freeDelivery : formatVnd(shippingFee, locale)}</span></div>
           <div className="cart-row cart-row-total">
-            <span>{t.total}</span>
+            <span>{totalLabel}</span>
             <b className="cart-amount">{formatVnd(shown.total, locale)}</b>
           </div>
           {quote.loading && <p className="csum-status muted xsmall" aria-live="polite"><span className="spinner" aria-hidden="true" /> {t.refreshing}</p>}
@@ -58,7 +59,7 @@ export function CartSummary({ quote, items, children }: { quote: QuoteState; ite
         </div>
       </div>
       <div className="cart-action" ref={bar}>
-        <span className="cart-action-total small">{t.total}<b>{formatVnd(shown.total, locale)}</b></span>
+        <span className="cart-action-total small">{totalLabel}<b>{formatVnd(shown.total, locale)}</b></span>
         {children}
       </div>
     </aside>
