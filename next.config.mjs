@@ -8,12 +8,8 @@ const lexicalCss = dedupeLexicalCss(path.resolve('node_modules/.cache/lf'));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    formats: ['image/avif', 'image/webp'],
-    // Ảnh gốc trong CMS rộng tối đa 1600px (size "large") → bỏ 2048/3840: ít biến thể hơn = trúng cache nhiều hơn,
-    // ít lượt tối ưu ảnh hơn (giới hạn của gói Vercel), điện thoại 3x không tải ảnh 3840px vô ích.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1600, 1920],
-    // Ảnh đã tối ưu giữ 7 ngày thay vì 60 giây (mặc định) → không phải nén AVIF lại liên tục (lần đầu ~1–1,5 giây).
-    minimumCacheTTL: 604800,
+    // Dùng trực tiếp các bản ảnh của CMS để tránh phụ thuộc vào hạn mức Image Optimization của Vercel.
+    unoptimized: true,
   },
   poweredByHeader: false,
   // Docker: build gọn (server.js + node_modules tối thiểu). Netlify/Vercel không cần.
