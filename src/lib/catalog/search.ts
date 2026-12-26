@@ -1,5 +1,7 @@
 // Chỉ dùng ở server. Tìm kiếm / lọc / sắp xếp sản phẩm bằng truy vấn Payload (SQL có index), không lọc trong bộ nhớ.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Where as PayloadWhere } from 'payload';
+import { roomPageIds, roomRanks } from './roomOrder';
 import { cache } from 'react';
 import { categoryPath, isRoomSlug, type RoomSlug } from '@/data/catalog';
 import { getNavigationData, getPayloadClient, warn } from '../cms';
@@ -113,6 +115,27 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
     const where = buildProductWhere(filters, { ...s, legacyRoomProductIds });
     const limit = mode === 'upto' ? pageSize * filters.page : pageSize;
     const page = mode === 'upto' ? 1 : filters.page;
+    if (filters.sort === 'recommended' && s.room) {
+      const ranks = roomRanks(s.room, s.categoryIdsBySlug);
+      if (ranks.size) {
+        // Rank filtered IDs before pagination, then fetch only the requested cards.
+        const rows = await payload.find({
+          collection: 'products', locale, fallbackLocale: false, depth: 0, where: where as PayloadWhere,
+          overrideAccess: false, pagination: false, limit: 0, select: { categories: true },
+          sort: [...productSort(filters.sort), 'id'],
+        });
+        const offset = (page - 1) * limit;
+        const ids = roomPageIds(rows.docs, ranks, offset, limit);
+        const items: CardProduct[] = [];
+        for (let i = 0; i < ids.length; i += 60) {
+          const cards = await getCardsByIds(ids.slice(i, i + 60).map(String), locale);
+          if (!cards) return null;
+          items.push(...cards);
+        }
+        const total = rows.docs.length;
+        return { items, total, page: filters.page, hasMore: offset + limit < total };
+      }
+    }
     const res = await payload.find({
       collection: 'products' as any,
       locale,
