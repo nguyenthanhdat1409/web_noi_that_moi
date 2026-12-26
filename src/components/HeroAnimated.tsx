@@ -5,8 +5,6 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_DEFAULT, type HeroData } from '@/data/home';
-import { withEm } from './Em';
-import BookingButton from './BookingButton';
 import ImageSlot from './ImageSlot';
 import { safeImageUrl } from '@/lib/roomImages';
 import styles from './HeroAnimated.module.css';
@@ -44,11 +42,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const kickerRef = useRef<HTMLParagraphElement>(null);
-  const h1Ref = useRef<HTMLHeadingElement>(null);
-  const leadRef = useRef<HTMLParagraphElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const picksRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
   const pausedRef = useRef(false);
@@ -195,47 +189,14 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       {/* Content */}
       <div className="wrap hero-in">
         <div className="hero-copy">
-          <p ref={kickerRef} className="kicker">
-            <span className="kicker-full">{data.kicker}</span>
-            <span className="kicker-short">{shortKicker(data.kicker)}</span>
-          </p>
-          <h1 ref={h1Ref} className="display">
-            {withEm(data.heading)}
-          </h1>
-          <p ref={leadRef} className="lead">
-            <span className="lead-full">{data.subheading}</span>
-            <span className="lead-short">{shortLead(data.subheading)}</span>
-          </p>
+          <h1 className="sr-only">{data.heading}</h1>
           <div ref={actionsRef} className="actions">
-            {data.buttons.map((b, i) =>
-              b.kind === 'booking' ? (
-                <BookingButton key={i} className={b.className}>{b.label}</BookingButton>
-              ) : b.external ? (
-                <a key={i} href={b.href} className={b.className} target="_blank" rel="noopener noreferrer">{b.label}</a>
-              ) : (
-                <Link key={i} href={b.href || '#'} className={b.className}>
-                  {b.label}
-                </Link>
-              ),
-            )}
-          </div>
-        </div>
-        {data.picks.length > 0 && (
-        <div ref={picksRef} className="hero-picks desk-only">
-          <p className="kicker small">{data.picksHeading}</p>
-          <div className="hero-picks-row">
-            {data.picks.map((p, i) => (
-              <Link key={`${p.code}-${i}`} href={p.href} className="pick">
-                <span className="pick-img">
-                  <ImageSlot src={p.img} alt={p.alt || p.name} sizes="56px" />
-                </span>
-                <span className="pick-name">{p.name}</span>
-                <span className="pick-meta">{p.price ? <b className="pick-price">{p.price}</b> : t.common.contactPrice}</span>
-              </Link>
+            {[data.buttons.find(b => b.href?.includes('bo-suu-tap') || b.href?.includes('collections')) ?? HERO_DEFAULT.buttons[0]].map(b => (
+              <Link key={b.label} href="/bo-suu-tap" className={b.className}>{b.label}</Link>
             ))}
           </div>
         </div>
-        )}
+
       </div>
     </section>
   );

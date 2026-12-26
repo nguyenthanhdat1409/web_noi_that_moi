@@ -119,6 +119,8 @@ export type Where = Record<string, unknown>;
 export type QueryScope = {
   /** Trang phòng cố định phạm vi. /san-pham lấy hợp các phòng đã chọn. */
   room?: RoomSlug;
+  cabinetIds?: number[];
+  decorIds?: number[];
   roomCategoryIds?: Partial<Record<RoomSlug, number[]>>;
   /** Tách điều kiện danh mục suy phòng khi bộ lọc có thể khớp một danh mục khác của cùng sản phẩm. */
   legacyRoomProductIds?: (string | number)[];
@@ -150,7 +152,13 @@ export function buildProductWhere(f: Filters, scope: QueryScope = {}): Where {
   if (rooms.length) {
     const ids = scope.legacyRoomProductIds ?? legacyCategoryIds(f, scope);
     const fallback = scope.legacyRoomProductIds ? { id: { in: ids } } : { categories: { in: ids } };
-    const direct = { rooms: { in: rooms } };
+    const assigned = { rooms: { in: rooms } };
+    const alternatives: Where[] = [assigned];
+    if (rooms.includes('phong-tho')) {
+      if (scope.decorIds?.length) alternatives.push({ categories: { in: scope.decorIds } });
+      if (scope.cabinetIds?.length) alternatives.push({ id: { in: scope.cabinetIds } });
+    }
+    const direct = alternatives.length > 1 ? { or: alternatives } : assigned;
     // hasMany trống không có hàng trong bảng nối. Đã chọn bất kỳ phòng nào thì bỏ hẳn suy đoán.
     and.push(ids.length ? {
       or: [direct, { and: [{ rooms: { exists: false } }, fallback] }],

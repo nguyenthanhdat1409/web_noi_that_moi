@@ -92,7 +92,7 @@ export const ROOM_GROUPS: RoomDef[] = [
   { slug: 'phong-an', title: 'Phòng ăn', en: 'Dining room', img: '', cats: ['ban-an', 'ghe-an', 'tu-chen'] },
   { slug: 'phong-ngu', title: 'Phòng ngủ', en: 'Bedroom', img: '', cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'] },
   { slug: 'phong-lam-viec', title: 'Phòng làm việc', en: 'Home office', img: '', cats: ['ban-lam-viec', 'ke-sach-tu-sach'] },
-  { slug: 'phong-tho', title: 'Phòng thờ', en: 'Altar room', img: '', cats: ['ban-tho-dung', 'tu-tho'] },
+  { slug: 'phong-tho', title: 'Decord', en: 'Decor', img: '', cats: ['ban-tho-dung', 'tu-tho'] },
 ];
 
 /**
@@ -125,8 +125,7 @@ export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'tuong-go'] },
   ],
   'phong-tho': [
-    { cats: ['ban-tho-dung', 'tu-tho'] },
-    { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['tuong-go', 'den'] },
+    { cats: ['ban-tho-dung', 'tu-tho', 'tu-son-mau', 'den-gom', 'den', 'phat-go', 'tuong-go', 'vuon-tuong', 'guong', 'kinh', 'gom-su', 'don-ghe-bang', 'tranh'] },
   ],
 };
 

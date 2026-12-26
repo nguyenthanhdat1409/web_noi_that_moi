@@ -92,8 +92,8 @@ export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
     vi: {
       kicker: 'Không gian',
       kickerClass: 'gold',
-      title: 'Nội thất phòng thờ',
-      lead: 'Bàn thờ đứng, tủ thờ gỗ tự nhiên, làm theo kích thước nhà bạn.',
+      title: 'Decord',
+      lead: 'Bàn thờ, đèn và đồ trang trí cho ngôi nhà của bạn.',
       metaTitle: 'Bàn Thờ Đứng & Tủ Thờ Gỗ Tự Nhiên TP.HCM',
       description: 'Bàn thờ đứng, tủ thờ gỗ tự nhiên – đặt làm theo kích thước và màu yêu cầu. Showroom nội thất gỗ tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
       ogTitle: "Bàn Thờ Đứng & Tủ Thờ Gỗ Tự Nhiên | Linh's Furniture",
@@ -102,7 +102,7 @@ export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
     en: {
       kicker: 'Spaces',
       kickerClass: 'gold',
-      title: 'Altar room furniture',
+      title: 'Decor',
       lead: 'Solid-wood standing altars and altar cabinets, made to your measurements.',
       metaTitle: 'Solid-Wood Standing Altars & Altar Cabinets in Ho Chi Minh City',
       description: 'Standing altars and altar cabinets in solid wood – made to your size and colour. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.',
