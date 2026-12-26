@@ -36,15 +36,20 @@ export function shortKicker(text: string): string {
 
 export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData }) {
   const t = useT();
-  const valid = data.slides.filter(slide => safeImageUrl(slide?.src));
-  const SLIDES = valid.length ? valid : [{ src: '/images/hero.webp', alt: '' }];
+  // Ưu tiên ảnh CMS, bổ sung ảnh từ bộ gốc nếu thiếu (STT 131).
+  const SLIDES: HeroData['slides'] = [];
+  for (const slide of [...data.slides, ...HERO_DEFAULT.slides]) {
+    const src = safeImageUrl(slide?.src);
+    if (src && !SLIDES.some(item => item.src === src)) SLIDES.push({ ...slide, src });
+    if (SLIDES.length === 4) break;
+  }
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const actionsRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
-  // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
+  // Không tự chuyển slide: khi bật "giảm chuyển động" / tiết kiệm dữ liệu.
   const pausedRef = useRef(false);
   const touchX = useRef<number | null>(null);
   // Ảnh slide 2..n chỉ tải sau khi trang tải xong (rảnh) → ảnh đầu (LCP) không phải chia băng thông.
@@ -88,12 +93,12 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
     if (prev !== current && prevEl && curEl) {
       SLIDES.forEach((_, i) => {
         const el = slidesRef.current[i];
-        if (el && i !== prev && i !== current) gsap.set(el, { opacity: 0 });
+        if (el && i !== prev && i !== current) gsap.set(el, { opacity: 0, overwrite: true });
       });
-      gsap.to(prevEl, { opacity: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' });
+      gsap.to(prevEl, { overwrite: true, opacity: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' });
       gsap.fromTo(curEl,
         { opacity: 0, scale: 1.06 },
-        { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.inOut' }
+        { overwrite: true, opacity: 1, scale: 1, duration: 1.4, ease: 'power2.inOut' }
       );
     }
 
@@ -102,7 +107,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
-  // Text intro animation khi load trang
+  // Khởi tạo trình chiếu
   useEffect(() => {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || saveData) {
@@ -114,9 +119,6 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       const el = slidesRef.current[i];
       if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.06 });
     });
-
-    // Chữ hero + 3 sản phẩm nổi bật hiện dần bằng CSS (globals.css: .hero-copy > *, .hero-picks .pick) – chạy ngay từ
-    // lần vẽ đầu, không chờ tải JS; trước đây chữ bị ẩn (opacity 0) tới khi GSAP chạy → chậm 1–3 giây trên điện thoại.
 
     // Parallax trên toàn bộ hero bg – chỉ máy tính / tablet (điện thoại: ảnh nằm trên khối chữ, không trượt).
     if (window.matchMedia('(min-width: 768px)').matches) gsap.to('.hero-slides', {
@@ -135,17 +137,16 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   }, []);
 
   const handleDot = (i: number) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setCurrent(i);
+    if (i === current) startTimer();
+    else setCurrent(i);
   };
 
-  // Vuốt ngang trên ảnh để đổi slide (điện thoại); chạm vào là dừng tự chuyển.
   const onTouchStart = (e: TouchEvent) => {
-    pausedRef.current = true;
     if (timerRef.current) clearTimeout(timerRef.current);
     touchX.current = e.touches[0]?.clientX ?? null;
   };
   const onTouchEnd = (e: TouchEvent) => {
+    startTimer();
     const x0 = touchX.current;
     touchX.current = null;
     const x1 = e.changedTouches[0]?.clientX;
@@ -156,7 +157,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   return (
     <section ref={heroRef} className={`hero ${styles.hero}`}>
       {/* Slideshow background */}
-      <div className="hero-slides" aria-hidden="true" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="hero-slides" aria-hidden="true" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={startTimer}>
         {SLIDES.map((slide, i) => (
           <div
             key={i}
@@ -164,7 +165,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             className="hero-slide"
           >
             {(i === 0 || restReady || i === current) && (
-              <ImageSlot src={slide.src} fallback={['/images/hero.webp']} alt={slide.alt}
+              <ImageSlot src={slide.src} fallback={[HERO_DEFAULT.slides[i].src, '/images/hero.webp']} alt={slide.alt}
                 priority={i === 0} sizes="100vw" className="hero-img" />
             )}
           </div>

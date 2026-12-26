@@ -133,9 +133,10 @@ export const HERO_DEFAULT: HeroData = {
   subheading: 'Gỗ trầm màu, tay nắm đồng, đường chạm mềm – làm ra để sống cùng bạn nhiều năm. Showroom tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
   // 3 slide placeholder – CMS có ảnh nền/slide sẽ thay thế
   slides: [
-    { src: '', alt: 'Ảnh 1 – Không gian phòng khách nội thất gỗ Đông Dương' },
-    { src: '', alt: 'Ảnh 2 – Phòng ngủ gỗ tự nhiên tại showroom An Khánh' },
-    { src: '', alt: 'Ảnh 3 – Bộ bàn ăn gỗ tự nhiên Linh\'s Furniture' },
+    { src: '/images/hero.webp', alt: 'Showroom Linh’s Furniture' },
+    { src: '/images/cafe727.webp', alt: 'Không gian phòng khách' },
+    { src: '/images/bed.webp', alt: 'Phòng ngủ gỗ tự nhiên' },
+    { src: '/images/ban851.webp', alt: 'Bộ bàn ăn gỗ tự nhiên' },
   ],
   buttons: [
     // Chỉ 1 nút (bug sheet STT 57).
