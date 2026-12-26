@@ -177,7 +177,6 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
       <RevealSection>
         <div className="section-head split">
           <div>
-            <p className="kicker accent"><Tr k="home.newKicker" /></p>
             <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
           </div>
           <Link href={data.viewAll.href} className="link-more new-head-more">{data.viewAll.label}</Link>
