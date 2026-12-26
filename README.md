@@ -80,12 +80,23 @@ src/app/(frontend)/api/preview   Xem trước bản nháp từ admin (draft mode
 src/app/(frontend)/api/webhooks/resend  Webhook Resend → cập nhật trạng thái email
 ```
 
-### Import sản phẩm từ Excel
+### Nhập và xuất sản phẩm bằng Excel
 
-- Admin → Sản phẩm → **Import từ Excel** (hoặc menu *Lịch sử import*). Tải **file mẫu** tại `/api/product-imports/template` (sheet `SanPham` để điền, `HuongDan` giải thích từng cột, `DanhMuc` liệt kê danh mục / bộ sưu tập hiện có).
-- Mỗi lần tải file lên là một **đợt import**: file .xlsx gốc được lưu lại (`media/imports/`, hoặc S3 prefix `imports/` khi bật S3) cùng kết quả: số dòng tạo mới / cập nhật / bỏ qua / lỗi và lỗi theo từng dòng.
-- Khớp sản phẩm theo **Mã sản phẩm**; chế độ: tạo mới + cập nhật, chỉ tạo mới, chỉ cập nhật. Khi cập nhật, ô trống = giữ nguyên. Có tuỳ chọn *Chỉ kiểm tra* (không ghi dữ liệu) và *Lưu bản nháp*.
-- Danh mục, bộ sưu tập, ảnh (tên file trong Thư viện media) phải có sẵn; tối đa 2000 dòng mỗi đợt.
+Mở **Admin → Sản phẩm → Lịch sử import**. Chỉ quản trị viên được xem file, tải dữ liệu, xác nhận hoặc hoàn tác.
+
+1. Chọn **Xuất** để lọc theo danh mục, mã hoặc tên. Có thể lấy bảng giá, danh sách ảnh hoặc tất cả các cột hỗ trợ nhập. Mỗi trang tối đa 2.000 dòng. Xem số trang trong tên file và sheet `HuongDan`.
+2. Tạo đợt mới và chọn thêm mới, cập nhật, chỉ cập nhật giá, chỉ cập nhật ảnh hoặc tạo mới kèm cập nhật. Muốn thay giá thì dùng bảng giá và chọn **Chỉ cập nhật giá**. Hai chế độ giá và ảnh chỉ tác động mã có sẵn. Không sửa mã khi cập nhật. Định dạng cột mã là văn bản để giữ số 0 đầu.
+3. Chọn file `.xlsx`. Kiểm tra các cột tự ghép, sửa thủ công nếu cần. Mẫu ghép cột lưu theo trình duyệt. Ô trống giữ giá trị hiện tại. Danh mục và bộ sưu tập cần có sẵn. Chế độ đồng bộ không xóa sản phẩm vắng mặt trong file.
+4. Với ảnh, dùng tên tệp đã có trong thư viện hoặc chọn thêm ZIP. Ví dụ `SP001.jpg` làm ảnh đại diện, `SP001_1.jpg` và `SP001_2.jpg` làm ảnh bổ sung. Có thể chọn riêng ZIP trong chế độ ảnh. ZIP được mở trên trình duyệt. Ảnh được tải từng tệp sau khi đồng ý và vẫn nằm trong thư viện nếu không xác nhận nhập hoặc nếu hoàn tác. Nên nén mỗi ảnh xuống dưới 4 MB khi dùng Vercel.
+5. Xem thay đổi từng dòng, bỏ chọn các dòng chưa muốn ghi. Tải Excel lỗi để sửa và gửi lại trong đợt riêng. Mặc định lưu nháp. Chọn xuất bản sẽ công khai cả nội dung nháp đang có. Chỉ xác nhận sau khi đã đối chiếu.
+6. Mở lại đợt nhập để xem tiến độ và kết quả. Hoàn tác đưa sản phẩm mới vào thùng rác, khôi phục các trường đã sửa nếu an toàn và báo riêng các xung đột. Kiểm tra danh sách xung đột trước khi sửa tiếp.
+
+#### Vận hành
+
+- Chạy migration `20261226_143000_product_import_jobs` trước khi dùng hàng đợi trên môi trường có sẵn. Cấu hình lưu trữ riêng cho bảng tính. Không cho truy cập công khai thư mục imports.
+- Payload Jobs ghi mỗi lô tối đa 10 dòng trong một giao dịch PostgreSQL. Lô kế tiếp được lưu cùng giao dịch. Dữ liệu đã đổi kể từ lúc kiểm tra hoặc lỗi khi ghi có thể khiến cả lô không được ghi. Các lô đã hoàn thành vẫn được giữ.
+- Sau khi xác nhận, Next.js chạy nền trong từng khoảng tối đa khoảng 40 giây. Mở trang kết quả để tiếp tục nếu tác vụ bị gián đoạn. Khi đóng trang, phần còn lại phụ thuộc vào autoRun hoặc lịch chạy hàng đợi mặc định. Lịch Vercel trong dự án chạy hằng ngày, cần cấu hình CRON_SECRET. Với lô lớn nên có tiến trình chạy hàng đợi thường xuyên hơn.
+- Kiểm thử PostgreSQL trong `src/payload/import/queue.int.test.ts` chỉ chạy khi `LF_DISPOSABLE_DB=true` và DATABASE_URL trỏ tới socket riêng dưới `/tmp/lf-import-pg.*`. Dùng DB trống, bật đồng bộ schema cho DB tạm và tắt JOBS_AUTORUN.
 
 ### Email (Resend + React Email)
 

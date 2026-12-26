@@ -1,3 +1,4 @@
+import * as importJobs from './20261226_143000_product_import_jobs';
 import * as children from './20261226_120000_collections_children';
 import * as migration_20261130_021007_initial from './20261130_021007_initial';
 import * as migration_20261130_022131_email from './20261130_022131_email';
@@ -146,4 +147,5 @@ export const migrations = [
     name: '20261223_032208_shipping_warranty'
   },
   { up: children.up, down: children.down, name: '20261226_120000_collections_children' },
+  { up: importJobs.up, down: importJobs.down, name: '20261226_143000_product_import_jobs' },
 ];

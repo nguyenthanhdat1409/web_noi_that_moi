@@ -1,3 +1,4 @@
+import { importTask } from './payload/import/queue';
 import Shipping from './payload/globals/Shipping';
 import { Reviews } from './payload/globals/Reviews';
 import path from 'path';
@@ -108,7 +109,7 @@ export default buildConfig({
   // Hàng đợi gửi email (Payload Jobs): job được chạy ngay sau mỗi request (next/server `after`);
   // job lỗi được thử lại bởi autoRun (máy chủ chạy liên tục: dev, Docker) hoặc Vercel Cron gọi /api/payload-jobs/run.
   jobs: {
-    tasks: [sendEmailTask],
+    tasks: [sendEmailTask, importTask],
     deleteJobOnComplete: true,
     access: {
       // Vercel Cron gửi header "Authorization: Bearer <CRON_SECRET>"; admin đăng nhập cũng chạy được.
