@@ -16,7 +16,6 @@ export default function HomeShowroom({ data, img, image, locale }: { image?: Slo
     <section className="home-showroom" aria-labelledby="home-showroom-h">
       <div className="wrap home-showroom-in">
         <div className="home-showroom-copy">
-          <p className="kicker accent">{t.home.showroomKicker}</p>
           <h2 id="home-showroom-h" className="h2">{t.home.showroomTitle}</h2>
           <ul className="home-showroom-facts">
             <li><Icon name="pin" size={18} stroke={1.4} /> {site.address}</li>
