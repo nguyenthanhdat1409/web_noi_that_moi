@@ -26,6 +26,19 @@ beforeEach(() => {
 });
 
 describe('Phòng sản phẩm', () => {
+  it('xếp nhóm trước khi lấy trang tiếp theo và giữ lựa chọn giá của khách', async () => {
+    products = [1, 3, 2].map(id => ({ id, categories: [id === 3 ? 3 : 4] }));
+    const result = await searchProducts({
+      locale: 'vi', scope: 'phong-ngu', mode: 'only', pageSize: 1, filters: { ...EMPTY_FILTERS, page: 2 },
+    });
+    expect(result).toMatchObject({ page: 2, total: 3, hasMore: true });
+    expect(find).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: { and: [{ id: { in: [1] } }, { _status: { equals: 'published' } }] },
+    }));
+    await searchProducts({ locale: 'vi', scope: 'phong-ngu', filters: { ...EMPTY_FILTERS, sort: 'price-asc' } });
+    expect(find).toHaveBeenLastCalledWith(expect.objectContaining({ sort: expect.arrayContaining(['priceMin']) }));
+  });
+
   it('giữ các phòng hợp lệ qua URL, bỏ trùng và đếm chip', () => {
     const filters = parseFilters({ room: 'phong-ngu,x,phong-ngu,phong-lam-viec', cat: 'tu-ke' });
     expect(filters.rooms).toEqual(['phong-ngu', 'phong-lam-viec']);
