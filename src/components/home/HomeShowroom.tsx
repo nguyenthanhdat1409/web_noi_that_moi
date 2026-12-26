@@ -3,7 +3,6 @@
 import ImageSlot from '../ImageSlot';
 import type { SlotImage } from '@/lib/roomImages';
 import styles from './HomeShowroom.module.css';
-import BookingButton from '@/components/BookingButton';
 import Icon from '@/components/Icon';
 import OpenStatus from '@/components/OpenStatus';
 import type { SiteData } from '@/lib/cms';
@@ -24,12 +23,6 @@ export default function HomeShowroom({ data, img, image, locale }: { image?: Slo
             <li><Icon name="clock" size={18} stroke={1.4} /> {hoursText}</li>
           </ul>
           <OpenStatus hours={hours} className="home-showroom-status" />
-          <div className={`home-showroom-actions ${styles.actions}`}>
-            <BookingButton className="btn btn-primary">{t.header.bookVisit}</BookingButton>
-            <a href={site.directions} className="btn btn-ghost" target="_blank" rel="noopener noreferrer">
-              <Icon name="pin" size={18} stroke={1.4} /> {t.header.directions}
-            </a>
-          </div>
         </div>
         <div className={`home-showroom-img ${styles.image}`}>
           <ImageSlot src={image?.src || img} fallback={[image?.original, img]} fit="contain"
