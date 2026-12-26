@@ -5,7 +5,10 @@ import { visibleCollectionColumns } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
   it('hiển thị Decor trong menu Theo phòng và giữ đường dẫn cũ', () => {
-    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/phong-tho')?.title).toBe('Decor');
+    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/phong-tho')).toMatchObject({
+      title: 'Decor',
+      note: 'Đồ trang trí, Indoor, Outdoor',
+    });
   });
 
   it('thanh menu đúng 5 mục, chỉ Cảm hứng là link thẳng', () => {

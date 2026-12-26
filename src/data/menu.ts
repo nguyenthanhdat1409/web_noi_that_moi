@@ -104,7 +104,7 @@ export const ROOM_MENU = {
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards') },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
-    { slug: 'phong-tho', title: t('Decor', 'Altar room'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets') },
+    { slug: 'phong-tho', title: t('Decor', 'Altar room'), note: t('Đồ trang trí, Indoor, Outdoor', 'altars, altar cabinets') },
   ] as { slug: string; title: Text; note: Text }[],
 };
 
