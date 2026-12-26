@@ -15,3 +15,5 @@
   .hero:global(.hero) { height: clamp(510px, 70svh, 630px); }
   .hero :global(.hero-veil) { background: linear-gradient(0deg, #21150ee0, #24160f8a 42%, transparent 80%); }
 }
+
+.hero :global(.hero-copy) :global(.display) i { display: block; }

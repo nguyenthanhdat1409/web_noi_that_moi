@@ -19,7 +19,7 @@ it('renders the original hero copy and collection action', () => {
   expect(html).toContain('kicker-full');
   expect(html).toContain('lead-full');
   expect(html).toContain('<h1');
-  expect(html).not.toContain('hero-dot');
+  expect(html.match(/class="hero-dot[ "]/g)).toHaveLength(4);
 });
 it('shows a single new arrivals heading', () => {
   const data = { heading: 'Sản phẩm mới', items: [], viewAll: { label: 'Xem', href: '/san-pham' } };
