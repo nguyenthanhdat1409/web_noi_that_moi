@@ -5,8 +5,6 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_DEFAULT, type HeroData } from '@/data/home';
-import { withEm } from './Em';
-import BookingButton from './BookingButton';
 import ImageSlot from './ImageSlot';
 import { safeImageUrl } from '@/lib/roomImages';
 import styles from './HeroAnimated.module.css';
@@ -16,39 +14,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 const INTERVAL = 5000; // ms mỗi slide
 
-/** Mô tả rút gọn cho điện thoại (bug sheet STT 32): câu đầu, cắt trước dấu gạch "–" → "Gỗ trầm màu, tay nắm đồng, đường chạm mềm." */
-export function shortLead(text: string): string {
-  const first = text.split(/(?<=[.!?])\s+/)[0] ?? text;
-  const clause = first.split(/\s+[–—-]\s+/)[0].trim().replace(/[.,;:!?]+$/, '');
-  return clause ? `${clause}.` : text;
-}
-
-/**
- * Dòng nhỏ (kicker) trên điện thoại: chỉ giữ ý đầu + "từ <năm>" (bug sheet STT 44),
- * vd. "Nội thất gỗ · Phường An Khánh, TP.HCM từ 2020" → "Nội thất gỗ · Từ 2020".
- */
-export function shortKicker(text: string): string {
-  const parts = text.split('·').map((x) => x.trim()).filter(Boolean);
-  if (parts.length < 2) return text;
-  const year = text.match(/\b(từ|since)\s+(\d{4})\b/i);
-  if (!year) return parts[0];
-  const since = year[1].charAt(0).toUpperCase() + year[1].slice(1).toLowerCase();
-  return `${parts[0]} · ${since} ${year[2]}`;
-}
-
 export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData }) {
   const t = useT();
+  const collection = data.buttons.find(button => button.href?.includes('bo-suu-tap') || button.href?.includes('collections'));
   const valid = data.slides.filter(slide => safeImageUrl(slide?.src));
   const SLIDES = valid.length ? valid : [{ src: '/images/hero.webp', alt: '' }];
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const kickerRef = useRef<HTMLParagraphElement>(null);
-  const h1Ref = useRef<HTMLHeadingElement>(null);
-  const leadRef = useRef<HTMLParagraphElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
-  const picksRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
   const pausedRef = useRef(false);
@@ -121,9 +95,6 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.06 });
     });
 
-    // Chữ hero + 3 sản phẩm nổi bật hiện dần bằng CSS (globals.css: .hero-copy > *, .hero-picks .pick) – chạy ngay từ
-    // lần vẽ đầu, không chờ tải JS; trước đây chữ bị ẩn (opacity 0) tới khi GSAP chạy → chậm 1–3 giây trên điện thoại.
-
     // Parallax trên toàn bộ hero bg – chỉ máy tính / tablet (điện thoại: ảnh nằm trên khối chữ, không trượt).
     if (window.matchMedia('(min-width: 768px)').matches) gsap.to('.hero-slides', {
       yPercent: 16,
@@ -192,50 +163,15 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
         ))}
       </div>}
 
-      {/* Content */}
+      <h1 className="sr-only">{data.heading.replaceAll('*', '')}</h1>
       <div className="wrap hero-in">
         <div className="hero-copy">
-          <p ref={kickerRef} className="kicker">
-            <span className="kicker-full">{data.kicker}</span>
-            <span className="kicker-short">{shortKicker(data.kicker)}</span>
-          </p>
-          <h1 ref={h1Ref} className="display">
-            {withEm(data.heading)}
-          </h1>
-          <p ref={leadRef} className="lead">
-            <span className="lead-full">{data.subheading}</span>
-            <span className="lead-short">{shortLead(data.subheading)}</span>
-          </p>
-          <div ref={actionsRef} className="actions">
-            {data.buttons.map((b, i) =>
-              b.kind === 'booking' ? (
-                <BookingButton key={i} className={b.className}>{b.label}</BookingButton>
-              ) : b.external ? (
-                <a key={i} href={b.href} className={b.className} target="_blank" rel="noopener noreferrer">{b.label}</a>
-              ) : (
-                <Link key={i} href={b.href || '#'} className={b.className}>
-                  {b.label}
-                </Link>
-              ),
-            )}
+          <div className="actions">
+            <Link href="/bo-suu-tap" className="btn btn-primary btn-square">
+              {collection?.label || HERO_DEFAULT.buttons[0].label}
+            </Link>
           </div>
         </div>
-        {data.picks.length > 0 && (
-        <div ref={picksRef} className="hero-picks desk-only">
-          <p className="kicker small">{data.picksHeading}</p>
-          <div className="hero-picks-row">
-            {data.picks.map((p, i) => (
-              <Link key={`${p.code}-${i}`} href={p.href} className="pick">
-                <span className="pick-img">
-                  <ImageSlot src={p.img} alt={p.alt || p.name} sizes="56px" />
-                </span>
-                <span className="pick-name">{p.name}</span>
-                <span className="pick-meta">{p.price ? <b className="pick-price">{p.price}</b> : t.common.contactPrice}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-        )}
       </div>
     </section>
   );

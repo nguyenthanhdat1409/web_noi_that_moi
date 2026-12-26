@@ -177,7 +177,6 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
       <RevealSection>
         <div className="section-head split">
           <div>
-            <p className="kicker accent"><Tr k="home.newKicker" /></p>
             <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
           </div>
           <Link href={data.viewAll.href} className="link-more new-head-more">{data.viewAll.label}</Link>
@@ -201,10 +200,9 @@ export function RoomsGrid({ data, images = null }: { data: RoomsData; images?: R
     <section className="wrap section" id="chon-theo-phong">
       <RevealSection>
         <div className="section-head split">
-          <div>
-            {data.kicker && <p className="kicker accent">{data.kicker}</p>}
-            <RevealHeading as="h2" className="h2">{withEm(data.heading)}</RevealHeading>
-          </div>
+          <RevealHeading as="h2" className="h2">
+            {withEm(data.heading.replace(/^\s*chọn\s+theo\s+phòng\s*$/iu, 'Phòng'))}
+          </RevealHeading>
           {data.viewAll && <Link href={data.viewAll.href} className="link-more" {...(data.viewAll.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{data.viewAll.label}</Link>}
         </div>
       </RevealSection>
