@@ -2617,6 +2617,7 @@ html { background: var(--footer-bg); }
 .home-showroom-in { display: grid; grid-template-columns: minmax(0, 560fr) minmax(0, 656fr); column-gap: 64px; align-items: center; }
 .home-showroom-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .home-showroom-copy > * { margin: 0; }
+.home-showroom-copy .h2 { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
 .home-showroom-copy .kicker { font-size: 12px; letter-spacing: .1em; }
 .home-showroom-facts { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 16px; font-size: 15px; color: #4A3F35; }
 .home-showroom-facts li { display: flex; align-items: center; gap: 10px; }

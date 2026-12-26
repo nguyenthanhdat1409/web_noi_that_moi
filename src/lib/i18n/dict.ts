@@ -269,7 +269,7 @@ const vi = {
     railPos: (n: number, total: number) => `${n} trên ${total}`,
     railPrev: 'Sản phẩm trước',
     showroomKicker: 'Showroom',
-    showroomTitle: 'Ghé showroom 67 Xuân Thuỷ',
+    showroomTitle: "Showroom Linh's Furniture",
     showroomImgAlt: "Không gian showroom Linh's Furniture tại 67 Xuân Thuỷ",
     faqKicker: 'Hỏi đáp',
     faqTitle: 'Câu hỏi thường gặp',
