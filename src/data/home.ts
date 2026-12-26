@@ -131,16 +131,15 @@ export const HERO_DEFAULT: HeroData = {
   kicker: 'Nội thất gỗ Đông Dương · An Khánh, TP.HCM',
   heading: 'Nội thất gỗ mang *hồn Đông Dương*',
   subheading: 'Gỗ trầm màu, tay nắm đồng, đường chạm mềm – làm ra để sống cùng bạn nhiều năm. Showroom tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
-  // Four fallback backgrounds when CMS images are missing.
+  // 3 slide placeholder – CMS có ảnh nền/slide sẽ thay thế
   slides: [
-    { src: '/images/hero.webp', alt: 'Showroom Linh’s Furniture' },
-    { src: '/images/cafe727.webp', alt: 'Không gian phòng khách' },
-    { src: '/images/bed.webp', alt: 'Phòng ngủ gỗ tự nhiên' },
-    { src: '/images/ban851.webp', alt: 'Bộ bàn ăn gỗ tự nhiên' },
+    { src: '', alt: 'Ảnh 1 – Không gian phòng khách nội thất gỗ Đông Dương' },
+    { src: '', alt: 'Ảnh 2 – Phòng ngủ gỗ tự nhiên tại showroom An Khánh' },
+    { src: '', alt: 'Ảnh 3 – Bộ bàn ăn gỗ tự nhiên Linh\'s Furniture' },
   ],
   buttons: [
     // Chỉ 1 nút (bug sheet STT 57).
-    { kind: 'link', label: 'Khám phá bộ sưu tập', href: '/bo-suu-tap', className: 'btn btn-primary btn-square' },
+    { kind: 'link', label: 'Khám phá bộ sưu tập', href: '#bo-suu-tap', className: 'btn btn-primary btn-square' },
   ],
   picksHeading: 'Sản phẩm nổi bật',
   picks: HERO_PICKS,

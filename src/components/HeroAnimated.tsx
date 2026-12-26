@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HERO_DEFAULT, type HeroData } from '@/data/home';
 import { withEm } from './Em';
+import BookingButton from './BookingButton';
 import ImageSlot from './ImageSlot';
 import { safeImageUrl } from '@/lib/roomImages';
 import styles from './HeroAnimated.module.css';
@@ -37,20 +38,19 @@ export function shortKicker(text: string): string {
 
 export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData }) {
   const t = useT();
-  // Ưu tiên ảnh CMS, bổ sung ảnh từ bộ gốc nếu thiếu (STT 131).
-  const SLIDES: HeroData['slides'] = [];
-  for (const slide of [...data.slides, ...HERO_DEFAULT.slides]) {
-    const src = safeImageUrl(slide?.src);
-    if (src && !SLIDES.some(item => item.src === src)) SLIDES.push({ ...slide, src });
-    if (SLIDES.length === 4) break;
-  }
+  const valid = data.slides.filter(slide => safeImageUrl(slide?.src));
+  const SLIDES = valid.length ? valid : [{ src: '/images/hero.webp', alt: '' }];
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const kickerRef = useRef<HTMLParagraphElement>(null);
+  const h1Ref = useRef<HTMLHeadingElement>(null);
+  const leadRef = useRef<HTMLParagraphElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const picksRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
-  // Không tự chuyển slide: khi bật "giảm chuyển động" / tiết kiệm dữ liệu.
+  // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
   const pausedRef = useRef(false);
   const touchX = useRef<number | null>(null);
   // Ảnh slide 2..n chỉ tải sau khi trang tải xong (rảnh) → ảnh đầu (LCP) không phải chia băng thông.
@@ -94,12 +94,12 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
     if (prev !== current && prevEl && curEl) {
       SLIDES.forEach((_, i) => {
         const el = slidesRef.current[i];
-        if (el && i !== prev && i !== current) gsap.set(el, { opacity: 0, overwrite: true });
+        if (el && i !== prev && i !== current) gsap.set(el, { opacity: 0 });
       });
-      gsap.to(prevEl, { overwrite: true, opacity: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' });
+      gsap.to(prevEl, { opacity: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' });
       gsap.fromTo(curEl,
         { opacity: 0, scale: 1.06 },
-        { overwrite: true, opacity: 1, scale: 1, duration: 1.4, ease: 'power2.inOut' }
+        { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.inOut' }
       );
     }
 
@@ -108,7 +108,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
-  // Khởi tạo trình chiếu
+  // Text intro animation khi load trang
   useEffect(() => {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || saveData) {
@@ -120,6 +120,9 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       const el = slidesRef.current[i];
       if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.06 });
     });
+
+    // Chữ hero + 3 sản phẩm nổi bật hiện dần bằng CSS (globals.css: .hero-copy > *, .hero-picks .pick) – chạy ngay từ
+    // lần vẽ đầu, không chờ tải JS; trước đây chữ bị ẩn (opacity 0) tới khi GSAP chạy → chậm 1–3 giây trên điện thoại.
 
     // Parallax trên toàn bộ hero bg – chỉ máy tính / tablet (điện thoại: ảnh nằm trên khối chữ, không trượt).
     if (window.matchMedia('(min-width: 768px)').matches) gsap.to('.hero-slides', {
@@ -138,16 +141,17 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   }, []);
 
   const handleDot = (i: number) => {
-    if (i === current) startTimer();
-    else setCurrent(i);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setCurrent(i);
   };
 
+  // Vuốt ngang trên ảnh để đổi slide (điện thoại); chạm vào là dừng tự chuyển.
   const onTouchStart = (e: TouchEvent) => {
+    pausedRef.current = true;
     if (timerRef.current) clearTimeout(timerRef.current);
     touchX.current = e.touches[0]?.clientX ?? null;
   };
   const onTouchEnd = (e: TouchEvent) => {
-    startTimer();
     const x0 = touchX.current;
     touchX.current = null;
     const x1 = e.changedTouches[0]?.clientX;
@@ -158,7 +162,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
   return (
     <section ref={heroRef} className={`hero ${styles.hero}`}>
       {/* Slideshow background */}
-      <div className="hero-slides" aria-hidden="true" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={startTimer}>
+      <div className="hero-slides" aria-hidden="true" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {SLIDES.map((slide, i) => (
           <div
             key={i}
@@ -166,7 +170,7 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
             className="hero-slide"
           >
             {(i === 0 || restReady || i === current) && (
-              <ImageSlot src={slide.src} fallback={[HERO_DEFAULT.slides[i].src, '/images/hero.webp']} alt={slide.alt}
+              <ImageSlot src={slide.src} fallback={['/images/hero.webp']} alt={slide.alt}
                 priority={i === 0} sizes="100vw" className="hero-img" />
             )}
           </div>
@@ -191,24 +195,47 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       {/* Content */}
       <div className="wrap hero-in">
         <div className="hero-copy">
-          <p className="kicker">
+          <p ref={kickerRef} className="kicker">
             <span className="kicker-full">{data.kicker}</span>
             <span className="kicker-short">{shortKicker(data.kicker)}</span>
           </p>
-          <h1 className="display">
+          <h1 ref={h1Ref} className="display">
             {withEm(data.heading)}
           </h1>
-          <p className="lead">
+          <p ref={leadRef} className="lead">
             <span className="lead-full">{data.subheading}</span>
             <span className="lead-short">{shortLead(data.subheading)}</span>
           </p>
           <div ref={actionsRef} className="actions">
-            {[data.buttons.find(b => b.href?.includes('bo-suu-tap') || b.href?.includes('collections')) ?? HERO_DEFAULT.buttons[0]].map(b => (
-              <Link key={b.label} href="/bo-suu-tap" className={b.className}>{b.label}</Link>
+            {data.buttons.map((b, i) =>
+              b.kind === 'booking' ? (
+                <BookingButton key={i} className={b.className}>{b.label}</BookingButton>
+              ) : b.external ? (
+                <a key={i} href={b.href} className={b.className} target="_blank" rel="noopener noreferrer">{b.label}</a>
+              ) : (
+                <Link key={i} href={b.href || '#'} className={b.className}>
+                  {b.label}
+                </Link>
+              ),
+            )}
+          </div>
+        </div>
+        {data.picks.length > 0 && (
+        <div ref={picksRef} className="hero-picks desk-only">
+          <p className="kicker small">{data.picksHeading}</p>
+          <div className="hero-picks-row">
+            {data.picks.map((p, i) => (
+              <Link key={`${p.code}-${i}`} href={p.href} className="pick">
+                <span className="pick-img">
+                  <ImageSlot src={p.img} alt={p.alt || p.name} sizes="56px" />
+                </span>
+                <span className="pick-name">{p.name}</span>
+                <span className="pick-meta">{p.price ? <b className="pick-price">{p.price}</b> : t.common.contactPrice}</span>
+              </Link>
             ))}
           </div>
         </div>
-
+        )}
       </div>
     </section>
   );

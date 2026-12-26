@@ -475,8 +475,6 @@ export interface Category {
   createdAt: string;
 }
 /**
- * The /bo-suu-tap page lists only Published collections with "Show on Collections page" on. Each collection can pick "Child collections" (like posts: title, image, content, products) – create a child as a normal collection, publish it, then select it on the parent.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-collections".
  */
@@ -504,21 +502,7 @@ export interface ProductCollection {
     [k: string]: unknown;
   } | null;
   coverImage?: (number | null) | Media;
-  /**
-   * Drag to set the display order.
-   */
   products?: (number | Product)[] | null;
-  /**
-   * Shown under this collection page like posts (cover, title, description, products). Only Published children appear. Drag to reorder.
-   */
-  children?: (number | ProductCollection)[] | null;
-  /**
-   * Turn on to list on /bo-suu-tap. Child collections usually stay off (shown only inside their parent).
-   */
-  showOnIndex?: boolean | null;
-  /**
-   * Listed first on /bo-suu-tap.
-   */
   featured?: boolean | null;
   seo?: {
     title?: string | null;
@@ -1589,8 +1573,6 @@ export interface ProductCollectionsSelect<T extends boolean = true> {
   description?: T;
   coverImage?: T;
   products?: T;
-  children?: T;
-  showOnIndex?: T;
   featured?: T;
   seo?:
     | T
