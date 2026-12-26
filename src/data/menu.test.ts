@@ -9,14 +9,9 @@ describe('cấu hình menu header', () => {
     expect(MENU_BAR.filter((b) => !b.panel).map((b) => b.href)).toEqual(['/cam-hung']);
   });
 
-  it('menu Sản phẩm: 5 cột, mọi link /danh-muc/<slug> là danh mục có thật (đúng cột cha)', () => {
-    expect(PRODUCT_MENU.columns).toHaveLength(5);
+  it('menu Sản phẩm: 6 cột, mọi link /danh-muc/<slug> là danh mục có thật (đúng cột cha)', () => {
+    expect(PRODUCT_MENU.columns).toHaveLength(6);
     for (const col of PRODUCT_MENU.columns) {
-      if (col.key === 'decor') {
-        expect(col.href).toBe('/phong-tho');
-        expect(col.items.map(i => i.href)).toEqual(['ban-tho', 'tu-son-mau', 'den-gom', 'den', 'tuong-go', 'vuon-tuong', 'guong', 'kinh', 'gom-su', 'don-ghe-bang', 'tranh'].map(slug => (slug === 'tu-son-mau' ? '/bo-suu-tap/' : '/danh-muc/') + slug));
-        continue;
-      }
       const group = PRODUCT_GROUPS.find((g) => `/danh-muc/${g.slug}` === col.href);
       expect(group, col.key).toBeDefined();
       for (const it of col.items.filter((i) => i.href.startsWith('/danh-muc/'))) {
@@ -69,7 +64,7 @@ describe('visibleCollectionColumns (ẩn mục < 3 sản phẩm)', () => {
 describe('footerColumns (footer 4 cột)', () => {
   it('cột Sản phẩm + Hỗ trợ khách hàng, không lặp "Về Linh\'s", Liên hệ cuối', () => {
     const [products, support] = footerColumns('vi');
-    expect(products.links.map((l) => l.label)).toEqual(['Tất cả sản phẩm', 'Sofa & ghế', 'Bàn', 'Giường & tủ đầu giường', 'Tủ & kệ', 'Decord']);
+    expect(products.links.map((l) => l.label)).toEqual(['Tất cả sản phẩm', 'Sofa & ghế', 'Bàn', 'Giường & tủ đầu giường', 'Tủ & kệ', 'Bàn thờ', 'Đèn & trang trí']);
     expect(support.title).toBe('Hỗ trợ khách hàng');
     expect(support.links.map((l) => l.label)).toEqual(['Giao hàng & lắp đặt', 'Thanh toán', 'Đổi trả', 'Bảo hành', 'Liên hệ']);
     expect(footerColumns('en')[1].title).toBe('Customer support');

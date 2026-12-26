@@ -3,6 +3,7 @@
 import ImageSlot from '../ImageSlot';
 import type { SlotImage } from '@/lib/roomImages';
 import styles from './HomeShowroom.module.css';
+import BookingButton from '@/components/BookingButton';
 import Icon from '@/components/Icon';
 import OpenStatus from '@/components/OpenStatus';
 import type { SiteData } from '@/lib/cms';
@@ -16,6 +17,7 @@ export default function HomeShowroom({ data, img, image, locale }: { image?: Slo
     <section className="home-showroom" aria-labelledby="home-showroom-h">
       <div className="wrap home-showroom-in">
         <div className="home-showroom-copy">
+          <p className="kicker accent">{t.home.showroomKicker}</p>
           <h2 id="home-showroom-h" className="h2">{t.home.showroomTitle}</h2>
           <ul className="home-showroom-facts">
             <li><Icon name="pin" size={18} stroke={1.4} /> {site.address}</li>
@@ -23,13 +25,14 @@ export default function HomeShowroom({ data, img, image, locale }: { image?: Slo
           </ul>
           <OpenStatus hours={hours} className="home-showroom-status" />
           <div className={`home-showroom-actions ${styles.actions}`}>
+            <BookingButton className="btn btn-primary">{t.header.bookVisit}</BookingButton>
             <a href={site.directions} className="btn btn-ghost" target="_blank" rel="noopener noreferrer">
               <Icon name="pin" size={18} stroke={1.4} /> {t.header.directions}
             </a>
           </div>
         </div>
         <div className={`home-showroom-img ${styles.image}`}>
-          <ImageSlot src={image?.src || img} fallback={[image?.original, img]} fit="cover"
+          <ImageSlot src={image?.src || img} fallback={[image?.original, img]} fit="contain"
             alt={image?.alt || t.home.showroomImgAlt} sizes="(max-width: 767px) 100vw, 50vw" />
         </div>
       </div>

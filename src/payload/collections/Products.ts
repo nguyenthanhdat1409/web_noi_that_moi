@@ -237,7 +237,7 @@ export const Products: CollectionConfig = {
                 { value: 'phong-an', label: { vi: 'Phòng ăn', en: 'Dining room' } },
                 { value: 'phong-ngu', label: { vi: 'Phòng ngủ', en: 'Bedroom' } },
                 { value: 'phong-lam-viec', label: { vi: 'Phòng làm việc', en: 'Home office' } },
-                { value: 'phong-tho', label: { vi: 'Decord', en: 'Worship room' } },
+                { value: 'phong-tho', label: { vi: 'Phòng thờ', en: 'Worship room' } },
               ],
             },
             {

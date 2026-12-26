@@ -24,7 +24,7 @@
   .cover[data-mobile-split="true"]::after { top: 90vw; }
 }
 .grid .tile:global(.room-tile) { aspect-ratio: 4 / 3; border-radius: 14px; }
-.grid .tile::after { display: none; }
+.grid .tile::after { background: linear-gradient(to top, rgba(24,15,9,.76), rgba(24,15,9,.22) 43%, transparent 72%); }
 .grid .tile:is(:hover, :focus-visible) img { transform: scale(1.02); }
 .grid .tile :global(.room-tile-note) { opacity: 1; display: block; }
 @media (max-width: 900px) {
