@@ -2625,16 +2625,12 @@ html { background: var(--footer-bg); }
 .home-showroom-status { font-size: 14px; color: #2F6B3A; }
 .home-showroom-status.is-closed { color: var(--terra); }
 .home-showroom-status.is-open .status-dot { background: #3E8E4B; }
-.home-showroom-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.home-showroom-actions .btn-ghost { display: inline-flex; align-items: center; gap: 8px; }
 .home-showroom-img { position: relative; aspect-ratio: 656 / 400; border-radius: 14px; overflow: hidden; background: #E3D7C5; }
 .home-showroom-img img { object-fit: cover; }
 @media (max-width: 1023px) {
   .home-showroom { padding: 40px 0; margin-top: 40px; }
   .home-showroom-in { grid-template-columns: 1fr; row-gap: 20px; }
   .home-showroom-img { order: -1; aspect-ratio: 358 / 240; }
-  .home-showroom-actions { width: 100%; flex-direction: column; align-items: stretch; }
-  .home-showroom-actions .btn { width: 100%; justify-content: center; }
 }
 /* Câu hỏi thường gặp: danh sách rộng 880px, gạch ngăn #E7DED0, câu hỏi 17px (điện thoại 15px), dấu + / – bên phải. */
 .home-faq-list { max-width: 880px; border-bottom: 1px solid #E7DED0; }
