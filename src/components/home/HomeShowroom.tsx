@@ -24,7 +24,7 @@ export default function HomeShowroom({ data, img, image, locale }: { image?: Slo
           <OpenStatus hours={hours} className="home-showroom-status" />
         </div>
         <div className={`home-showroom-img ${styles.image}`}>
-          <ImageSlot src={image?.src || img} fallback={[image?.original, img]} fit="contain"
+          <ImageSlot src={image?.src || img} fallback={[image?.original, img]} fit="cover"
             alt={image?.alt || t.home.showroomImgAlt} sizes="(max-width: 767px) 100vw, 50vw" />
         </div>
       </div>
