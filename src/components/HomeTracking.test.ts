@@ -13,10 +13,13 @@ vi.mock('./AnimatedSection', () => ({ RevealSection: 'div', RevealHeading: 'h2' 
 vi.mock('./ImageSlot', () => ({ default: ({ fit }: { fit: string }) => h('img', { 'data-fit': fit }) }));
 vi.stubGlobal('React', React);
 
-it('keeps only the collection action over the hero', () => {
+it('renders the original hero copy and collection action', () => {
   const html = render(h(Hero, { data: HERO_DEFAULT }));
   expect(html).toContain('Khám phá bộ sưu tập');
-  expect(html).not.toMatch(/hero-picks|kicker-full|lead-full/);
+  expect(html).toContain('kicker-full');
+  expect(html).toContain('lead-full');
+  expect(html).toContain('<h1');
+  expect(html).not.toContain('hero-dot');
 });
 it('shows a single new arrivals heading', () => {
   const data = { heading: 'Sản phẩm mới', items: [], viewAll: { label: 'Xem', href: '/san-pham' } };
