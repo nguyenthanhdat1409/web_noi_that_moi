@@ -4,6 +4,10 @@ import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, stat
 import { visibleCollectionColumns } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
+  it('hiển thị Decor trong menu Theo phòng và giữ đường dẫn cũ', () => {
+    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/phong-tho')?.title).toBe('Decor');
+  });
+
   it('thanh menu đúng 5 mục, chỉ Cảm hứng là link thẳng', () => {
     expect(MENU_BAR.map((b) => b.label.vi)).toEqual(['Sản phẩm', 'Theo phòng', 'Bộ sưu tập', 'Cảm hứng', 'Về chúng tôi']);
     expect(MENU_BAR.filter((b) => !b.panel).map((b) => b.href)).toEqual(['/cam-hung']);
