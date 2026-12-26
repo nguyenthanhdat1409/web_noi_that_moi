@@ -31,7 +31,6 @@ import {
 } from './AnimatedSection';
 import SpacesCarousel from './SpacesCarousel';
 import NewArrivalsRail from './NewArrivalsRail';
-import Icon from './Icon';
 
 // Hero được tách ra HeroAnimated (client component)
 // File này export các section còn lại
@@ -210,15 +209,10 @@ export function RoomsGrid({ data, images = null }: { data: RoomsData; images?: R
         {rooms.map((r, i) => {
           const { tile } = roomImagesFor(images, r.href, { url: r.img });
           return (
-            <Link key={r.href} href={r.href} className={`room-tile ${roomStyles.tile}${spans[i] === 3 ? ' room-tile-lg' : ''}`} style={{ '--span': spans[i] } as React.CSSProperties}>
+            <Link key={r.href} href={r.href} aria-label={r.title} className={`room-tile ${roomStyles.tile}${spans[i] === 3 ? ' room-tile-lg' : ''}`} style={{ '--span': spans[i] } as React.CSSProperties}>
               <span className="room-tile-img">
                 <ImageSlot src={tile?.src} fallback={[tile?.original]} alt="" position={tile?.position}
                   fit={tile?.portrait ? 'contain' : 'cover'} sizes={`(max-width: 767px) 100vw, ${spans[i] === 3 ? 50 : 33}vw`} />
-              </span>
-              <span className="room-tile-text">
-                <span className="room-tile-name">{r.title}</span>
-                {r.note && <span className="room-tile-note">{r.note}</span>}
-                <span className="room-tile-cta"><Tr k="home.view" /> {r.title.toLocaleLowerCase()} <Icon name="right" size={14} stroke={1.8} /></span>
               </span>
             </Link>
           );
