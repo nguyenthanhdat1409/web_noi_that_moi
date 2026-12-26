@@ -44,6 +44,6 @@ export const RoomImages: GlobalConfig = {
     room('phongNgu', 'Phòng ngủ', 'Bedroom'),
     room('phongAn', 'Phòng ăn', 'Dining room'),
     room('phongLamViec', 'Phòng làm việc', 'Home office'),
-    room('phongTho', 'Phòng thờ', 'Altar room'),
+    room('phongTho', 'Decord', 'Decor'),
   ],
 };

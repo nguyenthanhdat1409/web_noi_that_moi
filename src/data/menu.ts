@@ -68,16 +68,18 @@ export const PRODUCT_MENU = {
       ],
     },
     {
-      key: 'ban-tho', title: t('Bàn thờ', 'Altars'), href: '/danh-muc/ban-tho',
-      items: [cat('ban-tho-dung', 'Bàn thờ đứng', 'Standing altars'), cat('tu-tho', 'Tủ thờ', 'Altar cabinets')],
-    },
-    {
-      key: 'den-trang-tri', title: t('Đèn & trang trí', 'Lighting & decor'), href: '/danh-muc/den-trang-tri',
+      key: 'decor', title: t('Decord', 'Decor'), href: '/phong-tho',
       items: [
-        cat('den', 'Đèn', 'Lamps'), // gộp "Đèn gốm" + "Đèn" (link /phu-kien/den-gom cũ → /danh-muc/den)
-        cat('tuong-go', 'Tượng gỗ', 'Wood sculptures'),
+        cat('ban-tho', 'Bàn thờ', 'Altars'),
+        { label: t('Tủ sơn màu', 'Painted cabinets'), href: '/bo-suu-tap/tu-son-mau' },
+        cat('den-gom', 'Đèn gốm', 'Ceramic lamps'),
+        cat('den', 'Ánh sáng', 'Lamps'), // gộp "Đèn gốm" + "Đèn" (link /phu-kien/den-gom cũ → /danh-muc/den)
+        cat('tuong-go', 'Phật gỗ', 'Wood sculptures'),
+        cat('vuon-tuong', 'Vườn tường', 'Vertical gardens'),
         cat('guong', 'Gương', 'Mirrors'),
+        cat('kinh', 'Kính', 'Glass'),
         cat('gom-su', 'Gốm sứ', 'Ceramics'),
+        cat('don-ghe-bang', 'Ghế đẩu - Ghế dài', 'Stools and benches'),
         cat('tranh', 'Tranh trang trí', 'Wall art'),
       ],
     },
@@ -104,7 +106,7 @@ export const ROOM_MENU = {
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards') },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
-    { slug: 'phong-tho', title: t('Phòng thờ', 'Altar room'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets') },
+    { slug: 'phong-tho', title: t('Decord', 'Decor'), note: t('bàn thờ, tủ thờ', 'altars, altar cabinets') },
   ] as { slug: string; title: Text; note: Text }[],
 };
 
