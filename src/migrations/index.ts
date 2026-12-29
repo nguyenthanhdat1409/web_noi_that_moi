@@ -25,6 +25,7 @@ import * as migration_20261223_032208_shipping_warranty from './20261223_032208_
 import * as migration_20261226_143000_product_import_jobs from './20261226_143000_product_import_jobs';
 import * as migration_20261229_014725_sheet_142_151 from './20261229_014725_sheet_142_151';
 import * as migration_20261229_081500_tu_tivi from './20261229_081500_tu_tivi';
+import * as migration_20261229_100000_tu_tivi_nhom_tu from './20261229_100000_tu_tivi_nhom_tu';
 
 export const migrations = [
   {
@@ -161,5 +162,10 @@ export const migrations = [
     up: migration_20261229_081500_tu_tivi.up,
     down: migration_20261229_081500_tu_tivi.down,
     name: '20261229_081500_tu_tivi',
+  },
+  {
+    up: migration_20261229_100000_tu_tivi_nhom_tu.up,
+    down: migration_20261229_100000_tu_tivi_nhom_tu.down,
+    name: '20261229_100000_tu_tivi_nhom_tu',
   },
 ];
