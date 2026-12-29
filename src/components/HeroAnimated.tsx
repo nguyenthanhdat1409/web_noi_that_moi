@@ -16,7 +16,8 @@ const INTERVAL = 5000; // ms mỗi slide
 
 export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData }) {
   const t = useT();
-  const collection = data.buttons.find(button => button.href?.includes('bo-suu-tap') || button.href?.includes('collections'));
+  // Nút duy nhất trên banner: nút link đầu tiên admin đặt ở Trang chủ → Hero.
+  const cta = data.buttons.find((button) => button.kind === 'link' && button.href) ?? HERO_DEFAULT.buttons[0];
   const valid = data.slides.filter(slide => safeImageUrl(slide?.src));
   const SLIDES = valid.length ? valid : [{ src: '/images/hero.webp', alt: '' }];
   const [current, setCurrent] = useState(0);
@@ -167,8 +168,8 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       <div className="wrap hero-in">
         <div className="hero-copy">
           <div className="actions">
-            <Link href="/bo-suu-tap" className="btn btn-primary btn-square">
-              {collection?.label || HERO_DEFAULT.buttons[0].label}
+            <Link href={cta.href!} className="btn btn-primary btn-square">
+              {cta.label}
             </Link>
           </div>
         </div>

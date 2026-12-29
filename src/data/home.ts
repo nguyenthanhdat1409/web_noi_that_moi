@@ -139,7 +139,7 @@ export const HERO_DEFAULT: HeroData = {
   ],
   buttons: [
     // Chỉ 1 nút (bug sheet STT 57).
-    { kind: 'link', label: 'Khám phá bộ sưu tập', href: '#bo-suu-tap', className: 'btn btn-primary btn-square' },
+    { kind: 'link', label: 'Khám phá sản phẩm', href: '/san-pham', className: 'btn btn-primary btn-square' },
   ],
   picksHeading: 'Sản phẩm nổi bật',
   picks: HERO_PICKS,
