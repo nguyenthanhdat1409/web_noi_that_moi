@@ -119,7 +119,6 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
                     {b.key === 'products' && (
                       <>
                         <AllRow l={M.products.all} onClick={go} />
-                        <AllRow l={M.products.fresh} onClick={go} />
                         {M.products.columns.map((g) => {
                           const gid = `mnav-g-${g.key}`;
                           const gOpen = group === g.key;

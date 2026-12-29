@@ -212,10 +212,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
 
         <div {...megaProps('products')}>
           <div className="wrap mega-in">
-            <div className="mega-alls">
-              <AllLink l={M.products.all} onClick={hidePanel} />
-              <AllLink l={M.products.fresh} onClick={hidePanel} />
-            </div>
+            <AllLink l={M.products.all} onClick={hidePanel} />
             <div className="mega-grid mega-products" style={{ '--cols': Math.max(productColumns.length, 1) } as React.CSSProperties}>
               {productColumns.map((group) => (
                 <div key={group[0].key} className="mega-stack">

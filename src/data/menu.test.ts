@@ -11,8 +11,9 @@ describe('cấu hình menu header', () => {
     });
   });
 
-  it('thanh menu 4 mục, Cảm hứng đang ẩn (STT 146, 148)', () => {
-    expect(staticMenu().bar.map((b) => b.label)).toEqual(['Sản phẩm', 'Phòng', 'Bộ sưu tập', 'Về chúng tôi']);
+  it('thanh menu 5 mục, Sản phẩm mới đứng đầu, Cảm hứng đang ẩn (STT 146, 148)', () => {
+    expect(staticMenu().bar.map((b) => b.label)).toEqual(['Sản phẩm mới', 'Sản phẩm', 'Phòng', 'Bộ sưu tập', 'Về chúng tôi']);
+    expect(staticMenu().bar[0]).toEqual({ key: 'new', label: 'Sản phẩm mới', href: '/san-pham?avail=new', panel: false });
     expect(MENU_BAR.filter((b) => b.hidden).map((b) => b.href)).toEqual(['/cam-hung']);
   });
 
@@ -27,9 +28,7 @@ describe('cấu hình menu header', () => {
     }
   });
 
-  it('"Sản phẩm mới" nằm cạnh "Tất cả sản phẩm", mở danh sách hàng mới', () => {
-    expect(staticMenu('vi').products.fresh).toEqual({ label: 'Sản phẩm mới', href: '/san-pham?avail=new' });
-    expect(staticMenu('en').products.fresh.label).toBe('New products');
+  it('lối tắt cuối menu Sản phẩm', () => {
     expect(staticMenu('vi').products.shortcuts.map((l) => l.label)).toEqual(['Có sẵn tại showroom', 'Nhận đặt làm', 'Bán chạy', 'Giảm giá']);
   });
 
@@ -71,7 +70,7 @@ describe('cấu hình menu header', () => {
 
   it('tiếng Anh có đủ nhãn', () => {
     const en = staticMenu('en');
-    expect(en.bar[0].label).toBe('Products');
+    expect(en.bar.slice(0, 2).map((b) => b.label)).toEqual(['New products', 'Products']);
     expect(en.products.columns.flatMap((c) => c.items).every((i) => i.label && !/[ăâđêôơư]/i.test(i.label))).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 // CẤU HÌNH MENU HEADER – nguồn duy nhất cho thanh thông tin + các mục menu (máy tính & điện thoại).
-//   Sản phẩm ▾ · Phòng ▾ · Bộ sưu tập ▾ · Về chúng tôi ▾ (Cảm hứng: đang ẩn, STT 146)
+//   Sản phẩm mới · Sản phẩm ▾ · Phòng ▾ · Bộ sưu tập ▾ · Về chúng tôi ▾ (Cảm hứng: đang ẩn, STT 146)
 // Sửa chữ / link / thứ tự menu: chỉ sửa file này. Phần lấy từ CMS lúc chạy:
 //   - ảnh phòng: admin đặt trong CMS (Cấu hình web → "Ảnh loại phòng"), trống → ô trống;
 //   - đếm sản phẩm để ẩn danh mục / bộ sưu tập trống (src/lib/menu.ts);
@@ -16,7 +16,9 @@ const cat = (slug: string, vi: string, en: string): MenuLinkDef => ({ label: t(v
 export const TOPBAR = { text: t('Miễn phí giao và lắp đặt từ 1 triệu tại Quận 1–12 và Bình Thạnh', 'Free delivery and assembly from VND 1 million in Districts 1–12 and Binh Thanh') };
 
 /** Thanh menu chính. `panel` = mục có menu xổ ra; không có = link thẳng. */
-export const MENU_BAR: { key: 'products' | 'rooms' | 'collections' | 'inspiration' | 'about'; label: Text; href: string; panel: boolean; hidden?: boolean }[] = [
+export const MENU_BAR: { key: 'new' | 'products' | 'rooms' | 'collections' | 'inspiration' | 'about'; label: Text; href: string; panel: boolean; hidden?: boolean }[] = [
+  // Chỉ sản phẩm có nhãn "Mới về", cùng trang với khối "Sản phẩm mới" ở trang chủ.
+  { key: 'new', label: t('Sản phẩm mới', 'New products'), href: '/san-pham?avail=new', panel: false },
   { key: 'products', label: t('Sản phẩm', 'Products'), href: '/san-pham', panel: true },
   { key: 'rooms', label: t('Phòng', 'Rooms'), href: '/san-pham', panel: true },
   { key: 'collections', label: t('Bộ sưu tập', 'Collections'), href: '/bo-suu-tap', panel: true },
@@ -27,8 +29,6 @@ export const MENU_BAR: { key: 'products' | 'rooms' | 'collections' | 'inspiratio
 /** 1. SẢN PHẨM – theo loại, chỉ chữ. Tiêu đề cột bấm được (trang danh mục gốc). */
 export const PRODUCT_MENU = {
   all: { label: t('Tất cả sản phẩm', 'All products'), href: '/san-pham' } as MenuLinkDef,
-  /** Ngay dưới "Tất cả sản phẩm": chỉ sản phẩm có nhãn "Mới về", cùng trang với khối "Sản phẩm mới" ở trang chủ. */
-  fresh: { label: t('Sản phẩm mới', 'New products'), href: '/san-pham?avail=new' } as MenuLinkDef,
   columns: [
     {
       key: 'sofa', title: t('Sofa', 'Sofas'), href: '/danh-muc/sofa',
@@ -98,7 +98,7 @@ export const PRODUCT_MENU = {
     // Tình trạng hàng: chuyển từ menu Bộ sưu tập sang (lọc đúng nhãn trên thẻ sản phẩm).
     { label: t('Có sẵn tại showroom', 'In stock at showroom'), href: '/san-pham?avail=in-stock' },
     { label: t('Nhận đặt làm', 'Made to order'), href: '/san-pham?avail=made-to-order' },
-    { label: t('Hàng mới', 'New arrivals'), href: '/san-pham?sort=newest', hidden: true }, // đã có "Sản phẩm mới" ở đầu menu
+    { label: t('Hàng mới', 'New arrivals'), href: '/san-pham?sort=newest', hidden: true }, // đã có mục "Sản phẩm mới" trên thanh menu
     { label: t('Bán chạy', 'Best sellers'), href: '/san-pham?sort=popular' },
     { label: t('Giảm giá', 'On sale'), href: '/san-pham?sort=sale' },
   ] as MenuLinkDef[],
@@ -213,7 +213,7 @@ export function footerColumns(locale: 'vi' | 'en' = 'vi'): { title: string; aria
   const ordered = [...support.filter((i) => i.href !== '/lien-he'), ...support.filter((i) => i.href === '/lien-he')];
   return [
     {
-      title: L(MENU_BAR[0].label),
+      title: L(MENU_BAR.find((b) => b.key === 'products')!.label),
       links: [{ label: L(PRODUCT_MENU.all.label), href: PRODUCT_MENU.all.href }, ...products.map((c) => ({ label: L(c.title), href: c.href! }))],
     },
     {
@@ -232,7 +232,7 @@ export type MenuFeature = { kicker: string; title: string; href: string; img: st
 export type HeaderMenu = {
   topbar: string;
   bar: { key: string; label: string; href: string; panel: boolean }[];
-  products: { all: MenuLink; fresh: MenuLink; columns: MenuColumn[]; shortcuts: MenuLink[] };
+  products: { all: MenuLink; columns: MenuColumn[]; shortcuts: MenuLink[] };
   rooms: { all: MenuLink; rooms: RoomCard[] };
   collections: { all: MenuLink; columns: MenuColumn[]; feature: MenuFeature };
   about: {
@@ -271,7 +271,6 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
     bar: MENU_BAR.filter((b) => !b.hidden).map((b) => ({ key: b.key, label: pick(b.label, locale), href: b.href, panel: b.panel })),
     products: {
       all: link(PRODUCT_MENU.all, locale),
-      fresh: link(PRODUCT_MENU.fresh, locale),
       columns: PRODUCT_MENU.columns.filter((c) => !c.hidden).map((c) => column(c, locale)),
       shortcuts: PRODUCT_MENU.shortcuts.filter((l) => !l.hidden).map((l) => link(l, locale)),
     },

@@ -18,11 +18,12 @@ Trang chủ lần lượt có ảnh lớn đầu trang, **Sản phẩm mới**, 
 
 Thanh trên cùng hiện **Đang mở cửa / Đã đóng cửa** (tự tính theo giờ Việt Nam từ giờ mở cửa cài trong admin), dòng khuyến mãi, địa chỉ và hotline.
 
-Menu chính có bốn mục:
+Menu chính có năm mục:
 
 | Mục | Nội dung |
 |---|---|
-| **Sản phẩm** | **Tất cả sản phẩm**, **Sản phẩm mới** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
+| **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
+| **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
 | **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc, Decor và Mền gối nhung. |
 | **Bộ sưu tập** | Các bộ sưu tập đã đăng, phong cách và các dịp như Đón Tết khi có sản phẩm. |
 | **Về chúng tôi** | Giới thiệu, liên hệ, chính sách và **Thương hiệu khác** nếu cửa hàng đã thêm liên kết. |
@@ -337,7 +338,7 @@ Trong **Cấu hình web › Menu điều hướng**, kiểm tra từng liên k�
 
 - **Phòng** quản lý danh mục thuộc từng phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
 - **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới.
-- Tên và thứ tự các mục Sản phẩm, Phòng, Bộ sưu tập, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
+- Tên và thứ tự các mục Sản phẩm mới, Sản phẩm, Phòng, Bộ sưu tập, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
 - Mục **Cảm hứng** đang ẩn khỏi menu. Các bài viết vẫn mở được bằng đường dẫn `/cam-hung`.
 
 ![Menu điều hướng](/wiki/a-menu.webp)

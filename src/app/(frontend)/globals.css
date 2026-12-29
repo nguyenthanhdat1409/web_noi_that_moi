@@ -139,7 +139,6 @@ button { font: inherit; color: inherit; }
 .mega-overlay { position: fixed; inset: 0; z-index: 29; background: rgba(35,28,23,.28); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease, visibility 0s linear .15s; }
 .mega-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .15s ease, visibility 0s; }
 .mega-in { padding-top: 24px; padding-bottom: 32px; display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
-.mega-alls { display: flex; flex-direction: column; gap: 10px; }
 .mega-all { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--wood-brown); text-decoration: none; }
 .mega-all:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .mega-grid { display: grid; gap: 24px; }
