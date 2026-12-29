@@ -224,9 +224,8 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
               ))}
               {/* Thẻ ảnh cuối menu (Mền gối nhung). Ảnh: Cấu hình web → Ảnh loại phòng; chưa có → ô tạm. */}
               {promo && (
-                <Link href={promo.href} className="mega-feature" onClick={hidePanel}>
+                <Link href={promo.href} className="mega-feature" aria-label={promo.title} onClick={hidePanel}>
                   <span className="mega-thumb"><ImageSlot src={promo.img} alt="" sizes="220px" /></span>
-                  <span className="mega-room-name">{promo.title}</span>
                 </Link>
               )}
             </div>
