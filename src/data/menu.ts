@@ -70,11 +70,12 @@ export const PRODUCT_MENU = {
       items: [
         cat('tu-chen', 'Tủ hộc kéo', 'Drawer cabinets'),
         cat('tu-dau-giuong-tu-hoc-keo', 'Tủ đầu giường', 'Bedside tables'),
+        cat('ke-tivi', 'Tủ tivi', 'TV consoles'),
       ],
     },
     {
       key: 'ke', title: t('Kệ', 'Shelving'), href: '/danh-muc/ke', stack: 'tu', // xếp dưới Tủ, cùng một cột
-      items: [cat('ke-tivi', 'Tủ tivi', 'TV consoles'), cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
+      items: [cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
     },
     // Đứng riêng, ngang hàng các nhóm loại (STT 143).
     { key: 'tu-son-mau', title: t('Tủ sơn màu', 'Painted cabinets'), href: '/danh-muc/tu-son-mau', items: [] },

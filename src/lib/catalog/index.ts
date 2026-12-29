@@ -98,7 +98,7 @@ export async function getCategoryBySlug(slugs: string[], locale: Locale = 'vi') 
 
 /** Danh mục của sản phẩm mẫu khi CMS không chạy (khớp với seed). */
 const FALLBACK_CATS: Record<string, string[]> = {
-  C815C: ['ke', 'ke-tivi'],
+  C815C: ['tu', 'ke-tivi'],
   C440: ['ban', 'ban-tra-ban-cafe'],
   C852: ['ban', 'ban-an'],
   C851: ['ban', 'ban-an'],

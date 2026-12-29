@@ -58,6 +58,7 @@ export const PRODUCT_GROUPS: CatGroupDef[] = [
     items: [
       { slug: 'tu-chen', title: 'Tủ hộc kéo', en: 'Drawer cabinets' },
       { slug: 'tu-dau-giuong-tu-hoc-keo', title: 'Tủ đầu giường', en: 'Bedside tables' },
+      { slug: 'ke-tivi', title: 'Tủ tivi', en: 'TV consoles' },
     ],
   },
   {
@@ -65,7 +66,6 @@ export const PRODUCT_GROUPS: CatGroupDef[] = [
     title: 'Kệ',
     en: 'Shelving',
     items: [
-      { slug: 'ke-tivi', title: 'Tủ tivi', en: 'TV consoles' },
       { slug: 'ke-sach-tu-sach', title: 'Kệ sách – tủ sách', en: 'Bookcases' },
     ],
   },
