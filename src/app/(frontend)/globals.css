@@ -126,7 +126,7 @@ button { font: inherit; color: inherit; }
 .nav-link::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 1.5px; background: var(--terra); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
 .nav-link:hover::after, .nav-link[aria-expanded='true']::after { transform: scaleX(1); }
 /* Figma: không hiện mũi tên xổ (vẫn giữ aria-expanded). */
-.nav-link svg { display: none; }
+.nav-link svg { flex-shrink: 0; transition: transform .2s; } .nav-link[aria-expanded='true'] svg { transform: rotate(180deg); }
 /* Cụm icon đặt tuyệt đối bên phải, ngang hàng logo (nút 42px chứa icon 20px → cách nhau 22px). */
 .header-actions { position: absolute; right: var(--pad); top: 17px; display: flex; align-items: center; gap: 0; }
 .header-actions .icon-btn { width: 42px; }

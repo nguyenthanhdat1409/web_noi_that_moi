@@ -37,9 +37,10 @@ describe('Header máy tính (1440px)', () => {
     expect(nav.y).toBeGreaterThan(logo.y + logo.height - 1);
     await p.close();
   });
-  it('mục menu không hiện mũi tên xổ', async () => {
+  it('chỉ mục có menu con hiện mũi tên xổ', async () => {
     const p = await openPage('/');
-    expect(await p.locator('.header .nav-link svg:visible').count()).toBe(0);
+    expect(await p.locator('.header button.nav-link svg:visible').count()).toBe(await p.locator('.header button.nav-link').count());
+    expect(await p.locator('.header a.nav-link svg').count()).toBe(0);
     await p.close();
   });
   it('mega menu nền kem var(--bg)', async () => {
