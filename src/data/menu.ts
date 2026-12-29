@@ -1,5 +1,5 @@
 // CẤU HÌNH MENU HEADER – nguồn duy nhất cho thanh thông tin + các mục menu (máy tính & điện thoại).
-//   Sản phẩm mới · Sản phẩm ▾ · Phòng ▾ · Bộ sưu tập ▾ · Về chúng tôi ▾ (Cảm hứng: đang ẩn, STT 146)
+//   Sản phẩm mới · Sản phẩm ▾ · Phòng ▾ · Thương hiệu ▾ · Về chúng tôi ▾ (Cảm hứng: đang ẩn, STT 146)
 // Sửa chữ / link / thứ tự menu: chỉ sửa file này. Phần lấy từ CMS lúc chạy:
 //   - ảnh phòng: admin đặt trong CMS (Cấu hình web → "Ảnh loại phòng"), trống → ô trống;
 //   - đếm sản phẩm để ẩn danh mục / bộ sưu tập trống (src/lib/menu.ts);
@@ -21,7 +21,7 @@ export const MENU_BAR: { key: 'new' | 'products' | 'rooms' | 'collections' | 'in
   { key: 'new', label: t('Sản phẩm mới', 'New products'), href: '/san-pham?avail=new', panel: false },
   { key: 'products', label: t('Sản phẩm', 'Products'), href: '/san-pham', panel: true },
   { key: 'rooms', label: t('Phòng', 'Rooms'), href: '/san-pham', panel: true },
-  { key: 'collections', label: t('Bộ sưu tập', 'Collections'), href: '/bo-suu-tap', panel: true },
+  { key: 'collections', label: t('Thương hiệu', 'Brands'), href: '/bo-suu-tap', panel: true },
   { key: 'inspiration', label: t('Cảm hứng', 'Inspiration'), href: '/cam-hung', panel: false, hidden: true },
   { key: 'about', label: t('Về chúng tôi', 'About us'), href: '/ve-chung-toi', panel: true },
 ];
@@ -137,12 +137,12 @@ export const STATUS_LINKS: { key: string; title: string; en: string; query: { av
 ];
 
 /**
- * 3. BỘ SƯU TẬP – mỗi bộ sưu tập admin đăng (Sản phẩm → Bộ sưu tập) là một mục con, dựng lúc chạy ở src/lib/menu.ts.
+ * 3. THƯƠNG HIỆU (trước là "Bộ sưu tập") – mỗi bộ sưu tập admin đăng (Sản phẩm → Bộ sưu tập) là một mục con, dựng lúc chạy ở src/lib/menu.ts.
  * Không có mục nào viết cứng ở đây. Bên phải: 1 ảnh "Mới về".
  */
 export const COLLECTION_MENU = {
-  all: { label: t('Tất cả bộ sưu tập', 'All collections'), href: '/bo-suu-tap' } as MenuLinkDef,
-  cms: { key: 'cms', title: t('Bộ sưu tập', 'Collections') },
+  all: { label: t('Tất cả thương hiệu', 'All brands'), href: '/bo-suu-tap' } as MenuLinkDef,
+  cms: { key: 'cms', title: t('Thương hiệu', 'Brands') },
   /** Ảnh bên phải: sản phẩm "Mới về" mới nhất. Không có → bỏ ô ảnh. */
   feature: { kicker: t('Mới về', 'New arrival'), href: '/san-pham?avail=new' },
 };

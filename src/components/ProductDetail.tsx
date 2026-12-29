@@ -28,8 +28,11 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
   const tp = t.product;
   const direct = canBuyDirect(p);
   const custom = p.availability === 'made-to-order';
-  const quoteLabel = custom ? tp.customOrder : tp.quote;
   const [quoting, setQuoting] = useState(false);
+  // "Nhận báo giá" mở thẳng Zalo của showroom; hàng đặt làm vẫn dùng form để khách ghi kích thước, màu.
+  const quoteAction = (className: string) => custom
+    ? <button type="button" className={className} onClick={() => setQuoting(true)}>{tp.customOrder}</button>
+    : <a className={className} href={site.zalo} target="_blank" rel="noopener">{tp.quote}</a>;
   const [vi, setVi] = useState(() => {
     if (!p.variants.length || (direct && priceMode(p) === 'range' && p.variants.length > 1 && !isSoldOut(p))) return -1;
     return Math.max(0, p.variants.findIndex((v) => !isSoldOut(p, v)));
@@ -203,7 +206,7 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
           {direct ? (
             <AddToCart p={p} variant={variant} image={(variant?.image ?? images[0])?.thumb} />
           ) : (
-            <button type="button" className="btn btn-primary btn-square" onClick={() => setQuoting(true)}>{quoteLabel}</button>
+            quoteAction('btn btn-primary btn-square')
           )}
           <button type="button" className="btn btn-ghost btn-square" onClick={() => open(bookingName, { name: bookingName, productId: p.id, variantCode: variant?.code })}>
             {tp.bookVisit}
@@ -220,7 +223,7 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
             {variant?.size && <span>{tp.size}: {variant.size}</span>}
           </div>
           {!direct ? (
-            <button type="button" className={`btn btn-primary pd-mbar-add ${styles.sticky}`} onClick={() => setQuoting(true)}>{quoteLabel}</button>
+            quoteAction(`btn btn-primary pd-mbar-add ${styles.sticky}`)
           ) : soldOut ? (
             <button type="button" className="btn btn-primary pd-mbar-add" disabled>{t.common.soldOut}</button>
           ) : needsChoice ? (

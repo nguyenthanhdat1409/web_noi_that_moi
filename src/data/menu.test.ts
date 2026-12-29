@@ -12,7 +12,7 @@ describe('cấu hình menu header', () => {
   });
 
   it('thanh menu 5 mục, Sản phẩm mới đứng đầu, Cảm hứng đang ẩn (STT 146, 148)', () => {
-    expect(staticMenu().bar.map((b) => b.label)).toEqual(['Sản phẩm mới', 'Sản phẩm', 'Phòng', 'Bộ sưu tập', 'Về chúng tôi']);
+    expect(staticMenu().bar.map((b) => b.label)).toEqual(['Sản phẩm mới', 'Sản phẩm', 'Phòng', 'Thương hiệu', 'Về chúng tôi']);
     expect(staticMenu().bar[0]).toEqual({ key: 'new', label: 'Sản phẩm mới', href: '/san-pham?avail=new', panel: false });
     expect(MENU_BAR.filter((b) => b.hidden).map((b) => b.href)).toEqual(['/cam-hung']);
   });
@@ -79,7 +79,7 @@ describe('cấu hình menu header', () => {
 describe('cmsCollectionColumn (STT 151)', () => {
   it('mỗi bộ sưu tập admin đăng là 1 mục con, không có mục viết cứng', () => {
     const cols = ['bo-moi', 'duong-dai', 'phan-nan'].map((slug) => ({ slug, title: slug }));
-    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Bộ sưu tập', items: cols.map((x) => ({ label: x.title, href: `/bo-suu-tap/${x.slug}` })) }]);
+    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Thương hiệu', items: cols.map((x) => ({ label: x.title, href: `/bo-suu-tap/${x.slug}` })) }]);
     expect(staticMenu('vi').collections.columns).toEqual([]);
     expect(cmsCollectionColumn([{ slug: 'x', title: 'Translation pending', untranslated: true }], 'en')).toEqual([]);
     expect(cmsCollectionColumn([], 'vi')).toEqual([]);

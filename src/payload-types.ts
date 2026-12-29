@@ -473,7 +473,7 @@ export interface Category {
   createdAt: string;
 }
 /**
- * Each published collection with products, content or an image appears in the "Collections" menu and on /bo-suu-tap. Drafts stay hidden.
+ * Each published collection with products, content or an image appears in the "Brands" menu and on /bo-suu-tap. Drafts stay hidden.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-collections".

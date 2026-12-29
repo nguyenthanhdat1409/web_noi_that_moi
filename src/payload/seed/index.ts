@@ -478,7 +478,7 @@ async function seedGlobals(
         .filter((s) => media(s.img))
         .map((s) => ({ image: media(s.img), alt: s.alt })),
       buttons: [
-        { action: 'link', label: 'Khám phá bộ sưu tập', href: '#bo-suu-tap', style: 'primary' },
+        { action: 'link', label: 'Khám phá sản phẩm', href: '/san-pham', style: 'primary' },
         { action: 'booking', label: 'Đặt lịch xem showroom', style: 'text' },
       ],
       picksHeading: 'Sản phẩm nổi bật',

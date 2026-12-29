@@ -9,7 +9,7 @@ vi.mock('gsap/ScrollTrigger', () => ({ ScrollTrigger: {} }));
 vi.mock('./i18n/Link', () => ({ default: 'a' }));
 vi.mock('./ImageSlot', () => ({ default: () => null }));
 
-it('shows only the collection CTA over the slides and keeps an accessible heading', () => {
+it('shows only the first CTA over the slides and keeps an accessible heading', () => {
   vi.stubGlobal('React', React);
   try {
     const slides = [1, 2, 3, 4].map(n => ({ src: '/slide-' + n + '.webp', alt: '' }));
@@ -18,7 +18,7 @@ it('shows only the collection CTA over the slides and keeps an accessible headin
     expect(html).not.toMatch(/kicker|hero-picks|class="lead"/);
     expect(html.match(/class="hero-slide"/g)).toHaveLength(4);
     expect(html.match(/<a /g)).toHaveLength(1);
-    expect(html).toContain('href="/bo-suu-tap" class="btn btn-primary btn-square">Khám phá bộ sưu tập</a>');
+    expect(html).toContain('href="/san-pham" class="btn btn-primary btn-square">Khám phá sản phẩm</a>');
   } finally {
     vi.unstubAllGlobals();
   }
