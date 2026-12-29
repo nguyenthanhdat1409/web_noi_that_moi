@@ -74,7 +74,7 @@ export const PRODUCT_MENU = {
     },
     {
       key: 'ke', title: t('Kệ', 'Shelving'), href: '/danh-muc/ke', stack: 'tu', // xếp dưới Tủ, cùng một cột
-      items: [cat('ke-tivi', 'Kệ tivi', 'TV consoles'), cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
+      items: [cat('ke-tivi', 'Tủ tivi', 'TV consoles'), cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
     },
     // Đứng riêng, ngang hàng các nhóm loại (STT 143).
     { key: 'tu-son-mau', title: t('Tủ sơn màu', 'Painted cabinets'), href: '/danh-muc/tu-son-mau', items: [] },
@@ -115,7 +115,7 @@ export const ROOM_MENU = {
   // "Tất cả sản phẩm" dễ hiểu nhầm khi khách đang chọn theo phòng → "Xem tất cả phòng": khối "Chọn theo phòng" ở trang chủ (bug sheet STT 39).
   all: { label: t('Xem tất cả phòng', 'See all rooms'), href: '/#chon-theo-phong' } as MenuLinkDef,
   rooms: [
-    { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, kệ tivi', 'sofas, coffee tables, TV consoles') },
+    { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, tủ tivi', 'sofas, coffee tables, TV consoles') },
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ ly', 'dining tables, chairs, sideboards') },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },

@@ -5,7 +5,7 @@ const titles: Record<string, string> = {
   'sofa-2-3-cho': 'Sofa 2–3 chỗ',
   'ghe-don': 'Ghế đơn',
   'ban-tra-ban-cafe': 'Bàn trà – bàn cafe',
-  'ke-tivi': 'Kệ tivi',
+  'ke-tivi': 'Tủ tivi',
   den: 'Đèn',
   tranh: 'Tranh trang trí',
   'ban-an': 'Bàn ăn',
@@ -31,7 +31,7 @@ describe('groupRoomCategories (bug sheet STT 20)', () => {
     expect(out.map((c) => c.slug)).toEqual(all);
   });
 
-  it('Phòng khách: Tủ sơn màu xếp ngay sau Kệ tivi', () => {
+  it('Phòng khách: Tủ sơn màu xếp ngay sau Tủ tivi', () => {
     const out = groupRoomCategories('phong-khach', ['tu-son-mau'], { ...titles, 'tu-son-mau': 'Tủ sơn màu' }, { 'ban-tra-ban-cafe': 3, 'ke-tivi': 3, 'tu-son-mau': 5, den: 3 }, 'vi');
     expect(out.map((c) => c.slug)).toEqual(['sofa-2-3-cho', 'ghe-don', 'ban-tra-ban-cafe', 'ke-tivi', 'tu-son-mau', 'den']);
   });

@@ -24,6 +24,7 @@ import * as migration_20261222_160839_shop_waves34 from './20261222_160839_shop_
 import * as migration_20261223_032208_shipping_warranty from './20261223_032208_shipping_warranty';
 import * as migration_20261226_143000_product_import_jobs from './20261226_143000_product_import_jobs';
 import * as migration_20261229_014725_sheet_142_151 from './20261229_014725_sheet_142_151';
+import * as migration_20261229_081500_tu_tivi from './20261229_081500_tu_tivi';
 
 export const migrations = [
   {
@@ -154,6 +155,11 @@ export const migrations = [
   {
     up: migration_20261229_014725_sheet_142_151.up,
     down: migration_20261229_014725_sheet_142_151.down,
-    name: '20261229_014725_sheet_142_151'
+    name: '20261229_014725_sheet_142_151',
+  },
+  {
+    up: migration_20261229_081500_tu_tivi.up,
+    down: migration_20261229_081500_tu_tivi.down,
+    name: '20261229_081500_tu_tivi',
   },
 ];

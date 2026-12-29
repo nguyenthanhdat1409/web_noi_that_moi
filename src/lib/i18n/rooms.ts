@@ -11,9 +11,9 @@ export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
     vi: {
       title: 'Nội thất phòng khách',
       metaTitle: 'Nội thất Phòng Khách Gỗ Tự Nhiên TP.HCM',
-      description: 'Sofa gỗ, bàn cafe, kệ tivi, ghế đơn phong cách Đông Dương – gỗ tự nhiên có sẵn và đặt làm theo kích thước. Showroom tại Phường An Khánh, TP.HCM.',
+      description: 'Sofa gỗ, bàn cafe, tủ tivi, ghế đơn phong cách Đông Dương – gỗ tự nhiên có sẵn và đặt làm theo kích thước. Showroom tại Phường An Khánh, TP.HCM.',
       ogTitle: "Nội thất Phòng Khách Gỗ Tự Nhiên | Linh's Furniture Phường An Khánh, TP.HCM",
-      ogDescription: 'Sofa gỗ, bàn cafe, kệ tivi phong cách Đông Dương. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
+      ogDescription: 'Sofa gỗ, bàn cafe, tủ tivi phong cách Đông Dương. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
     },
     en: {
       title: 'Living room furniture',

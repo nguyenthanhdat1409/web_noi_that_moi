@@ -49,7 +49,7 @@ describe('cấu hình menu header', () => {
     expect(col('ban').items.map((i) => i.label.vi)).toContain('Bàn thờ');
     expect(col('tu').items.map((i) => i.label.vi)).toEqual(['Tủ hộc kéo', 'Tủ đầu giường']);
     expect(col('giuong').items.map((i) => i.label.vi)).toEqual(['Giường gỗ', 'Giường bọc vải']);
-    expect(col('ke').items.map((i) => i.label.vi)).toEqual(['Kệ tivi', 'Kệ sách – tủ sách']);
+    expect(col('ke').items.map((i) => i.label.vi)).toEqual(['Tủ tivi', 'Kệ sách – tủ sách']);
     expect(col('tu-son-mau')).toMatchObject({ href: '/danh-muc/tu-son-mau', items: [] });
     expect(col('den-trang-tri').title.vi).toBe('Decor');
     expect(col('den-trang-tri').items).toHaveLength(9);
