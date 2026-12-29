@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import ProductListing from '@/components/ProductListing';
+import { listingTitles } from '@/data/menu';
 import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { localeOf, pageMetadata, type LangProps } from '@/lib/i18n/page';
@@ -30,5 +31,5 @@ export const revalidate = 60;
 export default async function SanPhamPage({ params }: LangProps) {
   const locale = await localeOf(params);
   const t = getDict(locale).listing;
-  return <ProductListing locale={locale} title={t.allProductsTitle} freshTitle={t.newProductsTitle} />;
+  return <ProductListing locale={locale} title={t.allProductsTitle} menuTitles={listingTitles(locale)} />;
 }

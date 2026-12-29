@@ -132,9 +132,6 @@ async function newArrivalFeature(locale: Locale): Promise<MenuFeature> {
 
 export const getHeaderMenu = cache(async (locale: Locale = 'vi'): Promise<HeaderMenu> => {
   const base = staticMenu(locale);
-  base.products.shortcuts = base.products.shortcuts.map((link) =>
-    link.href === '/san-pham?sort=sale' ? { ...link, href: '/san-pham?sale=1' } : link,
-  );
   try {
     const payload = await getPayloadClient();
     const [counts, imgs, feature, live, cols] = await Promise.all([

@@ -23,7 +23,7 @@ const FILTER_GUARD = `(function(){try{var s=new URLSearchParams(location.search)
 export default async function ProductListing({
   locale,
   title,
-  freshTitle,
+  menuTitles,
   intro,
   scope,
   crumbs = [],
@@ -32,8 +32,8 @@ export default async function ProductListing({
 }: {
   locale: Locale;
   title: string;
-  /** Tiêu đề thay thế khi khách xem hàng mới (?avail=new). */
-  freshTitle?: string;
+  /** Tiêu đề theo bộ lọc khi khách vào từ menu (listingTitles). Trống = luôn dùng `title`. */
+  menuTitles?: Record<string, string>;
   intro?: string;
   /** Slug danh mục phạm vi trang; trống = tất cả sản phẩm. */
   scope?: string;
@@ -73,8 +73,8 @@ export default async function ProductListing({
       )}
       {!headless && (
         <>
-          <h1 className="h2" data-dynamic={freshTitle ? '' : undefined}>
-            {freshTitle ? <Suspense fallback={title}><ListingTitle title={title} fresh={freshTitle} /></Suspense> : title}
+          <h1 className="h2" data-dynamic={menuTitles ? '' : undefined}>
+            {menuTitles ? <Suspense fallback={title}><ListingTitle title={title} titles={menuTitles} /></Suspense> : title}
           </h1>
           {intro && <p className="muted plist-intro">{intro}</p>}
         </>

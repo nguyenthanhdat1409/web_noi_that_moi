@@ -100,7 +100,7 @@ export const PRODUCT_MENU = {
     { label: t('Nhận đặt làm', 'Made to order'), href: '/san-pham?avail=made-to-order' },
     { label: t('Hàng mới', 'New arrivals'), href: '/san-pham?sort=newest', hidden: true }, // đã có mục "Sản phẩm mới" trên thanh menu
     { label: t('Bán chạy', 'Best sellers'), href: '/san-pham?sort=popular' },
-    { label: t('Giảm giá', 'On sale'), href: '/san-pham?sort=sale' },
+    { label: t('Giảm giá', 'On sale'), href: '/san-pham?sale=1' },
   ] as MenuLinkDef[],
 };
 
@@ -300,6 +300,12 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
       }),
     },
   };
+}
+
+/** Bộ lọc của các mục menu dẫn tới /san-pham?… → tên mục, dùng làm tiêu đề trang danh sách. */
+export function listingTitles(locale: Locale = 'vi'): Record<string, string> {
+  const m = staticMenu(locale);
+  return Object.fromEntries([...m.bar, ...m.products.shortcuts].flatMap((l) => (l.href.startsWith('/san-pham?') ? [[l.href.split('?')[1], l.label]] : [])));
 }
 
 /** Dòng mô tả nhỏ của phòng theo đường dẫn (/phong-khach…): dùng cho "Chọn theo phòng" ở trang chủ. */
