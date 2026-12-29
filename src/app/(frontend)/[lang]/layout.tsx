@@ -13,6 +13,7 @@ import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import RouteProgress from '@/components/RouteProgress';
 import { LocaleProvider } from '@/components/i18n/LocaleProvider';
+import SiteSpeedInsights from '@/components/SiteSpeedInsights';
 import SmoothScroll from '@/components/SmoothScroll';
 import { SITE } from '@/data/site';
 import { getFooterData, getNavigationData, getSiteData } from '@/lib/cms';
@@ -120,6 +121,7 @@ export default async function RootLayout({ children, params }: Props) {
           </SmoothScroll>
           {draft && <DraftBar />}
         </LocaleProvider>
+        <SiteSpeedInsights />
       </body>
     </html>
   );
