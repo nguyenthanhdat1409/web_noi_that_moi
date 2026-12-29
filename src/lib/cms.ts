@@ -9,6 +9,7 @@ import config from '@payload-config';
 import { DEFAULT_WARRANTY_MONTHS, warrantyMonths } from './warranty';
 import { mapsLinks } from './maps';
 import { localizeRoomImages, roomImagesFor, slotImage } from './roomImages';
+import { versionedMediaUrl } from './mediaVersion';
 import { PRODUCT_GROUPS } from '@/data/catalog';
 import { footerColumns, roomNote } from '@/data/menu';
 import {
@@ -169,17 +170,16 @@ function mergeStrings<T extends Record<string, unknown>>(def: T, doc: Doc | null
 
 const SERVER_URL = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '');
 
-/** URL ảnh từ một media doc (ưu tiên cỡ "card"). URL cùng origin với server được rút gọn thành đường dẫn tương đối. */
+/** URL ảnh từ một media doc (ưu tiên cỡ "card"). URL cùng origin với server được rút gọn thành đường dẫn tương đối, kèm ?v=<lần cập nhật>. */
 export function mediaUrl(media: unknown, size: 'card' | 'thumbnail' | 'large' = 'card'): string {
   const m = obj(media);
   if (!m) return '';
   const url = s(m.sizes?.[size]?.url) || s(m.url) || '';
-  if (SERVER_URL && url.startsWith(SERVER_URL + '/')) return url.slice(SERVER_URL.length);
+  if (SERVER_URL && url.startsWith(SERVER_URL + '/')) return versionedMediaUrl(url.slice(SERVER_URL.length), m.updatedAt);
   // File do chính Payload phục vụ (/api/media/file/...) → luôn dùng đường dẫn tương đối,
   // để next/image tối ưu được ở mọi cổng/miền (không cần remotePatterns).
   const local = url.match(/^https?:\/\/[^/]+(\/api\/media\/.+)$/);
-  if (local) return local[1];
-  return url;
+  return versionedMediaUrl(local ? local[1] : url, m.updatedAt);
 }
 export const mediaAlt = (media: unknown) => s(obj(media)?.alt) || '';
 /** Tiêu điểm ảnh (Payload focalX/focalY, 0–100) → giá trị object-position; mặc định giữa → không trả về. */
