@@ -1,150 +1,552 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDocumentInfo } from '@payloadcms/ui';
 import type { ProductImport } from '../../payload-types';
-import type { CheckedFile, RowResult } from '../import/productExcel';
+import type { RowResult } from '../import/productExcel';
+import { ImportTools } from './ImportTools';
+import styles from './ProductImportHelp.module.css';
 
-// Khung hướng dẫn + nút tải file mẫu: hiện ở danh sách "Nhập từ Excel" và đầu form tạo đợt import.
-// Thêm `bar` để dùng dạng thanh gọn trên trang danh sách Sản phẩm.
-const box: React.CSSProperties = {
-  border: '1px solid var(--lf-line, #e5e7eb)',
-  borderRadius: 'var(--lf-radius, 8px)',
-  padding: '14px 18px',
-  margin: '0 0 20px',
-  background: 'var(--lf-surface, #fff)',
-  boxShadow: 'var(--lf-shadow-xs)',
-  fontSize: 13.5,
-  lineHeight: 1.6,
+const api = '/api/product-imports';
+const historyURL = '/admin/collections/product-imports';
+const createURL = historyURL + '/create';
+const samples = {
+  full: 'Đầy đủ',
+  price: 'Giá bán',
+  images: 'Hình ảnh',
+  create: 'Tạo mới',
+  update: 'Cập nhật',
 };
-const btn: React.CSSProperties = {
-  display: 'inline-block',
-  padding: '8px 14px',
-  borderRadius: 'var(--lf-radius-sm, 4px)',
-  border: '1px solid var(--lf-line-2, #d1d5db)',
-  background: 'var(--lf-surface, #fff)',
-  color: 'var(--lf-ink, inherit)',
-  textDecoration: 'none',
-  fontWeight: 500,
-  marginRight: 8,
-};
-const primary: React.CSSProperties = { ...btn, background: 'var(--lf-wood, #111)', color: '#fff', borderColor: 'transparent' };
-
-const TEMPLATE_URL = '/api/product-imports/template';
-const CREATE_URL = '/admin/collections/product-imports/create';
-const HISTORY_URL = '/admin/collections/product-imports';
-
 const actions = {
-  'would-create': 'Sẽ tạo mới', 'would-update': 'Sẽ cập nhật', failed: 'Lỗi',
-  created: 'Đã tạo mới', updated: 'Đã cập nhật', skipped: 'Bỏ qua',
+  'would-create': 'Sẽ tạo mới',
+  'would-update': 'Sẽ cập nhật',
+  failed: 'Lỗi',
+  created: 'Đã tạo mới',
+  updated: 'Đã cập nhật',
+  skipped: 'Bỏ qua',
 };
+type Result = RowResult & { changes?: { field: string; before: string; after: string }[] };
+type Details = {
+  rows?: unknown[];
+  results?: Result[];
+  progress?: { done: number; total: number; running: boolean };
+  rollback?: { restored: number; conflicts: string[] };
+};
+type Category = { slug: string; title: string };
 
-function ImportSummary({ doc }: { doc: ProductImport }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const checked = doc.status === 'checked';
-  const snapshot = doc.details as CheckedFile | null;
-  const results = Array.isArray(doc.details) ? doc.details as RowResult[] : snapshot?.results;
-  const publish = doc.publishMode === 'published';
-  const canConfirm = checked && doc.dryRun && !doc.failed && (doc.created || doc.updated) && Array.isArray(snapshot?.rows);
-  const confirm = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const res = await fetch(`/api/product-imports/${doc.id}/confirm`, {
-        method: 'POST', headers: { 'x-confirm-import': doc.updatedAt },
+function Downloads() {
+  const [sample, setSample] = useState('full');
+  const [kind, setKind] = useState('full');
+  const [category, setCategory] = useState('');
+  const [q, setQuery] = useState('');
+  const [page, setPage] = useState('1');
+  const [categories, setCategories] = useState<Category[] | null>();
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(api + '/export-options', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!Array.isArray(data.categories)) throw new Error();
+        if (!controller.signal.aborted) setCategories(data.categories);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCategories(null);
       });
-      if (!res.ok) throw new Error();
-      window.location.reload();
-    } catch {
-      setError('Chưa nhận được kết quả. Hãy tải lại trang và kiểm tra lịch sử trước khi thử lại.');
-      setBusy(false);
-    }
-  };
+    return () => controller.abort();
+  }, [attempt]);
+  const query = new URLSearchParams({ kind, category, q: q.trim(), page });
+  const validPage = /^[1-9]\d*$/.test(page) && Number.isSafeInteger(Number(page));
+  // These controls also live inside Payload's upload form.
   return (
-    <section style={box} aria-label="Kết quả import">
-      <strong>{checked ? (doc.dryRun ? 'Đã kiểm tra, chưa ghi sản phẩm' : 'Đã nhận xác nhận, hãy tải lại để xem kết quả') :
-        doc.status === 'failed' ? 'Import thất bại' : doc.status === 'partial' ? 'Import thành công một phần' : 'Đã import'}</strong>
-      {!!doc.rowErrors?.length && (
-        <ul role="alert" style={{ maxHeight: 220, overflow: 'auto', paddingLeft: 20, color: 'var(--theme-error-600, #b42318)' }}>
-          {doc.rowErrors.map(({ row, code, message }, i) => (
-            <li key={i}><b>{row ? `Dòng ${row}` : 'File'} {code}</b> — {message}</li>
-          ))}
-        </ul>
-      )}
-      <p>{doc.filename} · {publish ? 'Xuất bản ngay' : 'Lưu bản nháp'}</p>
-      <table style={{ width: '100%', textAlign: 'center', marginBottom: 12 }}>
-        <thead><tr><th>Tạo mới</th><th>Cập nhật</th><th>Bỏ qua</th><th>Lỗi</th></tr></thead>
-        <tbody><tr><td>{doc.created}</td><td>{doc.updated}</td><td>{doc.skipped}</td><td>{doc.failed}</td></tr></tbody>
-      </table>
-      {!!results?.length && (
-        <details style={{ marginBottom: 12 }}>
-          <summary style={{ cursor: 'pointer' }}>Chi tiết từng dòng</summary>
-          <ol style={{ maxHeight: 240, overflow: 'auto', listStyle: 'none', padding: 0 }}>
-            {results.map(({ row, code, action, message }) => (
-              <li key={row}>Dòng {row} · {code} — {actions[action]} {message}</li>
+    <div
+      className={styles.downloads}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault();
+      }}
+    >
+      <div className={styles.line}>
+        <label>
+          File mẫu
+          <select value={sample} onChange={(e) => setSample(e.target.value)}>
+            {Object.entries(samples).map(([value, title]) => (
+              <option key={value} value={value}>
+                {title}
+              </option>
             ))}
-          </ol>
-        </details>
-      )}
-      {checked && doc.dryRun && !canConfirm && <p>Hãy sửa file hoặc chế độ và tạo đợt mới để kiểm tra lại.</p>}
-      {canConfirm ? (
-        <>
-          {publish && <p><b>Xác nhận sẽ đưa sản phẩm lên web, bao gồm nội dung bản nháp hiện có.</b></p>}
-          <button type="button" disabled={busy || !!error} onClick={confirm} style={{ ...primary, cursor: busy ? 'wait' : 'pointer' }}>
-            {busy ? 'Đang import…' : 'Xác nhận import'}
-          </button>
-        </>
-      ) : null}
-      <a href={CREATE_URL} style={btn}>Đợt import mới</a>
-      {error && <p role="alert">{error}</p>}
-    </section>
-  );
-}
-
-export function ProductImportHelp(props: { path?: string }) {
-  const { data, collectionSlug } = useDocumentInfo();
-  const inForm = Boolean(props?.path || collectionSlug === 'product-imports');
-  if (inForm && data?.id && data?.status) return <ImportSummary doc={data as ProductImport} />;
-  return (
-    <div style={box}>
-      <strong>Import sản phẩm từ Excel</strong>
-      <ol style={{ margin: '6px 0 10px', paddingLeft: 18 }}>
-        <li>
-          Tải <b>file mẫu</b>, điền sản phẩm vào sheet <b>SanPham</b> (xem cách điền ở sheet <b>HuongDan</b>, danh mục hợp lệ ở sheet{' '}
-          <b>DanhMuc</b>).
-        </li>
-        <li>
-          Chọn file <b>.xlsx</b> và chế độ. Bấm <b>Lưu</b> để kiểm tra. Mặc định sản phẩm sẽ được lưu ở trạng thái bản nháp sau khi xác nhận.
-        </li>
-        <li>
-          Xem số dòng tạo mới và cập nhật theo <b>Mã sản phẩm</b>. Ô trống giữ nguyên dữ liệu cũ. Khi hết lỗi, bấm <b>Xác nhận import</b> để ghi sản phẩm.
-        </li>
-      </ol>
-      <a href={TEMPLATE_URL} style={primary}>
-        ⬇ Tải file mẫu (.xlsx)
-      </a>
-      {!inForm && (
-        <a href={CREATE_URL} style={btn}>
-          + Đợt import mới
+          </select>
+        </label>
+        <a className={styles.button} download href={api + '/sample?kind=' + sample}>
+          Tải mẫu .xlsx
         </a>
+      </div>
+      <div className={styles.line}>
+        <label>
+          Dữ liệu xuất
+          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="full">Đầy đủ</option>
+            <option value="price">Giá bán</option>
+            <option value="images">Hình ảnh</option>
+          </select>
+        </label>
+        <label>
+          Danh mục
+          <select
+            disabled={!categories}
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setPage('1');
+            }}
+          >
+            <option value="">Tất cả</option>
+            {categories?.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Tìm sản phẩm
+          <input
+            type="search"
+            placeholder="Tên hoặc mã"
+            value={q}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage('1');
+            }}
+          />
+        </label>
+        <label>
+          Trang
+          <input
+            inputMode="numeric"
+            value={page}
+            aria-invalid={!validPage}
+            onChange={(e) => setPage(e.target.value)}
+          />
+        </label>
+        <a
+          className={styles.primary}
+          download
+          aria-disabled={!validPage}
+          href={validPage ? api + '/export?' + query : undefined}
+        >
+          Xuất Excel
+        </a>
+      </div>
+      {!validPage && <span role="alert">Nhập số trang nguyên từ 1.</span>}
+      {categories === null && (
+        <span role="alert">
+          Không tải được danh mục.{' '}
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => {
+              setCategories(undefined);
+              retry(attempt + 1);
+            }}
+          >
+            Thử lại
+          </button>
+        </span>
       )}
     </div>
   );
 }
 
+function detailsOf(doc: ProductImport): Details {
+  return Array.isArray(doc.details)
+    ? { results: doc.details as Result[] }
+    : ((doc.details as Details | null) ?? {});
+}
+function running(doc: ProductImport) {
+  return detailsOf(doc).progress?.running ?? (doc.status === 'checked' && doc.dryRun === false);
+}
+
+function ImportSummary({ initial }: { initial: ProductImport }) {
+  const [doc, setDoc] = useState(initial);
+  const [excluded, setExcluded] = useState(new Set<number>());
+  const [busy, setBusy] = useState<'confirm' | 'rollback' | null>(null);
+  const [error, setError] = useState('');
+  const [page, setPage] = useState(0);
+  const [filter, setFilter] = useState('all');
+  const url = api + '/' + doc.id;
+  const { results = [], rows, progress, rollback } = detailsOf(doc);
+  const processing = running(doc);
+  const preview = doc.status === 'checked' && doc.dryRun;
+  const publish = doc.publishMode === 'published';
+  const valid = new Set(
+    preview && Array.isArray(rows)
+      ? results.filter((r) => r.action === 'would-create' || r.action === 'would-update').map((r) => r.row)
+      : [],
+  );
+  const selected = [...valid].filter((row) => !excluded.has(row));
+  const locked = !!busy || processing || !!error;
+  const canRollback =
+    !doc.dryRun &&
+    !rollback &&
+    (doc.status === 'success' || doc.status === 'partial') &&
+    !!(doc.created || doc.updated);
+  const visible = results.filter(
+    (r) => filter === 'all' || (filter === 'valid' ? valid.has(r.row) : r.action === filter),
+  );
+  const start = page * 25;
+  const refreshError = 'Chưa xác định được kết quả. Hãy tải lại trang và kiểm tra lịch sử trước khi thử lại.';
+
+  // Poll even while a synchronous confirmation request is pending.
+  useEffect(() => {
+    if (error || (!processing && !busy)) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    let lastAdvance = Date.now();
+    let lastDone = -1;
+    async function poll() {
+      try {
+        const response = await fetch(url + '?depth=0', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) throw new Error();
+        const next: ProductImport = await response.json();
+        if (next.id !== initial.id || !next.status) throw new Error();
+        if (controller.signal.aborted) return;
+        const done = detailsOf(next).progress?.done;
+        if (running(next) && done != null && !busy) {
+          if (done !== lastDone) {
+            lastDone = done;
+            lastAdvance = Date.now();
+          } else if (Date.now() - lastAdvance > 20000) {
+            lastAdvance = Date.now();
+            await fetch(url + '/resume', { method: 'POST', signal: controller.signal,
+              headers: { 'x-confirm-import': next.updatedAt } });
+          }
+        }
+        if (!busy || running(next)) {
+          setDoc(next);
+          if (!running(next)) {
+            setPage(0);
+            setFilter('all');
+            return;
+          }
+        }
+        timer = setTimeout(poll, 1500);
+      } catch {
+        if (!controller.signal.aborted && !busy) setError(refreshError);
+      }
+    }
+    timer = setTimeout(poll, 1500);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [busy, processing, error, url, initial.id]);
+
+  async function submit(action: 'confirm' | 'rollback') {
+    const confirm = action === 'confirm';
+    const question = confirm
+      ? 'Nhập ' +
+        selected.length +
+        ' dòng đã chọn? ' +
+        (publish
+          ? 'Sản phẩm và nội dung nháp hiện có sẽ được xuất bản ngay.'
+          : 'Sản phẩm sẽ được lưu dưới dạng bản nháp.')
+      : 'Hoàn tác đợt nhập ' + doc.filename + '? Hãy kiểm tra các sản phẩm có xung đột sau khi hoàn tác.';
+    if (locked || !window.confirm(question)) return;
+    setBusy(action);
+    try {
+      const response = await fetch(url + '/' + action, {
+        method: 'POST',
+        headers: {
+          'x-confirm-import': doc.updatedAt,
+          ...(confirm ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: confirm ? JSON.stringify({ rows: selected }) : undefined,
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setError((typeof body?.message === 'string' && body.message) || refreshError);
+        return;
+      }
+      const fresh = await fetch(url + '?depth=0', { cache: 'no-store' });
+      if (!fresh.ok) throw new Error();
+      const next: ProductImport = await fresh.json();
+      if (
+        next.id !== doc.id ||
+        !next.status ||
+        (!running(next) && (confirm ? next.dryRun : !detailsOf(next).rollback))
+      )
+        throw new Error();
+      setDoc(next);
+      setFilter('all');
+      setPage(0);
+    } catch {
+      setError(refreshError);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const heading =
+    busy === 'rollback'
+      ? 'Đang hoàn tác…'
+      : processing || busy
+        ? 'Đang nhập sản phẩm…'
+        : rollback
+          ? 'Kết quả hoàn tác'
+          : preview
+            ? 'Xem trước · Chưa ghi dữ liệu'
+            : doc.status === 'failed'
+              ? 'Nhập thất bại'
+              : doc.status === 'partial'
+                ? 'Đã nhập một phần'
+                : 'Đã nhập sản phẩm';
+  return (
+    <section className={styles.panel} aria-label="Kết quả nhập sản phẩm">
+      <div className={styles.line}>
+        <strong className={styles.title} role="status">
+          {heading}
+        </strong>
+        <a className={styles.button} href={historyURL}>
+          Lịch sử nhập
+        </a>
+        <a className={styles.button} href={createURL}>
+          Đợt nhập mới
+        </a>
+      </div>
+      <p>
+        {doc.filename} · {publish ? 'Xuất bản ngay' : 'Lưu bản nháp'}
+      </p>
+      {(processing || busy) && (
+        <div role="status">
+          <progress
+            aria-label="Tiến độ nhập"
+            max={progress?.total || 1}
+            value={progress?.running ? progress.done : undefined}
+          />{' '}
+          {progress?.running && `${progress.done} / ${progress.total} dòng`}
+        </div>
+      )}
+      {rollback && (
+        <div>
+          <b>Đã khôi phục {rollback.restored} sản phẩm.</b>
+          {!!rollback.conflicts.length && (
+            <details open>
+              <summary>Cần kiểm tra {rollback.conflicts.length} xung đột</summary>
+              <ul>
+                {rollback.conflicts.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+      <div className={styles.counts}>
+        <span>
+          Tạo mới <b>{doc.created ?? 0}</b>
+        </span>
+        <span>
+          Cập nhật <b>{doc.updated ?? 0}</b>
+        </span>
+        <span>
+          Bỏ qua <b>{doc.skipped ?? 0}</b>
+        </span>
+        <span>
+          Lỗi <b>{doc.failed ?? 0}</b>
+        </span>
+      </div>
+      {(!!doc.failed || !!doc.rowErrors?.length) && (
+        <div className={styles.warning}>
+          <a download href={url + '/errors'}>
+            Tải báo cáo lỗi
+          </a>
+          {!!doc.rowErrors?.length && (
+            <ul>
+              {doc.rowErrors.map(({ row, code, message }, i) => (
+                <li key={i}>
+                  {row ? 'Dòng ' + row : 'File'} {code} — {message}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {!!results.length && (
+        <>
+          <div className={styles.line}>
+            <label>
+              Hiển thị
+              <select
+                value={filter}
+                onChange={(e) => {
+                  setFilter(e.target.value);
+                  setPage(0);
+                }}
+              >
+                <option value="all">Tất cả ({results.length})</option>
+                {!!valid.size && <option value="valid">Có thể nhập ({valid.size})</option>}
+                <option value="failed">Lỗi</option>
+                <option value="skipped">Bỏ qua</option>
+              </select>
+            </label>
+            {!!valid.size && (
+              <button
+                type="button"
+                className={styles.button}
+                disabled={locked}
+                onClick={() => setExcluded(selected.length === valid.size ? valid : new Set())}
+              >
+                {selected.length === valid.size ? 'Bỏ chọn tất cả' : 'Chọn tất cả dòng hợp lệ'}
+              </button>
+            )}
+          </div>
+          <ul className={styles.results}>
+            {visible.slice(start, start + 25).map(({ row, code, action, message, changes }) => (
+              <li key={row}>
+                <div className={styles.line}>
+                  <label className={styles.row}>
+                    {valid.has(row) && (
+                      <input
+                        type="checkbox"
+                        disabled={locked}
+                        checked={!excluded.has(row)}
+                        onChange={(e) => {
+                          const next = new Set(excluded);
+                          if (e.target.checked) next.delete(row);
+                          else next.add(row);
+                          setExcluded(next);
+                        }}
+                      />
+                    )}
+                    Dòng {row} · {code}
+                  </label>
+                  <b>{actions[action]}</b>
+                </div>
+                {message && <div>{message}</div>}
+                {changes?.map(({ field, before, after }, i) => (
+                  <div key={i} className={styles.change}>
+                    <b>{field}</b>
+                    <span>
+                      Trước <del>{before || '(trống)'}</del>
+                    </span>
+                    <span>
+                      Sau <ins>{after || '(trống)'}</ins>
+                    </span>
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+          {!visible.length && <p>Không có dòng phù hợp.</p>}
+          {visible.length > 25 && (
+            <div className={styles.line}>
+              <button
+                type="button"
+                className={styles.button}
+                disabled={!page}
+                onClick={() => setPage(page - 1)}
+              >
+                Trang trước
+              </button>
+              {page + 1} / {Math.ceil(visible.length / 25)}
+              <button
+                type="button"
+                className={styles.button}
+                disabled={start + 25 >= visible.length}
+                onClick={() => setPage(page + 1)}
+              >
+                Trang sau
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {preview && !valid.size && <p>Không có dòng có thể nhập. Kiểm tra lại file và chế độ nếu cần.</p>}
+      {!!valid.size && (
+        <>
+          <p>
+            Đã chọn {selected.length} / {valid.size} dòng hợp lệ trên tất cả các trang. Chỉ những dòng đã chọn
+            sẽ được ghi.
+          </p>
+          {publish && (
+            <p className={styles.warning}>Xác nhận sẽ xuất bản ngay cả nội dung bản nháp hiện có.</p>
+          )}
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={locked || !selected.length}
+            onClick={() => submit('confirm')}
+          >
+            Xác nhận nhập {selected.length} dòng
+          </button>
+        </>
+      )}
+      {canRollback && (
+        <button type="button" className={styles.button} disabled={locked} onClick={() => submit('rollback')}>
+          Hoàn tác đợt nhập
+        </button>
+      )}
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          <button type="button" className={styles.button} onClick={() => window.location.reload()}>
+            Tải lại trang
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function ProductImportHelp({ path }: { path?: string }) {
+  const { data, collectionSlug } = useDocumentInfo();
+  const inForm = !!path || collectionSlug === 'product-imports';
+  if (inForm && data?.id && data.status)
+    return <ImportSummary key={data.id + '-' + data.updatedAt} initial={data as ProductImport} />;
+  const creating = inForm && !data?.id;
+  return (
+    <>
+      <section className={styles.panel}>
+        <div className={styles.line}>
+          <strong className={styles.title}>Nhập sản phẩm từ Excel</strong>
+          <a className={styles.button} href={creating ? historyURL : createURL}>
+            {creating ? 'Lịch sử nhập' : 'Đợt nhập mới'}
+          </a>
+        </div>
+        <Downloads />
+        <p>
+          Điền trang <b>SanPham</b> theo mã sản phẩm. Xem <b>HuongDan</b> và <b>DanhMuc</b> trong file mẫu.
+          Khi cập nhật, ô trống giữ nguyên dữ liệu cũ.
+        </p>
+        {creating && (
+          <p>
+            Dùng công cụ bên dưới để ghép cột, chọn chế độ nhập và gửi Excel
+            kèm ảnh ZIP. Tải file .xlsx lên biểu mẫu và bấm <b>Lưu</b> để kiểm tra trước khi chọn dòng và xác
+            nhận.
+          </p>
+        )}
+      </section>
+      {creating && <ImportTools />}
+    </>
+  );
+}
+
 export function ProductImportBar() {
   return (
-    <div className="lf-import-bar" style={{ ...box, margin: '12px var(--gutter-h) 16px', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '10px 16px' }}>
-      <span style={{ marginRight: 'auto' }}>Thêm / cập nhật nhiều sản phẩm cùng lúc bằng file Excel.</span>
-      <a href={CREATE_URL} style={primary}>
-        Import từ Excel
+    <div className={`lf-import-bar ${styles.panel} ${styles.bar} ${styles.line}`}>
+      <strong className={styles.title}>Sản phẩm · Excel</strong>
+      <a className={styles.primary} href={createURL}>
+        Nhập từ Excel
       </a>
-      <a href={TEMPLATE_URL} style={btn}>
+      <a className={styles.button} download href={api + '/sample?kind=full'}>
         File mẫu
       </a>
-      <a href={HISTORY_URL} style={{ ...btn, marginRight: 0 }}>
-        Nhập từ Excel
+      <a className={styles.button} download href={api + '/export?kind=full&page=1'}>
+        Xuất trang 1
+      </a>
+      <a className={styles.button} href={historyURL}>
+        Lịch sử nhập
       </a>
     </div>
   );

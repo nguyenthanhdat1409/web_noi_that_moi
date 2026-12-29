@@ -1,6 +1,9 @@
+import { enqueueImport, resumeImport } from '../import/queue';
+import { rollbackEndpoint } from '../import/rollback';
+import { exportEndpoints } from '../import/exportExcel';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { APIError, type CollectionConfig, type Endpoint } from 'payload';
+import { APIError, type CollectionConfig, type Endpoint, type Where } from 'payload';
 import { isAdmin, isAdminUser } from '../access';
 import { buildTemplate, runProductImport, importCheckedFile, type CheckedFile, type ImportResult } from '../import/productExcel';
 
@@ -22,9 +25,24 @@ const confirmImport: Endpoint = {
     const doc = await req.payload.findByID({ collection, id, depth: 0 });
     const snapshot = doc.details as CheckedFile | null;
     const conflict = () => Response.json({ message: 'Đợt này không thể xác nhận. Hãy tải lại trang để xem kết quả.' }, { status: 409 });
-    if (doc.status !== 'checked' || !doc.dryRun || doc.failed || !doc.totalRows || !(doc.created || doc.updated) ||
+    if (doc.status !== 'checked' || !doc.dryRun || !doc.totalRows || !(doc.created || doc.updated) ||
         req.headers.get('x-confirm-import') !== doc.updatedAt || !Array.isArray(snapshot?.rows) ||
         !Array.isArray(snapshot.results) || snapshot.rows.length !== doc.totalRows) return conflict();
+
+    const explicit = req.headers.get('content-type')?.includes('application/json');
+    if (explicit || doc.totalRows > 3) {
+      let selection: unknown;
+      if (explicit) {
+        try { selection = (await req.json?.())?.rows; }
+        catch { return Response.json({ message: 'Danh sách dòng không hợp lệ.' }, { status: 400 }); }
+      } else {
+        if (doc.failed) return conflict();
+        selection = snapshot.results.filter(r => r.action === 'would-create' || r.action === 'would-update').map(r => r.row);
+      }
+      const queued = await enqueueImport(req.payload, id, doc.updatedAt, selection, Number(req.user?.id));
+      return queued ? Response.json({ status: 'queued' }, { status: 202 }) : conflict();
+    }
+    if (doc.failed) return conflict();
 
     // Một lần nhận việc cho cả nhiều tab / nhiều máy chủ. Không tự chạy lại khi kết nối bị ngắt.
     const claimed = await req.payload.db.updateOne({
@@ -50,7 +68,7 @@ const confirmImport: Endpoint = {
     const { errors, ...summary } = result;
     await req.payload.update({
       collection, id, depth: 0, overrideAccess: true,
-      data: { ...summary, rowErrors: errors, dryRun: false },
+      data: { ...summary, details: { ...snapshot, results: result.details }, rowErrors: errors, dryRun: false },
     });
     return Response.json({ status: result.status });
   },
@@ -81,7 +99,7 @@ export const ProductImports: CollectionConfig = {
     read: isAdmin,
     create: isAdmin,
     update: () => false,
-    delete: isAdmin,
+    delete: ({ req }) => isAdminUser(req) ? { or: [{ dryRun: { equals: true } }, { status: { not_equals: 'checked' } }] } as Where : false,
   },
   upload: {
     // Lưu cạnh thư mục media (Docker: MEDIA_DIR=/app/media → /app/media/imports). Khi bật S3 thì lưu lên S3 (prefix imports/).
@@ -93,7 +111,9 @@ export const ProductImports: CollectionConfig = {
     disableLocalStorage: false,
   },
   endpoints: [
-    confirmImport,
+    confirmImport, resumeImport,
+    rollbackEndpoint,
+    ...exportEndpoints,
     {
       // GET /api/product-imports/template → tải file Excel mẫu
       path: '/template',
@@ -112,6 +132,9 @@ export const ProductImports: CollectionConfig = {
     },
   ],
   fields: [
+    {
+      name: 'operation', type: 'text', virtual: true, admin: { hidden: true },
+    },
     {
       name: 'help',
       type: 'ui',
@@ -215,10 +238,11 @@ export const ProductImports: CollectionConfig = {
         const buffer = req.file?.data;
         if (!buffer) throw new APIError('Chưa chọn file Excel (.xlsx).', 400);
         if (!/\.xlsx$/i.test(req.file?.name ?? '')) throw new APIError('Chỉ nhận file Excel .xlsx (tải file mẫu để làm theo).', 400);
-        const mode = data.mode === 'create' || data.mode === 'update' ? data.mode : 'upsert';
+        const scope = data.operation === 'price' || data.operation === 'images' ? data.operation : undefined;
+        const mode = scope ? 'update' : data.mode === 'create' || data.mode === 'update' ? data.mode : 'upsert';
         const publishMode = data.publishMode === 'published' ? 'published' : 'draft';
         const { errors, rows, details, ...rest } = await runProductImport(req.payload, buffer, {
-          mode, publish: publishMode === 'published', dryRun: true, user: req.user,
+          mode, operation: scope, publish: publishMode === 'published', dryRun: true, user: req.user,
         });
         return {
           ...data,

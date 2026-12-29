@@ -144,6 +144,7 @@ export interface Config {
   jobs: {
     tasks: {
       sendEmail: TaskSendEmail;
+      importProducts: TaskImportProducts;
       inline: {
         input: unknown;
         output: unknown;
@@ -523,6 +524,7 @@ export interface ProductCollection {
  */
 export interface ProductImport {
   id: number;
+  operation?: string | null;
   mode: 'upsert' | 'create' | 'update';
   publishMode: 'published' | 'draft';
   /**
@@ -1278,7 +1280,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'sendEmail';
+        taskSlug: 'inline' | 'sendEmail' | 'importProducts';
         taskID: string;
         input?:
           | {
@@ -1311,7 +1313,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'sendEmail') | null;
+  taskSlug?: ('inline' | 'sendEmail' | 'importProducts') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1507,6 +1509,7 @@ export interface ProductsSelect<T extends boolean = true> {
  * via the `definition` "product-imports_select".
  */
 export interface ProductImportsSelect<T extends boolean = true> {
+  operation?: T;
   mode?: T;
   publishMode?: T;
   dryRun?: T;
@@ -2259,7 +2262,7 @@ export interface SiteSetting {
   id: number;
   name: string;
   /**
-   * Leave blank to keep existing terms. Once set, use {{warrantyMonths}} months on the warranty policy page.
+   * Leave blank for the default 12 months. Use {{warrantyMonths}} months on the warranty policy page.
    */
   warrantyMonths?: number | null;
   foundingYear?: number | null;
@@ -2955,6 +2958,20 @@ export interface TaskSendEmail {
   };
   output: {
     messageId?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskImportProducts".
+ */
+export interface TaskImportProducts {
+  input: {
+    importId: number;
+    offset: number;
+    adminId: number;
+  };
+  output: {
+    completed: boolean;
   };
 }
 /**

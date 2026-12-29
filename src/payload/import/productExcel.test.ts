@@ -34,7 +34,9 @@ async function preview(payload: ReturnType<typeof mockPayload>, buffer: Buffer, 
   const doc = await hook({
     operation: 'create', data, req: { payload: payload.api, file: { name: 'test.xlsx', data: buffer }, user },
   } as Parameters<typeof hook>[0]);
-  payload.findByID.mockResolvedValue(JSON.parse(JSON.stringify({ ...doc, id: 1, updatedAt: 'stamp' })));
+  payload.findByID.mockImplementation(async ({ collection, id }) => collection === 'products'
+    ? { id, updatedAt: '2026-01-01', _status: 'published' }
+    : JSON.parse(JSON.stringify({ ...doc, id: 1, updatedAt: 'stamp' })));
   return doc;
 }
 

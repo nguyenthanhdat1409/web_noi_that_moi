@@ -2,6 +2,8 @@
 // Import sản phẩm từ file Excel (.xlsx) theo cấu trúc mẫu cố định.
 // - buildTemplate(): sinh file mẫu (sheet SanPham + HuongDan + DanhMuc).
 // - runProductImport(): đọc file và kiểm tra. importCheckedFile(): kiểm tra lại trước khi ghi.
+import { changesFor } from './changes';
+import { captureUndo, finishUndo, type ImportUndo } from './rollback';
 import { createHash } from 'node:crypto';
 import { ROOM_GROUPS } from '../../data/catalog';
 import { priceMode, validateProductPrice, type PriceType } from '../../lib/priceMode';
@@ -9,68 +11,15 @@ import type ExcelJS from 'exceljs';
 
 // exceljs nặng (~350 ms để nạp): chỉ tải khi thật sự đọc / tạo file Excel, không nạp lúc khởi động mọi API admin.
 const loadExcel = async () => (await import('exceljs')).default;
-import type { Payload, TypedUser } from 'payload';
+import type { Payload, TypedUser, PayloadRequest } from 'payload';
 import { slug as toSlug } from '../../data/site';
 import { COLORS, MATERIALS, type FacetOption } from '../../lib/catalog/facets';
 
 export const SHEET_NAME = 'SanPham';
 export const MAX_ROWS = 2000;
 
-type ColumnKey =
-  | 'code'
-  | 'name'
-  | 'nameEn'
-  | 'priceType'
-  | 'priceFrom'
-  | 'priceTo'
-  | 'rooms'
-  | 'price'
-  | 'salePrice'
-  | 'material'
-  | 'materials'
-  | 'colors'
-  | 'lengthCm'
-  | 'widthCm'
-  | 'heightCm'
-  | 'shortDescription'
-  | 'categories'
-  | 'collections'
-  | 'availability'
-  | 'featured'
-  | 'sortOrder'
-  | 'specs'
-  | 'images'
-  | 'videoUrl';
-
-type Column = { key: ColumnKey; header: string; width: number; required?: boolean; note: string; example: string };
-
-// Thứ tự cột của file mẫu. Khi đọc, cột được nhận theo TIÊU ĐỀ (không phụ thuộc thứ tự).
-export const COLUMNS: Column[] = [
-  { key: 'code', header: 'Mã sản phẩm', width: 16, required: true, note: 'Bắt buộc, duy nhất. Trùng mã đã có = cập nhật sản phẩm đó.', example: 'C815C' },
-  { key: 'name', header: 'Tên sản phẩm', width: 32, required: true, note: 'Bắt buộc khi tạo mới (tiếng Việt).', example: 'Ghế ăn gỗ sồi' },
-  { key: 'nameEn', header: 'Tên tiếng Anh', width: 26, note: 'Không bắt buộc.', example: 'Oak dining chair' },
-  { key: 'priceType', header: 'KieuGia', width: 18, note: 'Giá cụ thể (fixed), Khoảng giá (range) hoặc Liên hệ (contact). Để trống khi cập nhật để giữ kiểu giá hiện tại.', example: 'Giá cụ thể' },
-  { key: 'price', header: 'Giá (VNĐ)', width: 16, note: 'Giá cụ thể phải lớn hơn 0. Tạo mới không nhập kiểu và giá = Liên hệ.', example: '12500000' },
-  { key: 'salePrice', header: 'Giá khuyến mãi (VNĐ)', width: 18, note: 'Không bắt buộc. Phải lớn hơn 0 và nhỏ hơn giá gốc.', example: '' },
-  { key: 'priceFrom', header: 'GiaTu', width: 16, note: 'Giá từ (VNĐ) của khoảng giá. Bỏ trống nếu có giá biến thể.', example: '' },
-  { key: 'priceTo', header: 'GiaDen', width: 16, note: 'Giá đến (VNĐ) phải lớn hơn giá từ. Bỏ trống nếu có giá biến thể.', example: '' },
-  { key: 'material', header: 'Chất liệu', width: 20, note: 'Không bắt buộc.', example: 'Gỗ sồi tự nhiên' },
-  { key: 'materials', header: 'Nhóm chất liệu (bộ lọc)', width: 24, note: 'Giá trị trong cột "Nhóm chất liệu" của sheet DanhMuc, cách nhau dấu phẩy. Dùng cho bộ lọc trên web.', example: 'Gỗ sồi, Vải bọc' },
-  { key: 'colors', header: 'Nhóm màu (bộ lọc)', width: 22, note: 'Giá trị trong cột "Nhóm màu" của sheet DanhMuc, cách nhau dấu phẩy.', example: 'Màu gỗ tự nhiên' },
-  { key: 'lengthCm', header: 'Dài (cm)', width: 10, note: 'Số (cm). Dùng cho bộ lọc kích thước.', example: '45' },
-  { key: 'widthCm', header: 'Rộng (cm)', width: 10, note: 'Số (cm), chiều rộng / sâu.', example: '52' },
-  { key: 'heightCm', header: 'Cao (cm)', width: 10, note: 'Số (cm).', example: '80' },
-  { key: 'shortDescription', header: 'Mô tả ngắn', width: 40, note: 'Không bắt buộc.', example: 'Ghế ăn tựa lưng cong, đệm vải.' },
-  { key: 'categories', header: 'Danh mục', width: 22, note: 'Slug hoặc tên danh mục ĐÃ CÓ (xem sheet DanhMuc). Nhiều giá trị cách nhau dấu phẩy.', example: 'ghe-an' },
-  { key: 'rooms', header: 'Phong', width: 30, note: 'Tên phòng hoặc slug trong sheet DanhMuc. Nhiều phòng cách nhau dấu phẩy.', example: 'Phòng ăn, phong-khach' },
-  { key: 'collections', header: 'Bộ sưu tập', width: 22, note: 'Slug hoặc tên bộ sưu tập đã có, cách nhau dấu phẩy.', example: '' },
-  { key: 'availability', header: 'Tình trạng', width: 20, note: 'Có sẵn | Mới về | Đặt làm. Trống khi tạo mới = Có sẵn.', example: 'Có sẵn' },
-  { key: 'featured', header: 'Nổi bật', width: 10, note: 'Có / Không.', example: 'Không' },
-  { key: 'sortOrder', header: 'Thứ tự', width: 10, note: 'Số nguyên, nhỏ hiện trước.', example: '10' },
-  { key: 'specs', header: 'Thông số', width: 40, note: 'Dạng "Tên: Giá trị", mỗi thông số cách nhau dấu ; hoặc xuống dòng.', example: 'Kích thước: 45 x 52 x 80 cm; Hoàn thiện: Sơn PU' },
-  { key: 'images', header: 'Ảnh', width: 30, note: 'Tên file ảnh đã có trong Thư viện media, cách nhau dấu phẩy. Ảnh đầu = ảnh đại diện, còn lại = bộ ảnh.', example: 'ghe-an-1.webp, ghe-an-2.webp' },
-  { key: 'videoUrl', header: 'Link video YouTube', width: 30, note: 'Không bắt buộc.', example: '' },
-];
+import { COLUMNS, type ColumnKey } from './columns';
+export { COLUMNS, type ColumnKey } from './columns';
 
 const AVAILABILITY: Record<string, string> = {
   'in-stock': 'in-stock',
@@ -237,6 +186,7 @@ export async function readRows(buffer: Buffer): Promise<RawRow[]> {
       if (key) map.set(col, key);
     });
     if ([...map.values()].includes('code')) {
+      if (new Set(map.values()).size !== map.size) throw new Error('Nhiều cột cùng trỏ đến một trường. Hãy kiểm tra lại tiêu đề.');
       headerRow = r;
       map.forEach((k, c) => colKey.set(c, k));
       break;
@@ -271,9 +221,11 @@ export type ImportOptions = {
   publish: boolean;
   dryRun: boolean;
   user?: TypedUser | null;
+  req?: PayloadRequest;
+  operation?: 'price' | 'images';
 };
 type RowAction = 'created' | 'updated' | 'skipped' | 'failed' | 'would-create' | 'would-update';
-export type RowResult = { row: number; code: string; action: RowAction; id?: number | string; message?: string; fingerprint?: string };
+export type RowResult = { row: number; code: string; action: RowAction; id?: number | string; message?: string; fingerprint?: string; changes?: ReturnType<typeof changesFor>; undo?: ImportUndo; slug?: string };
 export type ImportResult = {
   status: 'success' | 'partial' | 'failed' | 'checked';
   totalRows: number;
@@ -355,6 +307,11 @@ export async function runProductImport(payload: Payload, buffer: Buffer, opts: I
   let rows: RawRow[];
   try {
     rows = await readRows(buffer);
+    if (opts.operation) {
+      const allowed = opts.operation === 'price' ? ['code','price','priceType','priceFrom','priceTo','salePrice'] : ['code','images'];
+      rows = rows.map(({row, values}) => ({ row, values: Object.fromEntries(Object.entries(values).filter(([k]) => allowed.includes(k))) }));
+      opts = { ...opts, mode: 'update' };
+    }
   } catch (e) {
     return { ...fileError(errMessage(e)), rows: [] };
   }
@@ -369,10 +326,10 @@ export function importCheckedFile(payload: Payload, checked: CheckedFile, opts: 
 async function processRows(payload: Payload, rows: RawRow[], opts: ImportOptions, expected?: RowResult[]): Promise<ImportResult> {
   if (!rows.length) return fileError('Sheet không có dòng dữ liệu nào.');
   const result: ImportResult = { status: 'checked', totalRows: rows.length, created: 0, updated: 0, skipped: 0, failed: 0, errors: [], details: [] };
-  const pending: { detail: RowResult; data: Record<string, unknown>; nameEn?: string }[] = [];
+  const pending: { found?: Record<string, unknown>; detail: RowResult; data: Record<string, unknown>; nameEn?: string }[] = [];
 
   // Tra cứu sẵn danh mục, bộ sưu tập, sản phẩm đã có (cả trong thùng rác), ảnh.
-  const base = { pagination: false, depth: 0, overrideAccess: true, locale: 'vi' } as const;
+  const base = { req: opts.req, pagination: false, depth: 0, overrideAccess: true, locale: 'vi' } as const;
   const codes = [...new Set(rows.map((r) => r.values.code).filter(Boolean) as string[])];
   const imageNames = [...new Set(rows.flatMap((r) => splitList(r.values.images)))];
   const [cats, cols, existing, media] = await Promise.all([
@@ -398,6 +355,11 @@ async function processRows(payload: Payload, rows: RawRow[], opts: ImportOptions
   const productByCode = new Map<string, any>(existing.docs.map((d: any) => [String(d.code).toLowerCase(), d]));
   const mediaByName = new Map<string, number | string>(media.docs.map((d: any) => [String(d.filename).toLowerCase(), d.id]));
 
+  const english = rows.some(r => r.values.nameEn) && codes.length
+    ? await payload.find({ ...base, collection: 'products', locale: 'en', fallbackLocale: false, draft: true, where: { code: { in: codes } }, select: { name: true } })
+    : { docs: [] };
+  const names = new Map(english.docs.map(d => [String(d.id), d.name]));
+  const approved = new Map(expected?.map(d => [d.row, d]));
   const seen = new Set<string>();
   const usedSlugs = new Set<string>();
 
@@ -541,20 +503,26 @@ async function processRows(payload: Payload, rows: RawRow[], opts: ImportOptions
       if (found) {
         data.slug = found.slug;
       } else {
-        let s = toSlug(v.name!);
-        const taken = usedSlugs.has(s) || (await payload.count({ collection: 'products', trash: true, overrideAccess: true, where: { slug: { equals: s } } })).totalDocs > 0;
+        let s = approved.get(row)?.slug || toSlug(v.name!);
+        const taken = usedSlugs.has(s) || (await payload.count({ req: opts.req, collection: 'products', trash: true, overrideAccess: true, where: { slug: { equals: s } } })).totalDocs > 0;
         if (taken) s = toSlug(`${v.name}-${code}`);
         usedSlugs.add(s);
         data.slug = s;
       }
 
       data._status = opts.publish ? 'published' : 'draft';
+      const changes = changesFor(found && { ...found, nameEn: names.get(String(found.id)) }, v.nameEn ? { ...data, nameEn: v.nameEn } : data);
+      if (found && !changes.length) {
+        skip('Không thay đổi');
+        continue;
+      }
       const detail: RowResult = {
+        changes, slug: String(data.slug),
         row, code, action: found ? 'would-update' : 'would-create', id: found?.id,
         fingerprint: createHash('sha256').update(JSON.stringify([found?.updatedAt, data, v.nameEn])).digest('hex'),
       };
       result.details.push(detail);
-      pending.push({ detail, data, nameEn: v.nameEn });
+      pending.push({ found, detail, data, nameEn: v.nameEn });
       if (found) result.updated++;
       else result.created++;
     } catch (e) {
@@ -577,10 +545,13 @@ async function processRows(payload: Payload, rows: RawRow[], opts: ImportOptions
   }
 
   result.created = result.updated = 0;
-  for (const { detail, data, nameEn } of pending) {
+  for (const { found, detail, data, nameEn } of pending) {
     const { row, code, id } = detail;
     try {
+      const undo = await captureUndo(payload, found, data, nameEn, opts.req);
       const common = {
+        req: opts.req,
+        overrideLock: false,
         collection: 'products' as const,
         locale: 'vi' as const,
         overrideAccess: true,
@@ -596,7 +567,7 @@ async function processRows(payload: Payload, rows: RawRow[], opts: ImportOptions
       if (nameEn) {
         try {
           const en: any = await payload.findByID({
-            collection: 'products',
+            collection: 'products', req: opts.req,
             id: doc.id,
             locale: 'en',
             fallbackLocale: false,
@@ -616,14 +587,17 @@ async function processRows(payload: Payload, rows: RawRow[], opts: ImportOptions
             data: { name: nameEn, ...(viSpecs.length ? { specs: specsEn } : {}), _status: data._status } as any,
           });
         } catch (e) {
+          if (opts.req) throw e;
           warning = `Đã lưu sản phẩm nhưng chưa ghi được tên tiếng Anh: ${errMessage(e)}`;
           result.errors.push({ row, code, message: warning });
         }
       }
+      detail.undo = await finishUndo(payload, undo, doc.id, opts.req);
       Object.assign(detail, { action: id != null ? 'updated' : 'created', id: doc.id, message: warning });
       if (id != null) result.updated++;
       else result.created++;
     } catch (e) {
+      if (opts.req) throw e;
       const message = errMessage(e);
       result.failed++;
       result.errors.push({ row, code, message });
