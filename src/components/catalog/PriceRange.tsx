@@ -1,13 +1,12 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import { useT } from '@/components/i18n/LocaleProvider';
+import { formatMoneyInput, parseMoney } from '@/lib/catalog/moneyInput';
 
 const fmt = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
-const parse = (s: string) => {
-  const n = Number(s.replace(/[^\d]/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : undefined;
-};
 const STEP = 500_000;
+/** Luôn bắt đầu từ 0 (không theo món rẻ nhất). */
+const lo = 0;
 
 /** Khoảng giá: thanh trượt 2 đầu + 2 ô nhập số. Gửi giá trị khi thả chuột / rời ô / Enter (không tải lại liên tục). */
 export default function PriceRange({
@@ -16,14 +15,13 @@ export default function PriceRange({
   max,
   onCommit,
 }: {
-  bounds: { min: number; max: number };
+  bounds: { max: number };
   min?: number;
   max?: number;
   onCommit: (min: number | undefined, max: number | undefined) => void;
 }) {
   const t = useT().filters;
   const id = useId();
-  const lo = Math.floor(bounds.min / STEP) * STEP;
   const hi = Math.max(Math.ceil(bounds.max / STEP) * STEP, lo + STEP);
   const [a, setA] = useState(min ?? lo);
   const [b, setB] = useState(max ?? hi);
@@ -35,11 +33,25 @@ export default function PriceRange({
     setB(max ?? hi);
     setTa(min !== undefined ? fmt(min) : '');
     setTb(max !== undefined ? fmt(max) : '');
-  }, [min, max, lo, hi]);
+  }, [min, max, hi]);
 
   const commit = (na: number, nb: number) => {
     const [x, y] = na <= nb ? [na, nb] : [nb, na];
-    onCommit(x > lo ? x : undefined, y < hi ? y : undefined);
+    const next = [x > lo ? x : undefined, y < hi ? y : undefined] as const;
+    if (next[0] !== min || next[1] !== max) return onCommit(...next);
+    // Không đổi khoảng lọc (vd. nhập quá mức cao nhất): đưa ô nhập và thanh trượt về đúng giá trị đang lọc.
+    setA(min ?? lo);
+    setB(max ?? hi);
+    setTa(min !== undefined ? fmt(min) : '');
+    setTb(max !== undefined ? fmt(max) : '');
+  };
+  /** Gõ tới đâu chấm phần nghìn tới đó, thanh trượt chạy theo. */
+  const typing = (setText: (v: string) => void, setValue: (v: number) => void, empty: number) => (e: ChangeEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    const { text, caret } = formatMoneyInput(el.value, el.selectionStart ?? undefined);
+    setText(text);
+    setValue(Math.min(hi, parseMoney(text) ?? empty));
+    requestAnimationFrame(() => el === document.activeElement && el.setSelectionRange(caret, caret));
   };
   const pct = (v: number) => ((v - lo) / (hi - lo)) * 100;
 
@@ -86,11 +98,8 @@ export default function PriceRange({
           inputMode="numeric"
           placeholder={fmt(lo)}
           value={ta}
-          onChange={(e) => setTa(e.target.value)}
-          onBlur={() => {
-            const v = parse(ta);
-            commit(v ?? lo, parse(tb) ?? hi);
-          }}
+          onChange={typing(setTa, setA, lo)}
+          onBlur={() => commit(parseMoney(ta) ?? lo, parseMoney(tb) ?? hi)}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
         />
         <span aria-hidden="true">–</span>
@@ -100,11 +109,8 @@ export default function PriceRange({
           inputMode="numeric"
           placeholder={fmt(hi)}
           value={tb}
-          onChange={(e) => setTb(e.target.value)}
-          onBlur={() => {
-            const v = parse(tb);
-            commit(parse(ta) ?? lo, v ?? hi);
-          }}
+          onChange={typing(setTb, setB, hi)}
+          onBlur={() => commit(parseMoney(ta) ?? lo, parseMoney(tb) ?? hi)}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
         />
         <span className="muted xsmall">{t.priceUnit}</span>
