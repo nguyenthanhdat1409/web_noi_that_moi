@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { footerColumns } from '@/data/menu';
-import { getStyleDetail, productsForStyle } from '@/data/styles';
 import { localizePath } from '../i18n/routing';
 import { filterFooterColumns, getHeaderMenu } from '../menu';
 import { getCollectionPage, getCollections } from './collections';
 import { buildProductWhere, parseFilters, serializeFilters } from './filters';
 import { getHomeArrivals } from './search';
-import { getAllProductCards } from './index';
 
 const { find, count } = vi.hoisted(() => ({ find: vi.fn(), count: vi.fn() }));
 vi.mock('@payload-config', () => ({ default: {} }));
@@ -119,17 +117,5 @@ describe('Product grids', () => {
     products = Array.from({ length: 6 }, (_, i) => product(i));
     expect(await getHomeArrivals('en')).toHaveLength(6);
     expect(find.mock.calls.filter(([q]) => q.collection === 'products')).toHaveLength(1);
-  });
-
-  it('uses exact codes for legacy products, ignores material keywords and respects overrides', async () => {
-    products = [product(1, 'C836'), { ...product(2, 'C485'), styles: [] }, product(3, 'C819')];
-    const codes = async (slug: string) => productsForStyle(getStyleDetail(slug)!, (await getAllProductCards()).items).map((p) => p.code);
-    expect(await codes('duong-dai')).toEqual(['C836']);
-    expect(await codes('toi-gian')).toEqual(['C485']);
-    expect(await codes('moc-mac')).toEqual([]);
-    products[1].styles = ['duong-dai', 'moc-mac'];
-    expect(await codes('duong-dai')).toEqual(['C836', 'C485']);
-    expect(await codes('toi-gian')).toEqual([]);
-    expect(await codes('moc-mac')).toEqual(['C485']);
   });
 });

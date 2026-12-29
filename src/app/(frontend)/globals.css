@@ -172,6 +172,8 @@ a.mega-title:hover { color: var(--wood-brown); }
 /* 3. Bộ sưu tập: các cột chữ + 1 ảnh bên phải */
 .mega-collections { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)) minmax(0, 1.25fr); }
 .mega-feature { grid-column: -2 / -1; }
+.mega-collections .mega-col { grid-column: 1 / -2; }
+.mega-collections .mega-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
 /* 5. Về chúng tôi: 2 cột chữ + banner showroom + hàng thương hiệu */
 .mega-about { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr); }
 .mega-promo { grid-column: -2 / -1; position: relative; border-radius: 10px; overflow: hidden; min-height: 200px; display: flex; align-items: flex-end; background: var(--wood); text-decoration: none; }
@@ -1867,6 +1869,7 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 /* ===== Bộ sưu tập (/bo-suu-tap) ===== */
 .bst-cover { position: relative; aspect-ratio: 16 / 7; border-radius: 16px; overflow: hidden; background: var(--sand); margin-top: 20px; }
 .bst-cover img { object-fit: cover; }
+.bst-list { margin-top: 32px; }
 .bst-h { font-family: var(--display); font-size: 24px; font-weight: 500; margin: 36px 0 16px; }
 .bst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px 20px; }
 .bst-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); }

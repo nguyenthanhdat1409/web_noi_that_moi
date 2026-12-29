@@ -78,7 +78,10 @@ const LEGACY_PAGES: Readonly<Record<string, string>> = {
   '/phong-tho': '/decor',
   '/phu-kien': categoryPath('den-trang-tri'),
   // Bỏ khỏi menu (CR menu 5 mục): trang tổng Phong cách → Bộ sưu tập; trang tổng Không gian → tất cả sản phẩm.
-  // Trang con (/phong-cach/dong-duong, /phong-khach…) giữ nguyên URL.
+  // Trang phong cách viết cứng trước đây → bộ sưu tập cùng tên trong CMS.
+  '/phong-cach/duong-dai': '/bo-suu-tap/duong-dai',
+  '/phong-cach/moc-mac': '/bo-suu-tap/moc-mac',
+  '/phong-cach/toi-gian': '/bo-suu-tap/toi-gian',
   '/phong-cach': '/bo-suu-tap',
   '/khong-gian': '/san-pham',
   // Link footer cũ (CMS) → trang danh mục (bug sheet STT 34).

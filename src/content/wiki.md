@@ -10,7 +10,7 @@ Phần A hướng dẫn khách mua hàng. Phần B dành cho chủ cửa hàng v
 
 ### A1. Trang chủ và menu
 
-Khách có thể xem sản phẩm theo phòng, phong cách hoặc bộ sưu tập. Để sửa ảnh lớn, khối nội dung, lời khách hàng và hỏi đáp, xem [B7](#b7-noi-dung-trang-chu-trang-bai-viet).
+Khách có thể xem sản phẩm theo phòng hoặc bộ sưu tập. Để sửa ảnh lớn, khối nội dung, lời khách hàng và hỏi đáp, xem [B7](#b7-noi-dung-trang-chu-trang-bai-viet).
 
 ![Trang chủ](/wiki/w-trang-chu.webp)
 
@@ -25,7 +25,7 @@ Menu chính có năm mục:
 | **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
 | **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cột ngoài cùng bên phải là ảnh **Mền gối nhung**. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
 | **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc và Decor. |
-| **Bộ sưu tập** | Các bộ sưu tập đã đăng, phong cách và các dịp như Đón Tết khi có sản phẩm. |
+| **Bộ sưu tập** | Mỗi bộ sưu tập đã đăng trong admin là một mục con. |
 | **Về chúng tôi** | Giới thiệu, liên hệ, chính sách và **Thương hiệu khác** nếu cửa hàng đã thêm liên kết. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
@@ -195,7 +195,7 @@ Vào **Sản phẩm › Sản phẩm**. Tìm theo tên có hoặc không dấu, 
 
 1. Với quyền Admin, bấm **+ Thêm sản phẩm**. Kiểm tra thanh ngôn ngữ đang ở **Tiếng Việt**. Để sửa mẫu cũ, bấm vào mẫu rồi chọn **Chỉnh sửa đầy đủ**.
 2. Trong **Thông tin**, nhập **Tên sản phẩm**, **Mã sản phẩm** duy nhất và chọn **Ảnh đại diện**. Chọn **Kiểu giá** theo bảng dưới.
-3. Chọn ít nhất một **Danh mục** theo loại hàng. Chọn **Danh mục chính** trong các mục vừa chọn. Điền **Phòng**, **Phong cách** và **Bộ sưu tập** để mẫu xuất hiện đúng nơi. Ví dụ, một bàn trà có thể thuộc danh mục Bàn trà, phòng khách và phong cách Tối giản.
+3. Chọn ít nhất một **Danh mục** theo loại hàng. Chọn **Danh mục chính** trong các mục vừa chọn. Điền **Phòng** và **Bộ sưu tập** để mẫu xuất hiện đúng nơi. Ví dụ, một bàn trà có thể thuộc danh mục Bàn trà, phòng khách và bộ sưu tập Tối giản.
 4. Nhập chất liệu, kích thước theo cm, mô tả ngắn, mô tả chi tiết và thông số. Chọn riêng **Chất liệu (bộ lọc)** và **Nhóm màu (bộ lọc)** để khách lọc được.
 5. Trong **Hình ảnh & video**, thêm ảnh phụ và video hoặc đường dẫn YouTube. Vào **Kích cỡ / màu** nếu có nhiều lựa chọn. Mỗi dòng cần một mã riêng, có thể dùng mã gợi ý. Kiểm tra ảnh, giá, ô **Còn hàng** và tồn kho của từng dòng.
 6. Ở **Danh mục & liên quan**, chọn sản phẩm liên quan theo thứ tự muốn giới thiệu hoặc để trống cho web tự gợi ý. Ở **Nâng cao**, để trống **Đường dẫn (tự tạo)** khi thêm mới để lấy theo tên. Hạn chế đổi đường dẫn đã gửi khách. Kiểm tra thứ tự, tiêu đề, mô tả và ảnh SEO.
@@ -241,7 +241,7 @@ Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng 
 - Bản nháp không hiện trên web. Bộ sưu tập đã đăng cần có ít nhất sản phẩm, nội dung hoặc hình ảnh.
 - Để ẩn một bộ sưu tập, chọn **Gỡ khỏi web**. Để xoá, chuyển vào thùng rác.
 - Giữ nguyên **Đường dẫn** `men-goi-nhung`, vì menu Phòng và trang chủ đang dẫn tới bộ này.
-- Phản Nan, Chân Xéo, Tay Nắm Đồng và bộ sưu tập Tủ sơn màu không hiện trong menu theo yêu cầu trước đây của cửa hàng.
+- **Đương đại**, **Mộc mạc** và **Tối giản** cũng là bộ sưu tập trong admin. Sửa, ẩn hoặc xoá như các bộ khác.
 
 ![Menu Bộ sưu tập](/wiki/w-menu-bo-suu-tap.webp)
 
@@ -466,7 +466,7 @@ Admin mở **Hệ thống › Nhật ký thao tác**. Đối chiếu thời gian
 
 **Đã sửa nhưng khách chưa thấy thay đổi?**
 
-Kiểm tra đúng ngôn ngữ và trạng thái đăng. Thoát bản xem trước rồi tải lại trang. Nếu thiếu mẫu trong một nhóm, kiểm tra danh mục, phòng, phong cách và bộ sưu tập đã chọn ở [B4](#b4-san-pham). Kiểm tra cả bộ lọc khách đang dùng.
+Kiểm tra đúng ngôn ngữ và trạng thái đăng. Thoát bản xem trước rồi tải lại trang. Nếu thiếu mẫu trong một nhóm, kiểm tra danh mục, phòng và bộ sưu tập đã chọn ở [B4](#b4-san-pham). Kiểm tra cả bộ lọc khách đang dùng.
 
 **Vì sao không có nút mua ngay?**
 

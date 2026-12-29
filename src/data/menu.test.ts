@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_GROUPS, ROOM_SLUGS } from './catalog';
-import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, stackColumns, staticMenu } from './menu';
-import { cmsCollectionColumn, visibleCollectionColumns } from '@/lib/menu';
+import { MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, stackColumns, staticMenu } from './menu';
+import { cmsCollectionColumn } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
   it('hiển thị Decor trong menu Phòng, dẫn tới /decor', () => {
@@ -76,35 +76,11 @@ describe('cấu hình menu header', () => {
   });
 });
 
-describe('visibleCollectionColumns (ẩn bộ sưu tập trống)', () => {
-  it('không có số liệu → chỉ còn Phong cách', () => {
-    expect(visibleCollectionColumns(new Map(), 'vi').map((c) => c.key)).toEqual(['styles']);
-  });
-
-  it('chỉ hiện dịp đã có sản phẩm; tình trạng hàng nằm ở menu Sản phẩm', () => {
-    const cols = visibleCollectionColumns(new Map([['/bo-suu-tap/don-tet', 1]]), 'vi');
-    expect(cols.map((c) => c.key)).toEqual(['styles', 'occasions']);
-    expect(cols.find((c) => c.key === 'occasions')!.items.map((i) => i.label)).toEqual(['Đón Tết']);
-  });
-
-  it('không còn nhóm "Dòng thiết kế" (bug sheet STT 55)', () => {
-    expect(COLLECTION_MENU.columns.some((c) => c.key === 'lines')).toBe(false);
-    const lineHrefs = ['/bo-suu-tap/phan-nan', '/bo-suu-tap/chan-xeo', '/bo-suu-tap/tay-nam-dong', '/bo-suu-tap/tu-son-mau'];
-    const cols = visibleCollectionColumns(new Map(lineHrefs.map((h) => [h, 9])), 'vi');
-    expect(cols.flatMap((c) => c.items).some((i) => lineHrefs.includes(i.href))).toBe(false);
-  });
-
-  it('Phong cách không còn "Đông Dương" (bug sheet STT 56)', () => {
-    const styles = visibleCollectionColumns(new Map(), 'vi').find((c) => c.key === 'styles')!;
-    expect(styles.items.map((i) => i.label)).toEqual(['Đương đại', 'Mộc mạc', 'Tối giản']);
-    expect(staticMenu('vi').collections.columns.flatMap((c) => c.items).some((i) => i.href === '/phong-cach/dong-duong')).toBe(false);
-  });
-});
-
 describe('cmsCollectionColumn (STT 151)', () => {
-  it('mỗi bộ sưu tập là 1 mục con, trừ Dòng thiết kế và mục đã có ở Theo dịp', () => {
-    const cols = ['bo-moi', 'don-tet', 'phan-nan', 'tu-son-mau'].map((slug) => ({ slug, title: slug }));
-    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Bộ sưu tập', items: [{ label: 'bo-moi', href: '/bo-suu-tap/bo-moi' }] }]);
+  it('mỗi bộ sưu tập admin đăng là 1 mục con, không có mục viết cứng', () => {
+    const cols = ['bo-moi', 'duong-dai', 'phan-nan'].map((slug) => ({ slug, title: slug }));
+    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Bộ sưu tập', items: cols.map((x) => ({ label: x.title, href: `/bo-suu-tap/${x.slug}` })) }]);
+    expect(staticMenu('vi').collections.columns).toEqual([]);
     expect(cmsCollectionColumn([{ slug: 'x', title: 'Translation pending', untranslated: true }], 'en')).toEqual([]);
     expect(cmsCollectionColumn([], 'vi')).toEqual([]);
     expect(cmsCollectionColumn(null, 'vi')).toEqual([]);

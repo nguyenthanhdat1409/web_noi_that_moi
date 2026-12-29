@@ -5,7 +5,6 @@ import NewArrivalsRail from '@/components/NewArrivalsRail';
 import ProductBrowser from '@/components/catalog/ProductBrowser';
 import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 import ProductListing from '@/components/ProductListing';
-import StyleDetailPage from '@/app/(frontend)/[lang]/phong-cach/[slug]/page';
 import type { CatalogCard } from './card';
 
 vi.mock('@/components/catalog/SearchParamsSync', () => ({ default: () => null }));
@@ -23,11 +22,7 @@ vi.mock('@/components/cart/QuickAdd', () => ({ default: () => null }));
 
 vi.mock('@/lib/cms', () => ({
   getSiteData: async () => ({ site: { zalo: 'https://zalo.me/test' } }),
-  getHomeSections: async () => [],
 }));
-vi.mock('@/lib/draftPreview', () => ({ isDraftPreview: async () => false }));
-vi.mock('@/components/Motion', () => ({ default: 'div' }));
-vi.mock('@/lib/catalog', () => ({ getAllProductCards: async () => ({ fromCms: true, items: [item] }) }));
 vi.mock('@/lib/catalog/search', () => ({
   getFacets: async () => ({}),
   searchProducts: async ({ scope }: { scope?: string }) =>
@@ -73,18 +68,5 @@ describe('Empty sections', () => {
     expect(html).toContain(locale === 'vi' ? 'Đặt lịch xem showroom' : 'Book a showroom visit');
     expect(html).toContain('href="https://zalo.me/test"');
     expect(html).toContain(item.name);
-  });
-
-  it.each([
-    ['duong-dai', 'Ít đường nét. Nhiều cá tính.', true],
-    ['moc-mac', 'Nắng sớm, gỗ mộc, chân trần.', false],
-    ['toi-gian', 'Ít món hơn, sống nhiều hơn', false],
-  ] as const)('keeps booking visible and only shows matching products on %s', async (slug, headline, matches) => {
-    const page = await StyleDetailPage({ params: Promise.resolve({ lang: 'vi', slug }) });
-    const html = renderToStaticMarkup(page);
-    expect(html).toContain(headline);
-    expect(html.match(/class="sd-p"/g)).toHaveLength(1);
-    expect(html.includes('sd-products')).toBe(matches);
-    expect(html).toContain('Đặt lịch xem showroom');
   });
 });

@@ -26,6 +26,7 @@ import * as migration_20261226_143000_product_import_jobs from './20261226_14300
 import * as migration_20261229_014725_sheet_142_151 from './20261229_014725_sheet_142_151';
 import * as migration_20261229_081500_tu_tivi from './20261229_081500_tu_tivi';
 import * as migration_20261229_100000_tu_tivi_nhom_tu from './20261229_100000_tu_tivi_nhom_tu';
+import * as migration_20261229_110000_style_collections from './20261229_110000_style_collections';
 
 export const migrations = [
   {
@@ -167,5 +168,10 @@ export const migrations = [
     up: migration_20261229_100000_tu_tivi_nhom_tu.up,
     down: migration_20261229_100000_tu_tivi_nhom_tu.down,
     name: '20261229_100000_tu_tivi_nhom_tu',
+  },
+  {
+    up: migration_20261229_110000_style_collections.up,
+    down: migration_20261229_110000_style_collections.down,
+    name: '20261229_110000_style_collections',
   },
 ];

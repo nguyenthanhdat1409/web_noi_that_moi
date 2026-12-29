@@ -250,12 +250,8 @@ export const Products: CollectionConfig = {
                 { value: 'moc-mac', label: { vi: 'Mộc mạc', en: 'Rustic' } },
                 { value: 'toi-gian', label: { vi: 'Tối giản', en: 'Minimalist' } },
               ],
-              admin: {
-                description: {
-                  vi: 'Chọn phong cách để hiển thị sản phẩm trên trang tương ứng. Để trống sẽ dùng danh sách mã sản phẩm cũ.',
-                  en: 'Choose the styles this product appears under. Leave blank to use the legacy product code list.',
-                },
-              },
+              // Trang Phong cách đã chuyển thành bộ sưu tập trong CMS; giữ cột dữ liệu, ẩn khỏi form.
+              admin: { hidden: true },
             },
             {
               name: 'collections',
