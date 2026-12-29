@@ -9,16 +9,24 @@ export type CatGroupDef = CatDef & { items: CatDef[] };
 
 export const PRODUCT_GROUPS: CatGroupDef[] = [
   {
-    slug: 'sofa-ghe',
-    title: 'Sofa & ghế',
-    en: 'Sofas & chairs',
+    slug: 'sofa',
+    title: 'Sofa',
+    en: 'Sofas',
     items: [
       { slug: 'sofa-2-3-cho', title: 'Sofa 2–3 chỗ', en: '2–3 seater sofas' },
       { slug: 'sofa-goc-chu-l', title: 'Sofa góc chữ L', en: 'L-shaped sofas' },
       { slug: 'sofa-go-daybed', title: 'Sofa gỗ – daybed', en: 'Wooden sofas & daybeds' },
+    ],
+  },
+  {
+    slug: 'ghe',
+    title: 'Ghế',
+    en: 'Chairs',
+    items: [
       { slug: 'ghe-don', title: 'Ghế đơn', en: 'Armchairs' },
       { slug: 'ghe-an', title: 'Ghế ăn', en: 'Dining chairs' },
       { slug: 'don-ghe-bang', title: 'Đôn – ghế băng', en: 'Stools & benches' },
+      { slug: 'ghe-bar', title: 'Ghế bar', en: 'Bar stools' },
     ],
   },
   {
@@ -31,47 +39,51 @@ export const PRODUCT_GROUPS: CatGroupDef[] = [
       { slug: 'ban-tra-ban-cafe', title: 'Bàn trà – bàn cafe', en: 'Coffee tables' },
       { slug: 'ban-console', title: 'Bàn console', en: 'Console tables' },
       { slug: 'ban-ben', title: 'Bàn bên', en: 'Side tables' },
+      { slug: 'ban-tho-dung', title: 'Bàn thờ', en: 'Altars' },
     ],
   },
   {
-    slug: 'giuong-tu-dau-giuong',
-    title: 'Giường & tủ đầu giường',
-    en: 'Beds & bedside tables',
+    slug: 'giuong',
+    title: 'Giường',
+    en: 'Beds',
     items: [
       { slug: 'giuong-go', title: 'Giường gỗ', en: 'Wooden beds' },
       { slug: 'giuong-boc-vai', title: 'Giường bọc vải', en: 'Upholstered beds' },
-      { slug: 'tu-dau-giuong-tu-hoc-keo', title: 'Tủ đầu giường – tủ hộc', en: 'Bedside tables & chests' },
     ],
   },
   {
-    slug: 'tu-ke',
-    title: 'Tủ & kệ',
-    en: 'Cabinets & shelving',
+    slug: 'tu',
+    title: 'Tủ',
+    en: 'Cabinets',
+    items: [
+      { slug: 'tu-chen', title: 'Tủ hộc kéo', en: 'Drawer cabinets' },
+      { slug: 'tu-dau-giuong-tu-hoc-keo', title: 'Tủ đầu giường', en: 'Bedside tables' },
+    ],
+  },
+  {
+    slug: 'ke',
+    title: 'Kệ',
+    en: 'Shelving',
     items: [
       { slug: 'ke-tivi', title: 'Kệ tivi', en: 'TV consoles' },
       { slug: 'ke-sach-tu-sach', title: 'Kệ sách – tủ sách', en: 'Bookcases' },
-      { slug: 'tu-chen', title: 'Tủ chén', en: 'Sideboards' },
     ],
   },
-  {
-    slug: 'ban-tho',
-    title: 'Bàn thờ',
-    en: 'Altars',
-    items: [
-      { slug: 'ban-tho-dung', title: 'Bàn thờ đứng', en: 'Standing altars' },
-      { slug: 'tu-tho', title: 'Tủ thờ', en: 'Altar cabinets' },
-    ],
-  },
+  { slug: 'tu-son-mau', title: 'Tủ sơn màu', en: 'Painted cabinets', items: [] },
   {
     slug: 'den-trang-tri',
-    title: 'Đèn & trang trí',
-    en: 'Lighting & decor',
+    title: 'Decor',
+    en: 'Decor',
     items: [
-      { slug: 'den', title: 'Đèn', en: 'Lamps' },
-      { slug: 'tuong-go', title: 'Tượng gỗ', en: 'Wood sculptures' },
-      { slug: 'guong', title: 'Gương', en: 'Mirrors' },
+      { slug: 'tranh', title: 'Tranh treo tường', en: 'Wall art' },
+      { slug: 'den', title: 'Đèn trang trí', en: 'Decorative lamps' },
+      { slug: 'tuong-go', title: 'Tượng Phật gỗ', en: 'Wooden Buddha statues' },
+      { slug: 'guong', title: 'Gương trang trí', en: 'Decorative mirrors' },
+      { slug: 'do-thuy-tinh', title: 'Đồ thủy tinh', en: 'Glassware' },
       { slug: 'gom-su', title: 'Gốm sứ', en: 'Ceramics' },
-      { slug: 'tranh', title: 'Tranh trang trí', en: 'Wall art' },
+      { slug: 'den-gom', title: 'Đèn gốm', en: 'Ceramic lamps' },
+      { slug: 'tuong-da-san-vuon', title: 'Tượng đá để sân vườn', en: 'Stone garden statues' },
+      { slug: 'outdoor', title: 'Outdoor', en: 'Outdoor' },
     ],
   },
 ];
@@ -92,7 +104,7 @@ export const ROOM_GROUPS: RoomDef[] = [
   { slug: 'phong-an', title: 'Phòng ăn', en: 'Dining room', img: '', cats: ['ban-an', 'ghe-an', 'tu-chen'] },
   { slug: 'phong-ngu', title: 'Phòng ngủ', en: 'Bedroom', img: '', cats: ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'] },
   { slug: 'phong-lam-viec', title: 'Phòng làm việc', en: 'Home office', img: '', cats: ['ban-lam-viec', 'ke-sach-tu-sach'] },
-  { slug: 'phong-tho', title: 'Phòng thờ', en: 'Altar room', img: '', cats: ['ban-tho-dung', 'tu-tho'] },
+  { slug: 'phong-tho', title: 'Phòng thờ', en: 'Altar room', img: '', cats: ['ban-tho-dung'] },
 ];
 
 /**
@@ -100,7 +112,7 @@ export const ROOM_GROUPS: RoomDef[] = [
  * (nhóm `extra` hiện nhãn "Đi kèm"). Một danh mục có thể nằm ở nhiều phòng (vd. Đèn), nên sản phẩm
  * chỉ quản lý một lần mà hiện ở nhiều phòng. Nhóm không có tiêu đề = món chính, không cần tên nhóm.
  * Danh mục có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm thì ẩn khỏi bộ lọc trang phòng.
- * Chưa có ở đây (không phải danh mục loại): "Tủ sơn màu" là bộ sưu tập CMS, "Mền gối nhung" là thương hiệu khác.
+ * Chưa có ở đây (không phải danh mục loại): "Mền gối nhung" là thương hiệu khác.
  */
 export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[] };
 
@@ -109,7 +121,7 @@ export const MIN_ROOM_CAT_PRODUCTS = 3;
 export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
   'phong-khach': [
     { title: 'Sofa và ghế', en: 'Sofas & chairs', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'don-ghe-bang'] },
-    { title: 'Bàn & kệ', en: 'Tables & consoles', cats: ['ban-tra-ban-cafe', 'ban-console', 'ban-ben', 'ke-tivi'] },
+    { title: 'Bàn, tủ & kệ', en: 'Tables & storage', cats: ['ban-tra-ban-cafe', 'ban-console', 'ban-ben', 'ke-tivi', 'tu-son-mau'] },
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'gom-su'] },
   ],
   'phong-an': [
@@ -125,7 +137,7 @@ export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'tuong-go'] },
   ],
   'phong-tho': [
-    { cats: ['ban-tho-dung', 'tu-tho'] },
+    { cats: ['ban-tho-dung'] },
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['tuong-go', 'den'] },
   ],
 };
@@ -135,7 +147,7 @@ export const roomFilterSlugs = (room: RoomSlug) => ROOM_FILTER_GROUPS[room].flat
 
 /**
  * Bộ sưu tập CMS từng là nhóm "Dòng thiết kế". Nhóm này đã bỏ khỏi toàn site (bug sheet STT 55): không còn trong
- * menu, trang chủ và trang /bo-suu-tap. Trang /bo-suu-tap/<slug> vẫn mở được (vd. "Tủ sơn màu" trong menu Sản phẩm).
+ * menu, trang chủ và trang /bo-suu-tap. Trang /bo-suu-tap/<slug> vẫn mở được ("Tủ sơn màu" trong menu Sản phẩm là danh mục loại, không phải bộ sưu tập này).
  */
 export const DESIGN_LINES: CatDef[] = [
   { slug: 'phan-nan', title: 'Phản Nan', en: 'Slatted' },
@@ -165,8 +177,8 @@ export const LEGACY_SUB_REDIRECTS: Record<string, string> = {
   'tu-dau-giuong-tu-hoc': categoryPath('tu-dau-giuong-tu-hoc-keo'),
   'tranh-trang-tri': categoryPath('tranh'),
   'den-gom': categoryPath('den'),
-  'tu-son-mau': '/bo-suu-tap/tu-son-mau',
-  'tu-son-mau-tu-son-mau': '/bo-suu-tap/tu-son-mau',
+  'tu-son-mau': categoryPath('tu-son-mau'),
+  'tu-son-mau-tu-son-mau': categoryPath('tu-son-mau'),
 };
 
 export const legacySubPath = (sub: string) => LEGACY_SUB_REDIRECTS[sub] ?? categoryPath(sub);

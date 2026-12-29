@@ -19,9 +19,14 @@ describe('groupRoomCategories (bug sheet STT 20)', () => {
     const out = groupRoomCategories('phong-khach', ['sofa-2-3-cho', 'ban-tra-ban-cafe', 'ke-tivi'], titles, counts, 'vi');
     expect(out.map((c) => c.slug)).toEqual(['sofa-2-3-cho', 'ghe-don', 'ban-tra-ban-cafe', 'ke-tivi', 'den', 'tranh']);
     expect(out[0].group).toBe('Sofa và ghế');
-    expect(out[2].group).toBe('Bàn & kệ');
+    expect(out[2].group).toBe('Bàn, tủ & kệ');
     expect(out.filter((c) => c.extra).map((c) => c.slug)).toEqual(['den', 'tranh']);
     expect(out[4].group).toBe('Đi kèm');
+  });
+
+  it('Phòng khách: Tủ sơn màu xếp ngay sau Kệ tivi', () => {
+    const out = groupRoomCategories('phong-khach', ['tu-son-mau'], { ...titles, 'tu-son-mau': 'Tủ sơn màu' }, { 'ban-tra-ban-cafe': 3, 'ke-tivi': 3, 'tu-son-mau': 5, den: 3 }, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(['ban-tra-ban-cafe', 'ke-tivi', 'tu-son-mau', 'den']);
   });
 
   it('ẩn danh mục có dưới 3 sản phẩm', () => {

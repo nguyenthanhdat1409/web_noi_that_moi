@@ -1,34 +1,67 @@
 import { describe, expect, it } from 'vitest';
 import { PRODUCT_GROUPS, ROOM_SLUGS } from './catalog';
-import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, staticMenu } from './menu';
-import { visibleCollectionColumns } from '@/lib/menu';
+import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, stackColumns, staticMenu } from './menu';
+import { cmsCollectionColumn, visibleCollectionColumns } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
-  it('hiển thị Decor trong menu Theo phòng và giữ đường dẫn cũ', () => {
+  it('hiển thị Decor trong menu Phòng và giữ đường dẫn cũ', () => {
     expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/phong-tho')).toMatchObject({
       title: 'Decor',
       note: 'Đồ trang trí, Indoor, Outdoor',
     });
   });
 
-  it('thanh menu đúng 5 mục, chỉ Cảm hứng là link thẳng', () => {
-    expect(MENU_BAR.map((b) => b.label.vi)).toEqual(['Sản phẩm', 'Theo phòng', 'Bộ sưu tập', 'Cảm hứng', 'Về chúng tôi']);
-    expect(MENU_BAR.filter((b) => !b.panel).map((b) => b.href)).toEqual(['/cam-hung']);
+  it('thanh menu 4 mục, Cảm hứng đang ẩn (STT 146, 148)', () => {
+    expect(staticMenu().bar.map((b) => b.label)).toEqual(['Sản phẩm', 'Phòng', 'Bộ sưu tập', 'Về chúng tôi']);
+    expect(MENU_BAR.filter((b) => b.hidden).map((b) => b.href)).toEqual(['/cam-hung']);
   });
 
-  it('menu Sản phẩm: 6 cột, mọi link /danh-muc/<slug> là danh mục có thật (đúng cột cha)', () => {
-    expect(PRODUCT_MENU.columns).toHaveLength(6);
+  it('menu Sản phẩm: 8 nhóm, mọi link /danh-muc/<slug> là danh mục có thật (đúng cột cha)', () => {
+    expect(PRODUCT_MENU.columns).toHaveLength(8);
     for (const col of PRODUCT_MENU.columns) {
       const group = PRODUCT_GROUPS.find((g) => `/danh-muc/${g.slug}` === col.href);
       expect(group, col.key).toBeDefined();
-      for (const it of col.items.filter((i) => i.href.startsWith('/danh-muc/'))) {
+      for (const it of col.items) {
         expect(group!.items.map((c) => `/danh-muc/${c.slug}`), it.label.vi).toContain(it.href);
       }
     }
   });
 
-  it('menu Theo phòng: đúng 5 phòng, khớp trang phòng', () => {
-    expect(ROOM_MENU.rooms.map((r) => r.slug)).toEqual([...ROOM_SLUGS]);
+  it('"Sản phẩm mới" nằm cạnh "Tất cả sản phẩm", mở danh sách hàng mới', () => {
+    expect(staticMenu('vi').products.fresh).toEqual({ label: 'Sản phẩm mới', href: '/san-pham?avail=new' });
+    expect(staticMenu('en').products.fresh.label).toBe('New products');
+    expect(staticMenu('vi').products.shortcuts.map((l) => l.label)).toEqual(['Có sẵn tại showroom', 'Nhận đặt làm', 'Bán chạy', 'Giảm giá']);
+  });
+
+  it('Sofa/Ghế và Tủ/Kệ là nhóm riêng, xếp chung cột; Tủ sơn màu đứng riêng', () => {
+    const cols = staticMenu('vi').products.columns;
+    expect(stackColumns(cols).map((g) => g.map((c) => c.title))).toEqual([
+      ['Sofa', 'Ghế'], ['Bàn'], ['Giường'], ['Tủ', 'Kệ'], ['Tủ sơn màu'], ['Decor'],
+    ]);
+    expect(cols[0].items.map((i) => i.label)).toEqual(['Sofa 2–3 chỗ', 'Sofa góc chữ L', 'Sofa gỗ – daybed']);
+    expect(cols[1].items.map((i) => i.label)).toEqual(['Ghế đơn', 'Ghế ăn', 'Đôn – ghế băng', 'Ghế bar']);
+    // Nhóm trên đang ẩn → tự đứng thành cột, không dính vào cột khác.
+    expect(stackColumns(cols.filter((c) => c.key !== 'sofa' && c.key !== 'tu')).map((g) => g[0].title)).toEqual(['Ghế', 'Bàn', 'Giường', 'Kệ', 'Tủ sơn màu', 'Decor']);
+  });
+
+  it('STT 142–145, 150: bỏ nhóm Bàn thờ, Tủ sơn màu thành nhóm riêng, nhóm Decor đủ 9 mục', () => {
+    const col = (key: string) => PRODUCT_MENU.columns.find((c) => c.key === key)!;
+    expect(col('ban-tho')).toBeUndefined();
+    expect(col('ban').items.map((i) => i.label.vi)).toContain('Bàn thờ');
+    expect(col('tu').items.map((i) => i.label.vi)).toEqual(['Tủ hộc kéo', 'Tủ đầu giường']);
+    expect(col('giuong').items.map((i) => i.label.vi)).toEqual(['Giường gỗ', 'Giường bọc vải']);
+    expect(col('ke').items.map((i) => i.label.vi)).toEqual(['Kệ tivi', 'Kệ sách – tủ sách']);
+    expect(col('tu-son-mau')).toMatchObject({ href: '/danh-muc/tu-son-mau', items: [] });
+    expect(col('den-trang-tri').title.vi).toBe('Decor');
+    expect(col('den-trang-tri').items).toHaveLength(9);
+    expect(PRODUCT_GROUPS.flatMap((g) => g.items).find((c) => c.slug === 'tu-chen')?.title).toBe('Tủ hộc kéo');
+    const hrefs = PRODUCT_MENU.columns.flatMap((c) => c.items.map((i) => i.href));
+    expect(new Set(hrefs).size).toBe(hrefs.length); // không mục nào lặp ở hai cột
+  });
+
+  it('menu Phòng: 5 trang phòng + khối Mền gối nhung (STT 149)', () => {
+    expect(ROOM_MENU.rooms.map((r) => r.slug)).toEqual([...ROOM_SLUGS, 'men-goi-nhung']);
+    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/bo-suu-tap/men-goi-nhung' });
     expect(staticMenu().rooms.rooms.every((r) => r.img === null)).toBe(true);
   });
 
@@ -43,14 +76,14 @@ describe('cấu hình menu header', () => {
   });
 });
 
-describe('visibleCollectionColumns (ẩn mục < 3 sản phẩm)', () => {
+describe('visibleCollectionColumns (ẩn bộ sưu tập trống)', () => {
   it('không có số liệu → chỉ còn Phong cách', () => {
     expect(visibleCollectionColumns(new Map(), 'vi').map((c) => c.key)).toEqual(['styles']);
   });
 
-  it('ẩn mục < 3 sản phẩm, giữ mục ≥ 3', () => {
-    const cols = visibleCollectionColumns(new Map([['/san-pham?avail=new', 8], ['/san-pham?sale=1', 2], ['/bo-suu-tap/don-tet', 3]]), 'vi');
-    expect(cols.find((c) => c.key === 'status')!.items.map((i) => i.label)).toEqual(['Mới về']);
+  it('chỉ hiện dịp đã có sản phẩm; tình trạng hàng nằm ở menu Sản phẩm', () => {
+    const cols = visibleCollectionColumns(new Map([['/bo-suu-tap/don-tet', 1]]), 'vi');
+    expect(cols.map((c) => c.key)).toEqual(['styles', 'occasions']);
     expect(cols.find((c) => c.key === 'occasions')!.items.map((i) => i.label)).toEqual(['Đón Tết']);
   });
 
@@ -68,10 +101,20 @@ describe('visibleCollectionColumns (ẩn mục < 3 sản phẩm)', () => {
   });
 });
 
+describe('cmsCollectionColumn (STT 151)', () => {
+  it('mỗi bộ sưu tập là 1 mục con, trừ Dòng thiết kế và mục đã có ở Theo dịp', () => {
+    const cols = ['bo-moi', 'don-tet', 'phan-nan', 'tu-son-mau'].map((slug) => ({ slug, title: slug }));
+    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Bộ sưu tập', items: [{ label: 'bo-moi', href: '/bo-suu-tap/bo-moi' }] }]);
+    expect(cmsCollectionColumn([{ slug: 'x', title: 'Translation pending', untranslated: true }], 'en')).toEqual([]);
+    expect(cmsCollectionColumn([], 'vi')).toEqual([]);
+    expect(cmsCollectionColumn(null, 'vi')).toEqual([]);
+  });
+});
+
 describe('footerColumns (footer 4 cột)', () => {
   it('cột Sản phẩm + Hỗ trợ khách hàng, không lặp "Về Linh\'s", Liên hệ cuối', () => {
     const [products, support] = footerColumns('vi');
-    expect(products.links.map((l) => l.label)).toEqual(['Tất cả sản phẩm', 'Sofa & ghế', 'Bàn', 'Giường & tủ đầu giường', 'Tủ & kệ', 'Bàn thờ', 'Đèn & trang trí']);
+    expect(products.links.map((l) => l.label)).toEqual(['Tất cả sản phẩm', 'Sofa', 'Ghế', 'Bàn', 'Giường', 'Tủ', 'Kệ', 'Tủ sơn màu', 'Decor']);
     expect(support.title).toBe('Hỗ trợ khách hàng');
     expect(support.links.map((l) => l.label)).toEqual(['Giao hàng & lắp đặt', 'Thanh toán', 'Đổi trả', 'Bảo hành', 'Liên hệ']);
     expect(footerColumns('en')[1].title).toBe('Customer support');

@@ -76,7 +76,7 @@ export default async function StyleDetailPage({ params }: Props) {
 
   const draft = await isDraftPreview();
   const { items: all, fromCms } = await getAllProductCards(draft, locale);
-  // Chip lọc theo nhóm loại (Sofa & ghế, Bàn…); ProductGrid tự ẩn nhóm không có sản phẩm.
+  // Chip lọc theo nhóm loại (Sofa, Ghế, Bàn…); ProductGrid tự ẩn nhóm không có sản phẩm.
   const roomGroups = PRODUCT_GROUPS.map((g) => ({ slug: g.slug, title: locale === 'en' ? g.en : g.title }));
   const products = fromCms ? productsForStyle(d, all) : [];
 

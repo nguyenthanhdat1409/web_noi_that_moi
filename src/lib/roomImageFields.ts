@@ -6,6 +6,7 @@ export const ROOM_IMAGE_FIELDS = {
   '/phong-an': 'phongAn',
   '/phong-lam-viec': 'phongLamViec',
   '/phong-tho': 'phongTho',
+  '/bo-suu-tap/men-goi-nhung': 'menGoiNhung',
 } as const;
 
 export type RoomImageField = (typeof ROOM_IMAGE_FIELDS)[keyof typeof ROOM_IMAGE_FIELDS];

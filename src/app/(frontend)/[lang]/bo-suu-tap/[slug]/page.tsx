@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
+import CmsImage from '@/components/CmsImage';
 import Link from '@/components/i18n/Link';
 import ProductCell from '@/components/ProductCard';
 import RichText from '@/components/RichText';
@@ -47,6 +48,7 @@ export default async function CollectionPage({ params }: Props) {
       </nav>
       <p className="kicker accent">{col.kicker || c.collections}</p>
       <h1 className="h2">{col.title}</h1>
+      {col.img && <div className="bst-cover"><CmsImage src={col.img} alt={col.alt} sizes="(max-width: 1280px) 100vw, 1280px" priority /></div>}
       {typeof col.description === 'string' ? (
         <p className="plist-intro">{col.description}</p>
       ) : <RichText data={col.description} className="plist-intro" />}

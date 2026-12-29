@@ -4,7 +4,7 @@ vi.mock('@payload-config', () => ({ default: {} }));
 vi.mock('payload', () => ({ getPayload: vi.fn() }));
 
 import { mapNavigation, mapShowroomImage } from './cms';
-import { focalPosition, roomImagesFor, safeImageUrl } from './roomImages';
+import { focalPosition, localizeRoomImages, roomImagesFor, safeImageUrl } from './roomImages';
 import { roomImageField } from './roomImageFields';
 
 const media = (name: string) => ({ url: `/media/${name}`, sizes: { thumbnail: { url: `/media/t-${name}` }, card: { url: `/media/c-${name}` }, large: { url: `/media/l-${name}` } } });
@@ -16,9 +16,9 @@ const nav = {
 };
 
 describe('ảnh loại phòng', () => {
-  it('nhận ra đủ 5 phòng theo đường dẫn, có hay không "/" cuối', () => {
-    expect(['/phong-khach', '/phong-ngu', '/phong-an', '/phong-lam-viec/', '/phong-tho'].map(roomImageField)).toEqual([
-      'phongKhach', 'phongNgu', 'phongAn', 'phongLamViec', 'phongTho',
+  it('nhận ra đủ 6 khối theo đường dẫn, có hay không "/" cuối', () => {
+    expect(['/phong-khach', '/phong-ngu', '/phong-an', '/phong-lam-viec/', '/phong-tho', '/bo-suu-tap/men-goi-nhung'].map(roomImageField)).toEqual([
+      'phongKhach', 'phongNgu', 'phongAn', 'phongLamViec', 'phongTho', 'menGoiNhung',
     ]);
     expect(roomImageField('/san-pham')).toBeUndefined();
   });
@@ -27,6 +27,15 @@ describe('ảnh loại phòng', () => {
     const { mega } = mapNavigation(nav, { phongKhach: media('moi.webp'), phongTho: null });
     expect(mega[0].imgLarge).toContain('moi.webp');
     expect(mega[1].img).toBeFalsy();
+  });
+
+  it('ảnh theo ngôn ngữ: field gốc = tiếng Anh, field Vi = tiếng Việt, không trộn hai bộ (STT 149)', () => {
+    const doc = { phongKhach: media('en'), phongKhachCard: media('en-card'), phongKhachVi: media('vi'), phongAn: media('an-en') };
+    const tile = (href: string, locale: 'vi' | 'en') => roomImagesFor(localizeRoomImages(doc, locale), href).tile?.src;
+    expect(tile('/phong-khach', 'en')).toBe('/media/c-en-card');
+    expect(tile('/phong-khach', 'vi')).toBe('/media/c-vi');
+    expect(tile('/phong-an', 'vi')).toBe('/media/c-an-en');
+    expect(localizeRoomImages(null, 'vi')).toBeNull();
   });
 
   it('không đọc được global → dùng ảnh cũ trong Menu điều hướng', () => {

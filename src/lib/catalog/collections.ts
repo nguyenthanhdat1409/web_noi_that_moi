@@ -8,7 +8,7 @@ import { getCardsByIds } from './search';
 
 type Doc = Record<string, any>;
 
-export type CollectionSummary = { slug: string; title: string; kicker: string; img: string; alt: string; lead: string };
+export type CollectionSummary = { slug: string; title: string; kicker: string; img: string; alt: string; lead: string; updatedAt?: string; /** Chưa có tên ở ngôn ngữ đang xem. */ untranslated?: boolean };
 export type CollectionPage = CollectionSummary & { description: unknown; seo: Doc | null; products: CardProduct[] };
 
 // Only fill blanks and replace the original seed text. Subsequent CMS edits win.
@@ -41,13 +41,18 @@ function descriptionFor(d: Doc, locale: Locale): string | undefined {
   return entry && (!text || text === entry.legacy || text === entry.vi) ? entry[locale] : undefined;
 }
 
+/** Trống hoàn toàn (không sản phẩm, không nội dung, không ảnh) → chưa hiện trên web (STT 151). */
+const hasContent = (d: Doc) => !!lexicalText(d.description) || !!mediaUrl(d.coverImage);
+
 const summary = (d: Doc, locale: Locale): CollectionSummary => ({
   slug: String(d.slug),
   title: str(d.title) || (locale === 'en' ? 'Translation pending' : String(d.slug)),
+  ...(str(d.title) ? {} : { untranslated: true }),
   kicker: str(d.kicker) || '',
   img: mediaUrl(d.coverImage, 'large'),
   alt: mediaAlt(d.coverImage) || str(d.title) || '',
   lead: descriptionFor(d, locale) ?? firstSentence(lexicalText(d.description)),
+  updatedAt: str(d.updatedAt),
 });
 
 /** Chữ thuần của rich text (Lexical) – chỉ để lấy một dòng mô tả ngắn. */
@@ -84,10 +89,10 @@ export const getCollections = cache(async (locale: Locale = 'vi'): Promise<Colle
       where: { _status: { equals: 'published' } },
       overrideAccess: false,
       populate: { products: { id: true } },
-      select: { products: true, slug: true, title: true, kicker: true, coverImage: true, description: true },
+      select: { products: true, slug: true, title: true, kicker: true, coverImage: true, description: true, updatedAt: true },
     } as any);
     const { collectionIds } = await getPublishedMembership(locale);
-    return (res.docs as Doc[]).filter((d) => d.slug && collectionIds(d).length).map((d) => summary(d, locale));
+    return (res.docs as Doc[]).filter((d) => d.slug && (collectionIds(d).length || hasContent(d))).map((d) => summary(d, locale));
   } catch (err) {
     warn('find(product-collections)', err);
     return null;
@@ -113,7 +118,7 @@ export const getCollectionPage = cache(async (slug: string, locale: Locale = 'vi
     const { collectionIds } = await getPublishedMembership(locale);
     const ids = collectionIds(d);
     const products = (await getCardsByIds(ids, locale)) ?? [];
-    if (!draft && !products.length) return null;
+    if (!draft && !products.length && !hasContent(d)) return null;
     return { ...summary(d, locale), description: draft ? d.description : descriptionFor(d, locale) ?? d.description, seo: obj(d.seo), products };
   } catch (err) {
     warn('find(product-collection)', err);

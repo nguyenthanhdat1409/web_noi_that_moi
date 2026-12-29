@@ -30,5 +30,5 @@ export const revalidate = 60;
 export default async function SanPhamPage({ params }: LangProps) {
   const locale = await localeOf(params);
   const t = getDict(locale).listing;
-  return <ProductListing locale={locale} kicker={t.allProductsKicker} title={t.allProductsTitle} intro={t.allProductsIntro} />;
+  return <ProductListing locale={locale} title={t.allProductsTitle} intro={t.allProductsIntro} />;
 }

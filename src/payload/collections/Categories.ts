@@ -40,8 +40,8 @@ export const Categories: CollectionConfig = {
         position: 'sidebar',
         components: { Cell: '/payload/components/admin/ParentCategoryCell#ParentCategoryCell' },
         description: {
-          vi: 'Danh mục theo LOẠI sản phẩm. VD: "Sofa góc chữ L" thuộc "Sofa & ghế". Để trống = nhóm cấp 1 trong menu Sản phẩm. Phòng (Theo phòng) cấu hình ở Menu điều hướng.',
-          en: 'Categories by product TYPE. E.g. "L-shaped sofas" under "Sofas & chairs". Empty = top-level group in the Products menu. Rooms are configured in Navigation.',
+          vi: 'Danh mục theo LOẠI sản phẩm. VD: "Sofa góc chữ L" thuộc "Sofa". Để trống = nhóm cấp 1 trong menu Sản phẩm. Phòng (Theo phòng) cấu hình ở Menu điều hướng.',
+          en: 'Categories by product TYPE. E.g. "L-shaped sofas" under "Sofas". Empty = top-level group in the Products menu. Rooms are configured in Navigation.',
         },
       },
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),

@@ -73,14 +73,23 @@ export function localizePath(href: string, locale: Locale): string {
 /** Trang phòng cũ có danh mục con (trước CR danh mục 12/2026): /phong-an/ban-an → /danh-muc/ban-an. */
 const LEGACY_ROOMS = new Set(['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-viec', 'tu-son-mau', 'phu-kien']);
 const LEGACY_PAGES: Readonly<Record<string, string>> = {
-  '/tu-son-mau': '/bo-suu-tap/tu-son-mau',
+  '/tu-son-mau': categoryPath('tu-son-mau'),
   '/phu-kien': categoryPath('den-trang-tri'),
   // Bỏ khỏi menu (CR menu 5 mục): trang tổng Phong cách → Bộ sưu tập; trang tổng Không gian → tất cả sản phẩm.
   // Trang con (/phong-cach/dong-duong, /phong-khach…) giữ nguyên URL.
   '/phong-cach': '/bo-suu-tap',
   '/khong-gian': '/san-pham',
   // Link footer cũ (CMS) → trang danh mục (bug sheet STT 34).
-  '/ban-tho': categoryPath('ban-tho'),
+  '/ban-tho': categoryPath('ban-tho-dung'),
+  // Nhóm "Sofa & ghế" tách thành Sofa và Ghế → tất cả sản phẩm, lọc sẵn cả hai nhóm.
+  // Nhóm "Tủ & kệ" tách thành Tủ, Kệ và Tủ sơn màu.
+  '/danh-muc/tu-ke': '/san-pham?cat=tu,ke,tu-son-mau',
+  // Tủ đầu giường chuyển từ nhóm Giường sang nhóm Tủ.
+  '/danh-muc/giuong-tu-dau-giuong': '/san-pham?cat=giuong,tu-dau-giuong-tu-hoc-keo',
+  '/danh-muc/sofa-ghe': '/san-pham?cat=sofa,ghe',
+  // Bỏ nhóm "Bàn thờ" (bug sheet STT 142): bàn thờ và tủ thờ gom vào "Bàn thờ" trong nhóm Bàn.
+  '/danh-muc/ban-tho': categoryPath('ban-tho-dung'),
+  '/danh-muc/tu-tho': categoryPath('ban-tho-dung'),
   // Danh mục "Bàn bên" đổi slug ban-goc → ban-ben (bug sheet STT 39).
   '/danh-muc/ban-goc': categoryPath('ban-ben'),
 };

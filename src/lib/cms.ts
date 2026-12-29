@@ -8,7 +8,7 @@ import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { DEFAULT_WARRANTY_MONTHS, warrantyMonths } from './warranty';
 import { mapsLinks } from './maps';
-import { roomImagesFor, slotImage } from './roomImages';
+import { localizeRoomImages, roomImagesFor, slotImage } from './roomImages';
 import { PRODUCT_GROUPS } from '@/data/catalog';
 import { footerColumns, roomNote } from '@/data/menu';
 import {
@@ -118,7 +118,7 @@ const _getGlobal = cache(async (slug: string, locale: Locale, draft: boolean, de
 
 export const getSiteSettings = (locale: Locale = 'vi') => _getGlobal('site-settings', locale, false, 1); // depth 1: ảnh logo Bộ Công Thương
 export const getNavigation = (locale: Locale = 'vi') => _getGlobal('navigation', locale, false, 1);
-export const getRoomImages = (locale: Locale = 'vi') => _getGlobal('room-images', locale, false, 1);
+export const getRoomImages = cache(async (locale: Locale = 'vi') => localizeRoomImages(await _getGlobal('room-images', locale, false, 1), locale));
 export const mapShowroomImage = (doc: Doc | null) => slotImage(doc?.showroomImage, 'large');
 export const getFooter = (locale: Locale = 'vi') => _getGlobal('footer', locale, false, 0);
 export const getHomepage = ({ draft = false, locale = 'vi' }: { draft?: boolean; locale?: Locale } = {}) =>

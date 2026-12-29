@@ -7,19 +7,19 @@
 import { cache } from 'react';
 import {
   COLLECTION_MENU,
-  MENU_MIN_PRODUCTS,
   PRODUCT_MENU,
-  STATUS_LINKS,
   column,
   pick,
   staticMenu,
-  statusHref,
   type HeaderMenu,
   type MenuColumn,
   type MenuFeature,
 } from '@/data/menu';
-import { getNavigationData, getPayloadClient, warn, type Locale } from './cms';
-import { EMPTY_FILTERS, buildProductWhere } from './catalog/filters';
+import { DESIGN_LINES } from '@/data/catalog';
+import { getNavigationData, getPayloadClient, getRoomImages, warn, type Locale } from './cms';
+import { roomImagesFor } from './roomImages';
+import { getCollections, type CollectionSummary } from './catalog/collections';
+import { EMPTY_FILTERS } from './catalog/filters';
 import type { FooterColumn } from '@/data/site';
 import { categoryTreeIds, searchProducts } from './catalog/search';
 import { getCategories } from './catalog';
@@ -28,18 +28,10 @@ import { getPublishedMembership } from './catalog/membership';
 type Doc = Record<string, any>;
 const COLLECTION_PREFIX = '/bo-suu-tap/';
 
-/** Số sản phẩm đã xuất bản của từng link trong nhóm Bộ sưu tập (link /san-pham?… = bộ lọc; /bo-suu-tap/<slug> = bộ sưu tập CMS). */
+/** Số sản phẩm đã xuất bản của từng bộ sưu tập CMS có trong menu (/bo-suu-tap/<slug>). */
 async function collectionCounts(payload: any, locale: Locale): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
-  const hrefs = [...COLLECTION_MENU.columns, ...PRODUCT_MENU.columns].flatMap((c) => c.items.map((i) => i.href));
-
-  // Tình trạng hàng: đếm theo đúng bộ lọc trang /san-pham.
-  await Promise.all(
-    STATUS_LINKS.map(async (s) => {
-      const r = await payload.count({ collection: 'products', overrideAccess: false, where: buildProductWhere({ ...EMPTY_FILTERS, avail: s.query.avail ? [s.query.avail] : [], sale: !!s.query.sale }) });
-      counts.set(statusHref(s.query), Number(r.totalDocs) || 0);
-    }),
-  );
+  const hrefs = [...COLLECTION_MENU.columns, ...PRODUCT_MENU.columns].flatMap((c) => [...(c.href ? [c.href] : []), ...c.items.map((i) => i.href)]);
 
   // Bộ sưu tập CMS: chỉ đếm sản phẩm đã xuất bản.
   const slugs = hrefs.filter((h) => h.startsWith(COLLECTION_PREFIX)).map((h) => h.slice(COLLECTION_PREFIX.length));
@@ -76,40 +68,59 @@ export function filterFooterColumns(columns: FooterColumn[], menu: HeaderMenu): 
   const links = new Set(menu.products.columns.flatMap((c) => [c.href, ...c.items.map((i) => i.href)]));
   return columns.map((c) => ({
     ...c,
-    links: c.links.filter((l) => !l.href.startsWith('/danh-muc/') || links.has(l.href)),
+    links: c.links.filter((l) => !(l.href.startsWith('/danh-muc/') || l.href.startsWith(COLLECTION_PREFIX)) || links.has(l.href)),
   }));
 }
 
 /** A parent with direct products remains clickable even when all its children are empty. */
 export function visibleProductColumns(columns: MenuColumn[], live: Set<string> | null, counts: Map<string, number>) {
+  const showEmpty = new Set(PRODUCT_MENU.columns.filter((c) => c.showEmpty).map((c) => c.key));
   return columns.flatMap((col) => {
-    const href = !live || (col.href && live.has(col.href)) ? col.href : undefined;
-    const items = col.items.filter((i) => i.href.startsWith(COLLECTION_PREFIX)
-      ? (counts.get(i.href) ?? 0) > 0
-      : !live || live.has(i.href));
+    if (showEmpty.has(col.key)) return [col];
+    const shown = (href: string) => (href.startsWith(COLLECTION_PREFIX) ? (counts.get(href) ?? 0) > 0 : !live || live.has(href));
+    const href = col.href && shown(col.href) ? col.href : undefined;
+    const items = col.items.filter((i) => shown(i.href));
     return href || items.length ? [{ ...col, href, items }] : [];
   });
 }
 
-/** Bộ sưu tập hiện từ sản phẩm đầu tiên. Các nhóm tình trạng hàng giữ ngưỡng cũ. */
+/** Bộ sưu tập hiện từ sản phẩm đầu tiên; trang phong cách luôn hiện. */
 export function visibleCollectionColumns(counts: Map<string, number>, locale: Locale): MenuColumn[] {
   return COLLECTION_MENU.columns
     .map((c) => {
       const col = column(c, locale);
-      const items = col.items.filter(({ href }) => {
-        const min = href.startsWith(COLLECTION_PREFIX) ? 1 : href.startsWith('/san-pham') ? MENU_MIN_PRODUCTS : 0;
-        return (counts.get(href) ?? 0) >= min;
-      });
+      const items = col.items.filter(({ href }) => !href.startsWith(COLLECTION_PREFIX) || (counts.get(href) ?? 0) > 0);
       return { ...col, items };
     })
     .filter((c): c is MenuColumn => !!c && c.items.length > 0);
 }
 
+/**
+ * Mỗi bộ sưu tập admin xuất bản = 1 mục con của menu "Bộ sưu tập" (STT 151).
+ * Trừ mục đã có ở cột khác (Theo dịp) và "Dòng thiết kế" đã bỏ khỏi menu (STT 55).
+ * Chưa nhập tên tiếng Anh → chưa hiện ở menu tiếng Anh.
+ */
+export function cmsCollectionColumn(cols: Pick<CollectionSummary, 'slug' | 'title' | 'untranslated'>[] | null, locale: Locale): MenuColumn[] {
+  const taken = new Set([
+    ...COLLECTION_MENU.columns.flatMap((c) => c.items.map((i) => i.href)),
+    ...DESIGN_LINES.map((d) => COLLECTION_PREFIX + d.slug),
+  ]);
+  const items = (cols ?? []).filter((c) => !c.untranslated).map((c) => ({ label: c.title, href: COLLECTION_PREFIX + c.slug })).filter((i) => !taken.has(i.href));
+  return items.length ? [{ key: COLLECTION_MENU.cms.key, title: pick(COLLECTION_MENU.cms.title, locale), items }] : [];
+}
+
 type RoomImgs = { img: string; imgCard: string; imgLarge: string };
 /** Ảnh phòng do admin đặt (Cấu hình web → "Ảnh loại phòng"), theo đường dẫn phòng. */
 async function roomImages(locale: Locale): Promise<Map<string, RoomImgs>> {
-  const { mega } = await getNavigationData(locale);
-  return new Map(mega.map((g) => [g.href.replace(/\/$/, ''), { img: g.img, imgCard: g.imgCard || '', imgLarge: g.imgLarge || '' }]));
+  const [{ mega }, doc] = await Promise.all([getNavigationData(locale), getRoomImages(locale)]);
+  const out = new Map(mega.map((g) => [g.href.replace(/\/$/, ''), { img: g.img, imgCard: g.imgCard || '', imgLarge: g.imgLarge || '' }]));
+  // Khối không nằm trong Menu điều hướng của CMS (Mền gối nhung).
+  for (const { href } of staticMenu(locale).rooms.rooms) {
+    if (out.has(href)) continue;
+    const m = roomImagesFor(doc, href);
+    out.set(href, { img: m.thumb?.src || '', imgCard: m.tile?.src || '', imgLarge: m.desktop?.src || '' });
+  }
+  return out;
 }
 
 async function newArrivalFeature(locale: Locale): Promise<MenuFeature> {
@@ -122,12 +133,12 @@ async function newArrivalFeature(locale: Locale): Promise<MenuFeature> {
 export const getHeaderMenu = cache(async (locale: Locale = 'vi'): Promise<HeaderMenu> => {
   const base = staticMenu(locale);
   base.products.shortcuts = base.products.shortcuts.map((link) =>
-    link.href === '/san-pham?sort=sale' ? { ...link, href: statusHref({ sale: true }) } : link,
+    link.href === '/san-pham?sort=sale' ? { ...link, href: '/san-pham?sale=1' } : link,
   );
   try {
     const payload = await getPayloadClient();
-    const [counts, imgs, feature, live] = await Promise.all([
-      collectionCounts(payload, locale), roomImages(locale), newArrivalFeature(locale), liveCategories(locale),
+    const [counts, imgs, feature, live, cols] = await Promise.all([
+      collectionCounts(payload, locale), roomImages(locale), newArrivalFeature(locale), liveCategories(locale), getCollections(locale),
     ]);
     return {
       ...base,
@@ -137,10 +148,12 @@ export const getHeaderMenu = cache(async (locale: Locale = 'vi'): Promise<Header
         rooms: base.rooms.rooms.map((r) => {
           const m = imgs.get(r.href);
           // Admin chưa đặt ảnh → để trống, không thay bằng ảnh khác.
-          return { ...r, img: m?.img || null, imgCard: m?.imgCard || null, imgLarge: m?.imgLarge || null };
+          // Bộ sưu tập đích chưa xuất bản → dẫn về trang Bộ sưu tập thay vì 404.
+          const missing = r.href.startsWith(COLLECTION_PREFIX) && !cols?.some((c) => COLLECTION_PREFIX + c.slug === r.href);
+          return { ...r, href: missing ? COLLECTION_MENU.all.href : r.href, img: m?.img || null, imgCard: m?.imgCard || null, imgLarge: m?.imgLarge || null };
         }),
       },
-      collections: { ...base.collections, columns: visibleCollectionColumns(counts, locale), feature },
+      collections: { ...base.collections, columns: [...cmsCollectionColumn(cols, locale), ...visibleCollectionColumns(counts, locale)], feature },
     };
   } catch (err) {
     warn('header menu', err);

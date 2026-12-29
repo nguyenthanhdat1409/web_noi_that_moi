@@ -20,8 +20,6 @@ const FILTER_GUARD = `(function(){try{var s=new URLSearchParams(location.search)
 
 export default async function ProductListing({
   locale,
-  kicker,
-  kickerClass = 'accent',
   title,
   intro,
   scope,
@@ -30,14 +28,12 @@ export default async function ProductListing({
   quickCats = false,
 }: {
   locale: Locale;
-  kicker: string;
-  kickerClass?: string;
   title: string;
   intro?: string;
   /** Slug danh mục phạm vi trang; trống = tất cả sản phẩm. */
   scope?: string;
   crumbs?: { label: string; href: string }[];
-  /** Trang tự vẽ tiêu đề (vd. ảnh hero trang phòng) → không lặp kicker / H1. */
+  /** Trang tự vẽ tiêu đề (vd. ảnh hero trang phòng) → không lặp H1. */
   headless?: boolean;
   /** Hàng chọn nhanh theo loại (danh mục trong phạm vi) phía trên lưới. */
   quickCats?: boolean;
@@ -72,7 +68,6 @@ export default async function ProductListing({
       )}
       {!headless && (
         <>
-          <p className={`kicker ${kickerClass}`}>{kicker}</p>
           <h1 className="h2">{title}</h1>
           {intro && <p className="muted plist-intro">{intro}</p>}
         </>
