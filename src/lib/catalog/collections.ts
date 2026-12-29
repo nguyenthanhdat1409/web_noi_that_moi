@@ -9,21 +9,7 @@ import { getCardsByIds } from './search';
 type Doc = Record<string, any>;
 
 export type CollectionSummary = { slug: string; title: string; kicker: string; img: string; alt: string; lead: string };
-/** Bộ sưu tập con – hiện như một bài viết trong trang bộ sưu tập cha. */
-export type ChildCollection = CollectionSummary & { description: unknown; products: CardProduct[] };
-export type CollectionPage = CollectionSummary & {
-  description: unknown;
-  seo: Doc | null;
-  products: CardProduct[];
-  children: ChildCollection[];
-  /** Bộ sưu tập cha (đã xuất bản) cho breadcrumb, nếu có. */
-  parent: { slug: string; title: string } | null;
-};
-
-const MAX_CHILDREN = 12;
-const PUBLISHED = { _status: { equals: 'published' } };
-
-const idOf = (v: unknown) => (v == null ? null : typeof v === 'object' ? (obj(v)?.id != null ? String(obj(v)!.id) : null) : String(v));
+export type CollectionPage = CollectionSummary & { description: unknown; seo: Doc | null; products: CardProduct[] };
 
 // Only fill blanks and replace the original seed text. Subsequent CMS edits win.
 const COPY: Record<string, { vi: string; en: string; legacy: string }> = {
@@ -84,59 +70,6 @@ export function firstSentence(text: string): string {
 }
 
 /** Bộ sưu tập đã xuất bản (nổi bật trước). null khi CMS lỗi. */
-const productIds = (d: Doc) => (Array.isArray(d.products) ? d.products : []).map(idOf).filter((x: string | null): x is string => !!x);
-
-/** Bộ sưu tập con đã xuất bản, giữ thứ tự admin sắp. Lỗi → []. */
-async function getChildren(ids: string[], selfId: string, locale: Locale): Promise<ChildCollection[]> {
-  const clean = [...new Set(ids.filter((x) => /^\d{1,12}$/.test(x) && x !== selfId))].slice(0, MAX_CHILDREN);
-  if (!clean.length) return [];
-  try {
-    const payload = await getPayloadClient();
-    const res = await payload.find({
-      collection: 'product-collections' as any,
-      locale,
-      fallbackLocale: 'vi',
-      depth: 1,
-      limit: clean.length,
-      pagination: false,
-      where: { and: [{ id: { in: clean.map(Number) } }, PUBLISHED] },
-      overrideAccess: false,
-      select: { slug: true, title: true, kicker: true, coverImage: true, description: true, products: true },
-    } as any);
-    const byId = new Map((res.docs as Doc[]).filter((d) => d.slug).map((d) => [String(d.id), d]));
-    const docs = clean.map((id) => byId.get(id)).filter((d): d is Doc => !!d);
-    return Promise.all(
-      docs.map(async (d) => ({ ...summary(d, locale), description: d.description, products: (await getCardsByIds(productIds(d), locale)) ?? [] })),
-    );
-  } catch (err) {
-    warn('find(product-collections children)', err);
-    return [];
-  }
-}
-
-/** Bộ sưu tập cha (đã xuất bản) đầu tiên có chọn bộ sưu tập này làm con. Lỗi → null. */
-async function getParent(id: string, locale: Locale): Promise<CollectionPage['parent']> {
-  try {
-    const payload = await getPayloadClient();
-    const res = await payload.find({
-      collection: 'product-collections' as any,
-      locale,
-      fallbackLocale: 'vi',
-      depth: 0,
-      limit: 1,
-      where: { and: [{ children: { equals: Number(id) } }, PUBLISHED] },
-      overrideAccess: false,
-      select: { slug: true, title: true },
-    } as any);
-    const p = (res.docs as Doc[])[0];
-    return p?.slug ? { slug: String(p.slug), title: str(p.title) || String(p.slug) } : null;
-  } catch (err) {
-    warn('find(product-collections parent)', err);
-    return null;
-  }
-}
-
-/** Bộ sưu tập admin chọn cho trang /bo-suu-tap: đã xuất bản + bật "Hiện ở trang Bộ sưu tập" (nổi bật trước). null khi CMS lỗi. */
 export const getCollections = cache(async (locale: Locale = 'vi'): Promise<CollectionSummary[] | null> => {
   try {
     const payload = await getPayloadClient();
@@ -148,13 +81,13 @@ export const getCollections = cache(async (locale: Locale = 'vi'): Promise<Colle
       limit: 0,
       pagination: false,
       sort: ['-featured', 'title'],
-      where: { and: [PUBLISHED, { showOnIndex: { equals: true } }] },
+      where: { _status: { equals: 'published' } },
       overrideAccess: false,
       populate: { products: { id: true } },
-      select: { showOnIndex: true, products: true, slug: true, title: true, kicker: true, coverImage: true, description: true },
+      select: { products: true, slug: true, title: true, kicker: true, coverImage: true, description: true },
     } as any);
     const { collectionIds } = await getPublishedMembership(locale);
-    return (res.docs as Doc[]).filter((d) => d.slug && (d.showOnIndex || collectionIds(d).length)).map((d) => summary(d, locale));
+    return (res.docs as Doc[]).filter((d) => d.slug && collectionIds(d).length).map((d) => summary(d, locale));
   } catch (err) {
     warn('find(product-collections)', err);
     return null;
@@ -179,15 +112,9 @@ export const getCollectionPage = cache(async (slug: string, locale: Locale = 'vi
     if (!d) return null;
     const { collectionIds } = await getPublishedMembership(locale);
     const ids = collectionIds(d);
-    const selfId = String(d.id);
-    const childIds = (Array.isArray(d.children) ? d.children : []).map(idOf).filter((x: string | null): x is string => !!x);
-    const [products, children, parent] = await Promise.all([
-      getCardsByIds(ids, locale).then((x) => x ?? []),
-      getChildren(childIds, selfId, locale),
-      getParent(selfId, locale),
-    ]);
-    if (!draft && !products.length && !children.length && !d.showOnIndex && !d.description && !d.coverImage) return null;
-    return { ...summary(d, locale), description: draft ? d.description : descriptionFor(d, locale) ?? d.description, seo: obj(d.seo), products, children, parent };
+    const products = (await getCardsByIds(ids, locale)) ?? [];
+    if (!draft && !products.length) return null;
+    return { ...summary(d, locale), description: draft ? d.description : descriptionFor(d, locale) ?? d.description, seo: obj(d.seo), products };
   } catch (err) {
     warn('find(product-collection)', err);
     return null;

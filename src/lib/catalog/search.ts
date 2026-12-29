@@ -1,7 +1,7 @@
 // Chỉ dùng ở server. Tìm kiếm / lọc / sắp xếp sản phẩm bằng truy vấn Payload (SQL có index), không lọc trong bộ nhớ.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { getPublishedMembership } from './membership';
-import { rankedIds, priorities } from './roomOrder';
+import type { Where as PayloadWhere } from 'payload';
+import { roomPageIds, roomRanks } from './roomOrder';
 import { cache } from 'react';
 import { categoryPath, isRoomSlug, type RoomSlug } from '@/data/catalog';
 import { getNavigationData, getPayloadClient, warn } from '../cms';
@@ -75,17 +75,6 @@ export function categoryTreeIds(cats: Map<string, CategoryNode> | null) {
 }
 
 /** Trang phòng không giới hạn danh mục của sản phẩm đã chọn phòng. */
-const paintedCabinets = cache(async (locale: Locale) => {
-  const payload = await getPayloadClient();
-  const res = await payload.find({
-    collection: 'product-collections', locale, depth: 0, overrideAccess: false, limit: 1,
-    where: { and: [{ slug: { equals: 'tu-son-mau' } }, { _status: { equals: 'published' } }] },
-    select: { products: true },
-  });
-  if (!res.docs[0]) return [];
-  return (await getPublishedMembership(locale)).collectionIds(res.docs[0]).map(Number);
-});
-
 async function scopeOf(scopeSlug: string | undefined, locale: Locale, rooms: RoomSlug[] = []) {
   const cats = await getCategories(locale);
   const categoryIdsBySlug = categoryTreeIds(cats);
@@ -94,9 +83,7 @@ async function scopeOf(scopeSlug: string | undefined, locale: Locale, rooms: Roo
   const mega = room || rooms.length ? (await getNavigationData(locale)).mega : undefined;
   const roomCategoryIds = mega && legacyRoomCategories(mega, categoryIdsBySlug);
   const roomSlugs = room && mega ? menuCategorySlugs(room, mega) : undefined;
-  const decorIds = priorities['phong-tho'].flatMap(slug => categoryIdsBySlug[slug] ?? []);
-  const cabinetIds = room === 'phong-tho' || rooms.includes('phong-tho') ? await paintedCabinets(locale) : [];
-  return { cabinetIds, decorIds, cats, categoryIdsBySlug, scopeCategoryIds, roomSlugs, room, roomCategoryIds };
+  return { cats, categoryIdsBySlug, scopeCategoryIds, roomSlugs, room, roomCategoryIds };
 }
 
 export type SearchResult = { items: CardProduct[]; total: number; page: number; hasMore: boolean };
@@ -128,20 +115,26 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
     const where = buildProductWhere(filters, { ...s, legacyRoomProductIds });
     const limit = mode === 'upto' ? pageSize * filters.page : pageSize;
     const page = mode === 'upto' ? 1 : filters.page;
-    // Rank only IDs and categories across pages, then hydrate the requested cards.
-    if (s.room && filters.sort === 'recommended') {
-      const rows = await payload.find({
-        collection: 'products', locale, depth: 0, where, overrideAccess: false,
-        pagination: false, limit: 0, sort: productSort(filters.sort), select: { categories: true },
-      } as any);
-      const ids = rankedIds(s.room, s.categoryIdsBySlug, rows.docs as { id: number }[], new Set(s.cabinetIds));
-      const start = (page - 1) * limit;
-      const selectedIds = ids.slice(start, start + limit).map(String);
-      const chunks = [];
-      for (let i = 0; i < selectedIds.length; i += 60) chunks.push(selectedIds.slice(i, i + 60));
-      const cards = await Promise.all(chunks.map(chunk => getCardsByIds(chunk, locale)));
-      if (cards.some(c => !c)) return null;
-      return { items: cards.flatMap(c => c ?? []), total: ids.length, page: filters.page, hasMore: start + limit < ids.length };
+    if (filters.sort === 'recommended' && s.room) {
+      const ranks = roomRanks(s.room, s.categoryIdsBySlug);
+      if (ranks.size) {
+        // Rank filtered IDs before pagination, then fetch only the requested cards.
+        const rows = await payload.find({
+          collection: 'products', locale, fallbackLocale: false, depth: 0, where: where as PayloadWhere,
+          overrideAccess: false, pagination: false, limit: 0, select: { categories: true },
+          sort: [...productSort(filters.sort), 'id'],
+        });
+        const offset = (page - 1) * limit;
+        const ids = roomPageIds(rows.docs, ranks, offset, limit);
+        const items: CardProduct[] = [];
+        for (let i = 0; i < ids.length; i += 60) {
+          const cards = await getCardsByIds(ids.slice(i, i + 60).map(String), locale);
+          if (!cards) return null;
+          items.push(...cards);
+        }
+        const total = rows.docs.length;
+        return { items, total, page: filters.page, hasMore: offset + limit < total };
+      }
     }
     const res = await payload.find({
       collection: 'products' as any,

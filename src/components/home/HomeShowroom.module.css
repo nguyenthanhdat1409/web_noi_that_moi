@@ -1,3 +1,1 @@
 .image:global(.home-showroom-img) { aspect-ratio: 16 / 9; background: #e9dfd1; }
-.actions:global(.home-showroom-actions) :global(.btn) { min-height: 48px; font-weight: 600; }
-.actions:global(.home-showroom-actions) :global(.btn-primary) { box-shadow: 0 4px 12px #48291624; }

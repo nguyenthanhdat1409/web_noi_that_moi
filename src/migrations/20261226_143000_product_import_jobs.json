@@ -4428,13 +4428,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'draft'"
-        },
-        "show_on_index": {
-          "name": "show_on_index",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         }
       },
       "indexes": {
@@ -4752,12 +4745,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
-        },
-        "product_collections_id": {
-          "name": "product_collections_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -4820,21 +4807,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "product_collections_rels_product_collections_id_idx": {
-          "name": "product_collections_rels_product_collections_id_idx",
-          "columns": [
-            {
-              "expression": "product_collections_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -4857,19 +4829,6 @@
           "tableTo": "products",
           "columnsFrom": [
             "products_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "product_collections_rels_product_collections_fk": {
-          "name": "product_collections_rels_product_collections_fk",
-          "tableFrom": "product_collections_rels",
-          "tableTo": "product_collections",
-          "columnsFrom": [
-            "product_collections_id"
           ],
           "columnsTo": [
             "id"
@@ -4989,13 +4948,6 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": false
-        },
-        "version_show_on_index": {
-          "name": "version_show_on_index",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         }
       },
       "indexes": {
@@ -5416,12 +5368,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
-        },
-        "product_collections_id": {
-          "name": "product_collections_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -5484,21 +5430,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "_product_collections_v_rels_product_collections_id_idx": {
-          "name": "_product_collections_v_rels_product_collections_id_idx",
-          "columns": [
-            {
-              "expression": "product_collections_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -5521,19 +5452,6 @@
           "tableTo": "products",
           "columnsFrom": [
             "products_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "_product_collections_v_rels_product_collections_fk": {
-          "name": "_product_collections_v_rels_product_collections_fk",
-          "tableFrom": "_product_collections_v_rels",
-          "tableTo": "product_collections",
-          "columnsFrom": [
-            "product_collections_id"
           ],
           "columnsTo": [
             "id"
@@ -34622,5 +34540,5 @@
     "columns": {}
   },
   "id": "41173d8b-34c5-40f8-a041-9f095a2e3e3b",
-  "prevId": "d343a39c-0885-4a2f-867f-9d75de54588f"
+  "prevId": "752d680b-9801-4442-8483-4a449dbb2306"
 }

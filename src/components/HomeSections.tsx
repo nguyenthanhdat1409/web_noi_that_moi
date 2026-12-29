@@ -199,9 +199,9 @@ export function RoomsGrid({ data, images = null }: { data: RoomsData; images?: R
     <section className="wrap section" id="chon-theo-phong">
       <RevealSection>
         <div className="section-head split">
-          <div>
-            <RevealHeading as="h2" className="h2"><Tr k="home.roomsTitle" /></RevealHeading>
-          </div>
+          <RevealHeading as="h2" className="h2">
+            {withEm(data.heading.replace(/^\s*chọn\s+theo\s+phòng\s*$/iu, 'Phòng'))}
+          </RevealHeading>
           {data.viewAll && <Link href={data.viewAll.href} className="link-more" {...(data.viewAll.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{data.viewAll.label}</Link>}
         </div>
       </RevealSection>

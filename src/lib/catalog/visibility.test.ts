@@ -62,22 +62,6 @@ describe('Public navigation', () => {
 });
 
 describe('Collections', () => {
-  it('displays an editorial parent and ordered children without requiring parent products', async () => {
-    collections = [
-      { id: 50, slug: 'parent', showOnIndex: true, children: [52, 51, 52, 50] },
-      { id: 51, slug: 'first', products: [10] },
-      { id: 52, slug: 'second', description: { root: { children: [{ text: 'Bài viết' }] } } },
-    ];
-    products = [product(10)];
-    const page = await getCollectionPage('parent');
-    expect(page?.children.map(child => child.slug)).toEqual(['second', 'first']);
-    expect(page?.children[1].products.map(item => item.id)).toEqual(['10']);
-    expect((await getCollections())?.[0].slug).toBe('parent');
-    expect(find).toHaveBeenCalledWith(expect.objectContaining({
-      where: { and: [{ _status: { equals: 'published' } }, { showOnIndex: { equals: true } }] },
-    }));
-  });
-
   it('hides empty and stale collections, then restores a product-side assignment in menu and index', async () => {
     collections = [{ id: 50, slug: 'tu-son-mau', products: [999] }];
     expect(await getCollections()).toEqual([]);

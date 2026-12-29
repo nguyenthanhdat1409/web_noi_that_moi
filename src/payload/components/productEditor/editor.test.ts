@@ -76,7 +76,7 @@ describe('Danh mục', () => {
   });
   it('ưu tiên phòng chọn tay, suy ra phòng khi chưa chọn', () => {
     expect(roomNames([], tree.path(2), [])).toContain('Phòng khách');
-    expect(roomNames(['phong-ngu', 'phong-tho'], tree.path(2), [])).toEqual(['Phòng ngủ', 'Decord']);
+    expect(roomNames(['phong-ngu', 'phong-tho'], tree.path(2), [])).toEqual(['Phòng ngủ', 'Phòng thờ']);
     expect(roomNames([], tree.path(3), [{ href: '/phong-an', items: [{ href: '/danh-muc/ban' }] }])).toContain('Phòng ăn');
   });
 });

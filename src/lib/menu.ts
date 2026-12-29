@@ -76,7 +76,7 @@ export function filterFooterColumns(columns: FooterColumn[], menu: HeaderMenu): 
   const links = new Set(menu.products.columns.flatMap((c) => [c.href, ...c.items.map((i) => i.href)]));
   return columns.map((c) => ({
     ...c,
-    links: c.links.filter((l) => (!l.href.startsWith('/danh-muc/') && l.href !== '/phong-tho') || links.has(l.href)),
+    links: c.links.filter((l) => !l.href.startsWith('/danh-muc/') || links.has(l.href)),
   }));
 }
 
@@ -87,7 +87,6 @@ export function visibleProductColumns(columns: MenuColumn[], live: Set<string> |
     const items = col.items.filter((i) => i.href.startsWith(COLLECTION_PREFIX)
       ? (counts.get(i.href) ?? 0) > 0
       : !live || live.has(i.href));
-    if (col.key === 'decor' && items.length) return [{ ...col, items }];
     return href || items.length ? [{ ...col, href, items }] : [];
   });
 }

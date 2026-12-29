@@ -1,23 +1,35 @@
 import type { RoomSlug } from '@/data/catalog';
 
-export const priorities: Record<RoomSlug, string[]> = {
-  'phong-khach': ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'ban-console', 'ban-tra-ban-cafe', 'ke-tivi', 'ban-ben'],
-  'phong-an': ['ban-an', 'ghe-an', 'tu-chen', 'tu-ke'],
-  'phong-lam-viec': ['ban-lam-viec', 'ke-sach-tu-sach'],
-  'phong-ngu': ['giuong-go', 'giuong-boc-vai', 'tu-dau-giuong-tu-hoc-keo'],
-  'phong-tho': ['ban-tho', 'ban-tho-dung', 'tu-tho', 'tu-son-mau', 'den-gom', 'den', 'phat-go', 'tuong-go', 'vuon-tuong', 'guong', 'kinh', 'gom-su', 'don-ghe-bang', 'tranh', 'den-trang-tri'],
+const groups: Partial<Record<RoomSlug, string[][]>> = {
+  'phong-an': [['ban-an'], ['ghe-an'], ['tu-chen', 'tu-ke']],
+  'phong-lam-viec': [['ban-lam-viec', 'ban'], ['ke-sach-tu-sach']],
+  'phong-ngu': [['giuong-go'], ['giuong-boc-vai'], ['tu-dau-giuong-tu-hoc-keo']],
 };
 
-// Stable within each group, including products without a matching category.
-export function rankedIds(room: RoomSlug, tree: Record<string, number[]>, docs: { id: number; categories?: unknown }[], cabinetIds = new Set<number>()) {
+export function roomRanks(room: RoomSlug | undefined, tree: Record<string, number[]>) {
   const ranks = new Map<number, number>();
-  priorities[room].forEach((slug, index) => {
-    for (const id of tree[slug] ?? []) if (!ranks.has(id)) ranks.set(id, index);
+  if (room) groups[room]?.forEach((slugs, rank) => {
+    for (const slug of slugs) {
+      for (const id of tree[slug] ?? []) if (!ranks.has(id)) ranks.set(id, rank);
+    }
   });
-  return docs.map(({ id, categories }) => {
-    const ids = Array.isArray(categories) ? categories : [];
-    const cabinetRank = room === 'phong-tho' && cabinetIds.has(id) ? priorities[room].indexOf('tu-son-mau') : Number.MAX_SAFE_INTEGER;
-    const rank = Math.min(cabinetRank, ...ids.map(c => ranks.get(Number(c?.id ?? c)) ?? Number.MAX_SAFE_INTEGER));
-    return { id, rank };
-  }).sort((a, b) => a.rank - b.rank).map(d => d.id);
+  return ranks;
+}
+
+type Row = { id: number; categories?: (number | { id: number })[] | null };
+
+// Preserve the existing recommendation order within each group.
+export function roomPageIds(rows: Row[], ranks: Map<number, number>, offset: number, limit: number) {
+  const buckets: number[][] = [];
+  const other: number[] = [];
+  for (const row of rows) {
+    let best = Infinity;
+    for (const category of row.categories ?? []) {
+      const id = typeof category === 'number' ? category : category.id;
+      best = Math.min(best, ranks.get(id) ?? Infinity);
+    }
+    if (best === Infinity) other.push(row.id);
+    else (buckets[best] ??= []).push(row.id);
+  }
+  return buckets.flat().concat(other).slice(offset, offset + limit);
 }

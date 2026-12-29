@@ -1,15 +1,22 @@
 import { expect, it } from 'vitest';
-import { rankedIds, priorities } from './roomOrder';
+import { roomPageIds, roomRanks } from './roomOrder';
 
-for (const room of Object.keys(priorities) as (keyof typeof priorities)[]) {
-  it('orders ' + room + ' before pagination and retains ties', () => {
-    const tree = Object.fromEntries(priorities[room].map((slug, i) => [slug, [i + 1]]));
-    const rows = [{ id: 9 }, { id: 2, categories: [2] }, { id: 1, categories: [2, 1] }, { id: 3, categories: [{ id: 1 }] }];
-    expect(rankedIds(room, tree, rows)).toEqual([1, 3, 2, 9]);
-  });
-}
+it('orders dining tables, chairs and cabinets across pages without duplicating products', () => {
+  const ranks = roomRanks('phong-an', { 'ban-an': [1, 11], 'ghe-an': [2], 'tu-chen': [3], 'tu-ke': [3, 4] });
+  const rows = [[], [3], [2], [11], [2, 1], [4], [99]].map((categories, id) => ({ id, categories }));
+  expect(roomPageIds(rows, ranks, 0, 3)).toEqual([3, 4, 2]);
+  expect(roomPageIds(rows, ranks, 3, 3)).toEqual([1, 5, 0]);
+  expect(roomPageIds(rows, ranks, 0, 7)).toEqual([3, 4, 2, 1, 5, 0, 6]);
+});
 
-it('places cabinets selected from the CMS collection between altars and lamps', () => {
-  const rows = [{ id: 1, categories: [10] }, { id: 2 }, { id: 3, categories: [11] }];
-  expect(rankedIds('phong-tho', { den: [10], 'ban-tho': [11] }, rows, new Set([2]))).toEqual([3, 2, 1]);
+it('puts desks before bookshelves', () => {
+  const ranks = roomRanks('phong-lam-viec', { 'ban-lam-viec': [1], 'ke-sach-tu-sach': [2] });
+  expect(roomPageIds([{ id: 1, categories: [2] }, { id: 2, categories: [{ id: 1 }] }], ranks, 0, 2)).toEqual([2, 1]);
+});
+
+it('puts wooden beds before upholstered beds and bedside cabinets', () => {
+  const ranks = roomRanks('phong-ngu', { 'giuong-go': [1], 'giuong-boc-vai': [2], 'tu-dau-giuong-tu-hoc-keo': [3] });
+  const rows = [3, 2, 1].map(id => ({ id, categories: [id] }));
+  expect(roomPageIds(rows, ranks, 0, 3)).toEqual([1, 2, 3]);
+  expect(roomRanks('phong-khach', { 'giuong-go': [1] }).size).toBe(0);
 });

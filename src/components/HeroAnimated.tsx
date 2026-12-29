@@ -14,35 +14,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 const INTERVAL = 5000; // ms mỗi slide
 
-/** Mô tả rút gọn cho điện thoại (bug sheet STT 32): câu đầu, cắt trước dấu gạch "–" → "Gỗ trầm màu, tay nắm đồng, đường chạm mềm." */
-export function shortLead(text: string): string {
-  const first = text.split(/(?<=[.!?])\s+/)[0] ?? text;
-  const clause = first.split(/\s+[–—-]\s+/)[0].trim().replace(/[.,;:!?]+$/, '');
-  return clause ? `${clause}.` : text;
-}
-
-/**
- * Dòng nhỏ (kicker) trên điện thoại: chỉ giữ ý đầu + "từ <năm>" (bug sheet STT 44),
- * vd. "Nội thất gỗ · Phường An Khánh, TP.HCM từ 2020" → "Nội thất gỗ · Từ 2020".
- */
-export function shortKicker(text: string): string {
-  const parts = text.split('·').map((x) => x.trim()).filter(Boolean);
-  if (parts.length < 2) return text;
-  const year = text.match(/\b(từ|since)\s+(\d{4})\b/i);
-  if (!year) return parts[0];
-  const since = year[1].charAt(0).toUpperCase() + year[1].slice(1).toLowerCase();
-  return `${parts[0]} · ${since} ${year[2]}`;
-}
-
 export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData }) {
   const t = useT();
+  const collection = data.buttons.find(button => button.href?.includes('bo-suu-tap') || button.href?.includes('collections'));
   const valid = data.slides.filter(slide => safeImageUrl(slide?.src));
   const SLIDES = valid.length ? valid : [{ src: '/images/hero.webp', alt: '' }];
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const actionsRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   // Không tự chuyển slide: người dùng đã chạm / vuốt, hoặc bật "giảm chuyển động" / tiết kiệm dữ liệu.
   const pausedRef = useRef(false);
@@ -115,9 +95,6 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
       if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, scale: i === 0 ? 1 : 1.06 });
     });
 
-    // Chữ hero + 3 sản phẩm nổi bật hiện dần bằng CSS (globals.css: .hero-copy > *, .hero-picks .pick) – chạy ngay từ
-    // lần vẽ đầu, không chờ tải JS; trước đây chữ bị ẩn (opacity 0) tới khi GSAP chạy → chậm 1–3 giây trên điện thoại.
-
     // Parallax trên toàn bộ hero bg – chỉ máy tính / tablet (điện thoại: ảnh nằm trên khối chữ, không trượt).
     if (window.matchMedia('(min-width: 768px)').matches) gsap.to('.hero-slides', {
       yPercent: 16,
@@ -186,17 +163,15 @@ export default function HeroAnimated({ data = HERO_DEFAULT }: { data?: HeroData 
         ))}
       </div>}
 
-      {/* Content */}
+      <h1 className="sr-only">{data.heading.replaceAll('*', '')}</h1>
       <div className="wrap hero-in">
         <div className="hero-copy">
-          <h1 className="sr-only">{data.heading}</h1>
-          <div ref={actionsRef} className="actions">
-            {[data.buttons.find(b => b.href?.includes('bo-suu-tap') || b.href?.includes('collections')) ?? HERO_DEFAULT.buttons[0]].map(b => (
-              <Link key={b.label} href="/bo-suu-tap" className={b.className}>{b.label}</Link>
-            ))}
+          <div className="actions">
+            <Link href="/bo-suu-tap" className="btn btn-primary btn-square">
+              {collection?.label || HERO_DEFAULT.buttons[0].label}
+            </Link>
           </div>
         </div>
-
       </div>
     </section>
   );
