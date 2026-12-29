@@ -25,7 +25,7 @@ Menu chính có năm mục:
 | **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
 | **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cột ngoài cùng bên phải là ảnh **Mền gối nhung**. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
 | **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc và Decor. |
-| **Bộ sưu tập** | Mỗi bộ sưu tập đã đăng trong admin là một mục con. |
+| **Thương hiệu** | Mỗi mục đã đăng trong admin ở **Bộ sưu tập** là một mục con, như Mền gối nhung và Black or White. |
 | **Về chúng tôi** | Giới thiệu, liên hệ, chính sách và **Thương hiệu khác** nếu cửa hàng đã thêm liên kết. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
@@ -234,7 +234,7 @@ Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng 
 1. Vào **Sản phẩm › Bộ sưu tập**, chọn **+ Thêm bộ sưu tập**.
 2. Nhập **Tiêu đề bộ sưu tập** và **Nội dung**, chọn **Hình ảnh** ngang khoảng 1200 × 900 px.
 3. Ở **Sản phẩm liên quan**, chọn các mẫu theo thứ tự muốn hiển thị. Web cũng lấy các mẫu đã gắn bộ sưu tập từ trang sản phẩm. Muốn bỏ một mẫu, kiểm tra cả hai nơi.
-4. Bấm **Đăng lên web**. Bộ sưu tập tự thành một mục trong menu **Bộ sưu tập** và có trang riêng.
+4. Bấm **Đăng lên web**. Bộ sưu tập tự thành một mục con trong menu **Thương hiệu** và có trang riêng.
 5. Chuyển sang **English**, nhập tiêu đề tiếng Anh rồi đăng lại. Khi chưa có tiêu đề tiếng Anh, bộ sưu tập chưa hiện trong menu tiếng Anh.
 
 ![Sửa bộ sưu tập](/wiki/a-bo-suu-tap.webp)
@@ -242,9 +242,9 @@ Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng 
 - Bản nháp không hiện trên web. Bộ sưu tập đã đăng cần có ít nhất sản phẩm, nội dung hoặc hình ảnh.
 - Để ẩn một bộ sưu tập, chọn **Gỡ khỏi web**. Để xoá, chuyển vào thùng rác.
 - Giữ nguyên **Đường dẫn** `men-goi-nhung`, vì menu Phòng và trang chủ đang dẫn tới bộ này.
-- **Đương đại**, **Mộc mạc** và **Tối giản** cũng là bộ sưu tập trong admin. Sửa, ẩn hoặc xoá như các bộ khác.
+- **Đương đại**, **Mộc mạc** và **Tối giản** đang là bản nháp. Bấm **Đăng lên web** nếu muốn hiện lại.
 
-![Menu Bộ sưu tập](/wiki/w-menu-bo-suu-tap.webp)
+![Menu Thương hiệu](/wiki/w-menu-bo-suu-tap.webp)
 
 ### B6. Nhập từ Excel
 
@@ -341,7 +341,7 @@ Trong **Cấu hình web › Menu điều hướng**, kiểm tra từng liên k�
 
 - **Phòng** quản lý danh mục thuộc từng phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
 - **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới.
-- Tên và thứ tự các mục Sản phẩm mới, Sản phẩm, Phòng, Bộ sưu tập, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
+- Tên và thứ tự các mục Sản phẩm mới, Sản phẩm, Phòng, Thương hiệu, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
 - Mục **Cảm hứng** đang ẩn khỏi menu. Các bài viết vẫn mở được bằng đường dẫn `/cam-hung`.
 
 ![Menu điều hướng](/wiki/a-menu.webp)
