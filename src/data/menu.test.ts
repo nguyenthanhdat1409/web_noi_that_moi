@@ -60,7 +60,8 @@ describe('cấu hình menu header', () => {
 
   it('menu Phòng: 5 trang phòng + khối Mền gối nhung (STT 149)', () => {
     expect(ROOM_MENU.rooms.map((r) => r.slug)).toEqual([...ROOM_SLUGS, 'men-goi-nhung']);
-    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/bo-suu-tap/men-goi-nhung' });
+    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/bo-suu-tap/men-goi-nhung', inProducts: true });
+    expect(staticMenu().rooms.rooms.filter((r) => !r.inProducts)).toHaveLength(5);
     expect(staticMenu().rooms.rooms.every((r) => r.img === null)).toBe(true);
   });
 

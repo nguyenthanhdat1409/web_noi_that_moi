@@ -42,6 +42,15 @@ function AllRow({ l, onClick }: { l: MenuLink; onClick: () => void }) {
   );
 }
 
+function RoomRow({ r, onClick }: { r: RoomCard; onClick: () => void }) {
+  return (
+    <Link href={r.href} className={`mnav-room${r.img ? '' : ' mnav-room-noimg'}`} onClick={onClick}>
+      {r.img && <RoomThumb r={r} />}
+      <span className="mnav-room-text"><span className="mnav-room-name">{r.title}</span>{r.note && <span className="mnav-room-note">{r.note}</span>}</span>
+    </Link>
+  );
+}
+
 function RoomThumb({ r }: { r: RoomCard }) {
   return (
     <span className="mnav-room-img">
@@ -139,6 +148,7 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
                             </div>
                           );
                         })}
+                        {M.rooms.rooms.filter((r) => r.inProducts).map((r) => <RoomRow key={r.href} r={r} onClick={go} />)}
                         {/* Lối tắt lọc nhanh: cùng hàng dưới cùng của menu máy tính */}
                         <ul className="mnav-list mnav-shortcuts">
                           {M.products.shortcuts.map((it) => <li key={it.href}><Link href={it.href} className="mnav-leaf" onClick={go}>{it.label}</Link></li>)}
@@ -148,14 +158,7 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
 
                     {b.key === 'rooms' && (
                       <ul className="mnav-list">
-                        {M.rooms.rooms.map((r) => (
-                          <li key={r.href}>
-                            <Link href={r.href} className={`mnav-room${r.img ? '' : ' mnav-room-noimg'}`} onClick={go}>
-                              {r.img && <RoomThumb r={r} />}
-                              <span className="mnav-room-text"><span className="mnav-room-name">{r.title}</span>{r.note && <span className="mnav-room-note">{r.note}</span>}</span>
-                            </Link>
-                          </li>
-                        ))}
+                        {M.rooms.rooms.filter((r) => !r.inProducts).map((r) => <li key={r.href}><RoomRow r={r} onClick={go} /></li>)}
                       </ul>
                     )}
 
