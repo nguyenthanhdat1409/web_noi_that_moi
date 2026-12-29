@@ -1,5 +1,5 @@
 // Bộ lọc "Danh mục" của trang phòng chia nhóm (bug sheet STT 20). Thuần TypeScript để test được.
-import { MIN_ROOM_CAT_PRODUCTS, ROOM_FILTER_GROUPS, ROOM_GROUPS, ROOM_SLUGS, roomFilterSlugs, type RoomSlug } from '@/data/catalog';
+import { MIN_ROOM_CAT_PRODUCTS, ROOM_FILTER_FIXED, ROOM_FILTER_GROUPS, ROOM_GROUPS, ROOM_SLUGS, roomFilterSlugs, type RoomSlug } from '@/data/catalog';
 import type { MegaGroup } from '@/data/site';
 import type { Locale } from '../i18n/config';
 
@@ -57,6 +57,8 @@ export function groupRoomCategories(
   locale: Locale,
   min = MIN_ROOM_CAT_PRODUCTS,
 ): FacetCategory[] {
+  const fixed = ROOM_FILTER_FIXED[room];
+  if (fixed) return fixed.filter((slug) => titles[slug]).map((slug) => ({ slug, title: titles[slug] }));
   const groups = ROOM_FILTER_GROUPS[room].map((g) => ({ ...g, cats: [...g.cats] }));
   const known = new Set(groups.flatMap((g) => g.cats));
   const main = groups.find((g) => !g.extra) ?? groups[0];

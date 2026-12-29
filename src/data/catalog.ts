@@ -143,6 +143,14 @@ export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
   ],
 };
 
+/**
+ * Phòng có bộ lọc "Danh mục" cố định: chỉ hiện đúng các mục này, theo thứ tự, dù ít sản phẩm (góp ý cửa hàng 29/12/2026).
+ * Chỉ đổi cách hiện bộ lọc; sản phẩm thuộc phòng vẫn tính theo ROOM_FILTER_GROUPS.
+ */
+export const ROOM_FILTER_FIXED: Partial<Record<RoomSlug, string[]>> = {
+  'phong-an': ['ban-an', 'ghe-an', 'tu'],
+};
+
 /** Mọi danh mục loại có trong bộ lọc của một phòng (theo thứ tự hiển thị). */
 export const roomFilterSlugs = (room: RoomSlug) => ROOM_FILTER_GROUPS[room].flatMap((g) => g.cats);
 

@@ -24,6 +24,11 @@ describe('groupRoomCategories (bug sheet STT 20)', () => {
     expect(out[4].group).toBe('Đi kèm');
   });
 
+  it('Phòng ăn: chỉ Bàn ăn, Ghế ăn, Tủ', () => {
+    const out = groupRoomCategories('phong-an', ['tu-chen', 'den'], { ...titles, tu: 'Tủ' }, { 'ban-an': 4, 'ghe-an': 1, 'tu-chen': 5, den: 9 }, 'vi');
+    expect(out).toEqual([{ slug: 'ban-an', title: 'Bàn ăn' }, { slug: 'ghe-an', title: 'Ghế ăn' }, { slug: 'tu', title: 'Tủ' }]);
+  });
+
   it('Phòng khách: 7 mục chính luôn hiện đúng thứ tự dù ít sản phẩm', () => {
     const all = ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'ban-console', 'ban-tra-ban-cafe', 'ke-tivi'];
     const names = Object.fromEntries([...all, 'don-ghe-bang', 'den'].map((slug) => [slug, slug]));
@@ -37,14 +42,14 @@ describe('groupRoomCategories (bug sheet STT 20)', () => {
   });
 
   it('ẩn danh mục có dưới 3 sản phẩm', () => {
-    const out = groupRoomCategories('phong-an', ['ban-an', 'ghe-an', 'tu-chen'], titles, { 'ban-an': 4, 'ghe-an': 2, 'tu-chen': 0, den: 3 }, 'vi');
-    expect(out.map((c) => c.slug)).toEqual(['ban-an', 'den']);
+    const out = groupRoomCategories('phong-ngu', ['giuong-go', 'giuong-boc-vai'], { ...titles, 'giuong-go': 'Giường gỗ', 'giuong-boc-vai': 'Giường bọc vải' }, { 'giuong-go': 4, 'giuong-boc-vai': 2, den: 3 }, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(['giuong-go', 'den']);
     expect(out[0].group).toBeUndefined();
   });
 
   it('danh mục admin thêm cho phòng mà chưa có trong nhóm → vào nhóm món chính', () => {
-    const out = groupRoomCategories('phong-an', ['ban-an', 'ke-tivi'], titles, { 'ban-an': 3, 'ke-tivi': 3, den: 3 }, 'vi');
-    expect(out.map((c) => c.slug)).toEqual(['ban-an', 'ke-tivi', 'den']);
+    const out = groupRoomCategories('phong-ngu', ['giuong-go', 'ke-tivi'], { ...titles, 'giuong-go': 'Giường gỗ' }, { 'giuong-go': 3, 'ke-tivi': 3, den: 3 }, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(['giuong-go', 'ke-tivi', 'den']);
     expect(out[1].extra).toBeUndefined();
   });
 
