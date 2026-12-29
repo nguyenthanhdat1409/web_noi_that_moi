@@ -33,6 +33,8 @@
     display: grid;
     grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
     column-gap: clamp(16px, 3vw, 48px);
+    /* Hàng luôn đủ cao cho nội dung: nếu không, mô tả (overflow: hidden) bị ép thấp và cắt ngang dòng chữ. */
+    grid-auto-rows: max-content;
     align-content: center;
   }
 
