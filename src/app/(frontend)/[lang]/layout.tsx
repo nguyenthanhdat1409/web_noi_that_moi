@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import '@/app/fonts.css';
@@ -120,6 +121,7 @@ export default async function RootLayout({ children, params }: Props) {
           </SmoothScroll>
           {draft && <DraftBar />}
         </LocaleProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
