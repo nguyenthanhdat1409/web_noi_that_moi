@@ -5,7 +5,8 @@ export const ROOM_IMAGE_FIELDS = {
   '/phong-ngu': 'phongNgu',
   '/phong-an': 'phongAn',
   '/phong-lam-viec': 'phongLamViec',
-  '/phong-tho': 'phongTho',
+  '/decor': 'phongTho',
+  '/phong-tho': 'phongTho', // đường dẫn cũ, còn trong Menu điều hướng của CMS
   '/bo-suu-tap/men-goi-nhung': 'menGoiNhung',
 } as const;
 

@@ -70,11 +70,12 @@ export const PRODUCT_MENU = {
       items: [
         cat('tu-chen', 'Tủ hộc kéo', 'Drawer cabinets'),
         cat('tu-dau-giuong-tu-hoc-keo', 'Tủ đầu giường', 'Bedside tables'),
+        cat('ke-tivi', 'Tủ tivi', 'TV consoles'),
       ],
     },
     {
       key: 'ke', title: t('Kệ', 'Shelving'), href: '/danh-muc/ke', stack: 'tu', // xếp dưới Tủ, cùng một cột
-      items: [cat('ke-tivi', 'Kệ tivi', 'TV consoles'), cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
+      items: [cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
     },
     // Đứng riêng, ngang hàng các nhóm loại (STT 143).
     { key: 'tu-son-mau', title: t('Tủ sơn màu', 'Painted cabinets'), href: '/danh-muc/tu-son-mau', items: [] },
@@ -105,7 +106,8 @@ export const PRODUCT_MENU = {
 };
 
 /**
- * 2. PHÒNG – 6 thẻ ảnh 4:3 (5 phòng + Mền gối nhung), không banner.
+ * 2. PHÒNG – 5 thẻ ảnh 4:3, không banner. Mền gối nhung (`inProducts`) nằm ở cột ảnh cuối menu Sản phẩm;
+ * ở trang chủ vẫn là ô thứ 6 trong lưới phòng.
  * Ảnh phòng: admin thay trong CMS (Cấu hình web → "Ảnh loại phòng"), nhận theo đường dẫn phòng.
  * Dùng chung cho menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng. Trống → ô trống.
  * `href`: thẻ không phải trang phòng (Mền gối nhung → bộ sưu tập CMS cùng tên; chưa có bộ sưu tập → /bo-suu-tap).
@@ -115,13 +117,13 @@ export const ROOM_MENU = {
   // "Tất cả sản phẩm" dễ hiểu nhầm khi khách đang chọn theo phòng → "Xem tất cả phòng": khối "Chọn theo phòng" ở trang chủ (bug sheet STT 39).
   all: { label: t('Xem tất cả phòng', 'See all rooms'), href: '/#chon-theo-phong' } as MenuLinkDef,
   rooms: [
-    { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, kệ tivi', 'sofas, coffee tables, TV consoles') },
+    { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, tủ tivi', 'sofas, coffee tables, TV consoles') },
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ ly', 'dining tables, chairs, sideboards') },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
-    { slug: 'phong-tho', title: t('Decor', 'Altar room'), note: t('Đồ trang trí, Indoor, Outdoor', 'altars, altar cabinets') },
-    { slug: 'men-goi-nhung', href: '/bo-suu-tap/men-goi-nhung', title: t('Mền gối nhung', 'Velvet bedding'), note: t('mền, gối may theo kích thước', 'made-to-measure quilts & cushions') },
-  ] as { slug: string; href?: string; title: Text; note: Text }[],
+    { slug: 'phong-tho', href: '/decor', title: t('Decor', 'Decor'), note: t('Đồ trang trí, Indoor, Outdoor', 'wall art, lamps, mirrors, outdoor') },
+    { slug: 'men-goi-nhung', href: '/bo-suu-tap/men-goi-nhung', inProducts: true, title: t('Mền gối nhung', 'Velvet bedding'), note: t('mền, gối may theo kích thước', 'made-to-measure quilts & cushions') },
+  ] as { slug: string; href?: string; inProducts?: boolean; title: Text; note: Text }[],
 };
 
 export const roomHref = (r: { slug: string; href?: string }) => r.href ?? `/${r.slug}`;
@@ -227,7 +229,7 @@ export function footerColumns(locale: 'vi' | 'en' = 'vi'): { title: string; aria
 export type MenuLink = { label: string; href: string };
 export type MenuColumn = { key: string; title: string; href?: string; items: MenuLink[]; stack?: string };
 /** img = ảnh thẻ menu, imgCard = ô "Chọn theo phòng" (trang chủ), imgLarge = hero trang phòng. null = chưa có ảnh → ô trống. */
-export type RoomCard = { href: string; title: string; note: string; img: string | null; imgCard: string | null; imgLarge: string | null };
+export type RoomCard = { href: string; title: string; note: string; img: string | null; imgCard: string | null; imgLarge: string | null; /** true = thẻ ảnh ở menu Sản phẩm, không nằm trong menu Phòng */ inProducts?: boolean };
 export type MenuFeature = { kicker: string; title: string; href: string; img: string } | null;
 export type HeaderMenu = {
   topbar: string;
@@ -276,7 +278,7 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
     },
     rooms: {
       all: link(ROOM_MENU.all, locale),
-      rooms: ROOM_MENU.rooms.map((r) => ({ href: roomHref(r), title: pick(r.title, locale), note: pick(r.note, locale), img: null, imgCard: null, imgLarge: null })),
+      rooms: ROOM_MENU.rooms.map((r) => ({ href: roomHref(r), title: pick(r.title, locale), note: pick(r.note, locale), img: null, imgCard: null, imgLarge: null, ...(r.inProducts ? { inProducts: true } : {}) })),
     },
     collections: {
       all: link(COLLECTION_MENU.all, locale),

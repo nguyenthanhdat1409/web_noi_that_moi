@@ -23,14 +23,16 @@ Menu chính có năm mục:
 | Mục | Nội dung |
 |---|---|
 | **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
-| **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
-| **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc, Decor và Mền gối nhung. |
+| **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cột ngoài cùng bên phải là ảnh **Mền gối nhung**. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
+| **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc và Decor. |
 | **Bộ sưu tập** | Các bộ sưu tập đã đăng, phong cách và các dịp như Đón Tết khi có sản phẩm. |
 | **Về chúng tôi** | Giới thiệu, liên hệ, chính sách và **Thương hiệu khác** nếu cửa hàng đã thêm liên kết. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
 
-**Sản phẩm mới** chỉ gồm các mẫu có tình trạng **Mới về**. Bàn thờ và tủ thờ nằm chung ở mục **Bàn thờ** trong nhóm Bàn. Tủ đầu giường nằm trong nhóm Tủ.
+Trang **Decor** (`/decor`) hiện các sản phẩm thuộc nhóm Decor, bộ lọc có đủ 9 mục con như trong menu. Muốn món nào hiện ở đây, chọn danh mục con của Decor cho món đó. Địa chỉ cũ `/phong-tho` tự chuyển sang trang này.
+
+**Sản phẩm mới** chỉ gồm các mẫu có tình trạng **Mới về**. Bàn thờ và tủ thờ nằm chung ở mục **Bàn thờ** trong nhóm Bàn. Tủ đầu giường và Tủ tivi nằm trong nhóm Tủ.
 
 Mục chưa có sản phẩm sẽ tự ẩn khỏi menu Sản phẩm. Riêng nhóm Decor luôn hiện đủ 9 mục, nên hãy gắn sản phẩm sớm để khách không gặp trang trống.
 
@@ -46,7 +48,7 @@ Trang **Sản phẩm** (`/san-pham`) và các trang phòng (`/phong-khach`, `/ph
 
 - **Danh mục**, **khoảng giá** (kéo thanh hoặc nhập số), chất liệu, màu, kích thước.
 - **Chỉ hiện sản phẩm còn hàng**.
-- **Sắp xếp**: Đề xuất, Mới nhất, Giá tăng dần, Giá giảm dần, Bán chạy.
+- **Sắp xếp theo giá**: mặc định **Thấp đến cao**, có thể đổi sang **Cao đến thấp**. Sản phẩm chưa có giá (Liên hệ) luôn xếp sau các món có giá.
 
 Sau khi lọc, sao chép địa chỉ trang để gửi khách. Khi mở lại, khách thấy các điều kiện lọc đó và kết quả theo hàng hiện có.
 
@@ -356,7 +358,7 @@ Vào **Cấu hình web › Ảnh loại phòng**. Ảnh ở đây dùng cho menu
 - Phòng chưa có ảnh tiếng Việt nào sẽ dùng tạm bộ ảnh tiếng Anh. Khi đã đặt ít nhất một ảnh tiếng Việt, phòng đó chỉ dùng bộ tiếng Việt.
 - Nếu ảnh có chữ, đặt chữ gần giữa ảnh. Chữ sát mép có thể bị cắt trên thẻ phòng.
 - Phòng chưa có ảnh ở cả hai phần sẽ hiện ô chữ Linh's trên trang chủ và chỉ hiện tên trong menu.
-- Khối **Mền gối nhung** mở bộ sưu tập cùng tên. Nếu bộ này chưa đăng, khách được đưa tới trang Bộ sưu tập chung.
+- Ảnh **Mền gối nhung** hiện ở cột cuối menu Sản phẩm và ô thứ sáu trên trang chủ. Khối này mở bộ sưu tập cùng tên. Nếu bộ này chưa đăng, khách được đưa tới trang Bộ sưu tập chung.
 
 Trong **Cấu hình web › Chân trang**, sửa phần giới thiệu ngắn, dòng bản quyền và mạng xã hội. Các cột liên kết tự lấy theo menu.
 

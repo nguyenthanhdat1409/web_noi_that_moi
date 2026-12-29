@@ -15,10 +15,11 @@ export const SEGMENTS_VI_TO_EN: Readonly<Record<string, string>> = {
   'phong-an': 'dining-room',
   'phong-ngu': 'bedroom',
   'phong-lam-viec': 'home-office',
-  'phong-tho': 'altar-room',
+  decor: 'decor',
+  'phong-tho': 'altar-room', // đường dẫn cũ → /decor (LEGACY_PAGES)
   'danh-muc': 'category',
   'tu-son-mau': 'painted-cabinets',
-  'phu-kien': 'decor',
+  'phu-kien': 'accessories',
   'cam-hung': 'inspiration',
   'phong-cach': 'styles',
   'khong-gian': 'spaces',
@@ -74,6 +75,7 @@ export function localizePath(href: string, locale: Locale): string {
 const LEGACY_ROOMS = new Set(['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-viec', 'tu-son-mau', 'phu-kien']);
 const LEGACY_PAGES: Readonly<Record<string, string>> = {
   '/tu-son-mau': categoryPath('tu-son-mau'),
+  '/phong-tho': '/decor',
   '/phu-kien': categoryPath('den-trang-tri'),
   // Bỏ khỏi menu (CR menu 5 mục): trang tổng Phong cách → Bộ sưu tập; trang tổng Không gian → tất cả sản phẩm.
   // Trang con (/phong-cach/dong-duong, /phong-khach…) giữ nguyên URL.

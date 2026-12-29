@@ -73,7 +73,7 @@ export default function SortMenu<K extends string>({ label, value, options, labe
         onClick={() => (open ? close() : show())}
         onKeyDown={onButtonKey}
       >
-        <span className="sortm-label">{label}:</span>
+        <span className="sr-only">{label}: </span>
         <span className="sortm-value">{labels[value]}</span>
         <Icon name="down" size={14} stroke={2} />
       </button>

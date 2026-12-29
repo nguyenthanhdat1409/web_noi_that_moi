@@ -90,6 +90,8 @@ describe('legacyRedirect (CR danh mục 12/2026)', () => {
     expect(legacyRedirect('/tu-son-mau/tu-son-mau-tu-son-mau')).toBe('/danh-muc/tu-son-mau');
   });
   it('chuyển trang phòng đã bỏ, giữ nguyên trang phòng còn dùng', () => {
+    expect(legacyRedirect('/phong-tho')).toBe('/decor');
+    expect(localizePath('/decor', 'en')).toBe('/en/decor');
     expect(legacyRedirect('/phu-kien')).toBe('/danh-muc/den-trang-tri');
     expect(legacyRedirect('/tu-son-mau')).toBe('/danh-muc/tu-son-mau');
     expect(legacyRedirect('/phong-an')).toBeNull();

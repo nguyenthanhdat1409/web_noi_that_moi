@@ -2,7 +2,7 @@
 // Sản phẩm lọc qua Payload (xem ProductListing). Link cũ theo phòng (/phong-an/ban-an…) chuyển hướng 301.
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { categoryPath, legacySubPath } from '@/data/catalog';
+import { categoryPath, legacySubPath, roomPath, roomScope } from '@/data/catalog';
 import { slug as toSlug } from '@/data/site';
 import { getCategoryBySlug } from '@/lib/catalog';
 import { getRoomImages, getSiteData } from '@/lib/cms';
@@ -26,7 +26,7 @@ const PAIR_LIMIT = 4;
 
 export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
   const r = ROOMS[slug][locale];
-  return pageMetadata(locale, `/${slug}`, { title: r.metaTitle, description: r.description, ogTitle: r.ogTitle, ogDescription: r.ogDescription });
+  return pageMetadata(locale, roomPath(slug), { title: r.metaTitle, description: r.description, ogTitle: r.ogTitle, ogDescription: r.ogDescription });
 }
 
 /**
@@ -42,21 +42,21 @@ export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Lo
   const [menu, { site }, inRoom, popular] = await Promise.all([
     getHeaderMenu(locale),
     getSiteData(locale),
-    searchProducts({ filters: EMPTY_FILTERS, locale, scope: slug, pageSize: FEW_PRODUCTS }),
+    searchProducts({ filters: EMPTY_FILTERS, locale, scope: roomScope(slug), pageSize: FEW_PRODUCTS }),
     searchProducts({ filters: { ...EMPTY_FILTERS, sort: 'popular' }, locale, pageSize: 16 }),
   ]);
   const few = !!inRoom && inRoom.total < FEW_PRODUCTS;
   const roomIds = new Set(inRoom?.items.map((p) => p.id));
   const pairs = few ? (popular?.items ?? []).filter((p) => !roomIds.has(p.id)).slice(0, PAIR_LIMIT) : [];
-  const room = menu.rooms.rooms.find((g) => g.href === `/${slug}`);
-  const { desktop, mobile } = roomImagesFor(await getRoomImages(locale), `/${slug}`, { url: room?.imgLarge });
+  const room = menu.rooms.rooms.find((g) => g.href === roomPath(slug));
+  const { desktop, mobile } = roomImagesFor(await getRoomImages(locale), roomPath(slug), { url: room?.imgLarge });
   return (
     <>
       {/* Ảnh phòng không có chữ đè lên; H1 chỉ dành cho SEO và trình đọc màn hình. Chưa có ảnh → hiện H1 thay ảnh. */}
       {desktop || mobile
         ? <RoomHero desktop={desktop} mobile={mobile}><h1 className="sr-only">{r.title}</h1></RoomHero>
         : <h1 className="wrap h2 room-title">{r.title}</h1>}
-      <ProductListing locale={locale} title={r.title} scope={slug} headless quickCats />
+      <ProductListing locale={locale} title={r.title} scope={roomScope(slug)} headless quickCats />
       {pairs.length > 0 && (
         <section className="wrap room-pairs" aria-labelledby="room-pairs-h">
           <h2 id="room-pairs-h" className="room-pairs-h">{t.room.pairTitle}</h2>

@@ -11,9 +11,9 @@ export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
     vi: {
       title: 'Nội thất phòng khách',
       metaTitle: 'Nội thất Phòng Khách Gỗ Tự Nhiên TP.HCM',
-      description: 'Sofa gỗ, bàn cafe, kệ tivi, ghế đơn phong cách Đông Dương – gỗ tự nhiên có sẵn và đặt làm theo kích thước. Showroom tại Phường An Khánh, TP.HCM.',
+      description: 'Sofa gỗ, bàn cafe, tủ tivi, ghế đơn phong cách Đông Dương – gỗ tự nhiên có sẵn và đặt làm theo kích thước. Showroom tại Phường An Khánh, TP.HCM.',
       ogTitle: "Nội thất Phòng Khách Gỗ Tự Nhiên | Linh's Furniture Phường An Khánh, TP.HCM",
-      ogDescription: 'Sofa gỗ, bàn cafe, kệ tivi phong cách Đông Dương. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
+      ogDescription: 'Sofa gỗ, bàn cafe, tủ tivi phong cách Đông Dương. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
     },
     en: {
       title: 'Living room furniture',
@@ -71,20 +71,21 @@ export const ROOMS: Record<RoomSlug, Record<Locale, RoomCopy>> = {
       ogDescription: 'Solid-wood desks and bookshelves in Indochine style. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.',
     },
   },
+  // Trang Decor (/decor); "phong-tho" là mã phòng cũ.
   'phong-tho': {
     vi: {
-      title: 'Nội thất phòng thờ',
-      metaTitle: 'Bàn Thờ Đứng & Tủ Thờ Gỗ Tự Nhiên TP.HCM',
-      description: 'Bàn thờ đứng, tủ thờ gỗ tự nhiên – đặt làm theo kích thước và màu yêu cầu. Showroom nội thất gỗ tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
-      ogTitle: "Bàn Thờ Đứng & Tủ Thờ Gỗ Tự Nhiên | Linh's Furniture",
-      ogDescription: 'Bàn thờ đứng, tủ thờ gỗ tự nhiên đặt làm theo yêu cầu. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
+      title: 'Decor – Đồ trang trí',
+      metaTitle: 'Đồ Decor: Tranh, Đèn, Gương, Gốm Sứ, Tượng TP.HCM',
+      description: 'Tranh treo tường, đèn trang trí, tượng Phật gỗ, gương, đồ thủy tinh, gốm sứ và đồ sân vườn. Showroom tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
+      ogTitle: "Đồ Decor Trang Trí Nhà | Linh's Furniture",
+      ogDescription: 'Tranh, đèn, gương, gốm sứ, tượng và đồ sân vườn. Showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM.',
     },
     en: {
-      title: 'Altar room furniture',
-      metaTitle: 'Solid-Wood Standing Altars & Altar Cabinets in Ho Chi Minh City',
-      description: 'Standing altars and altar cabinets in solid wood – made to your size and colour. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.',
-      ogTitle: "Solid-Wood Altars | Linh's Furniture",
-      ogDescription: 'Standing altars and altar cabinets in solid wood, made to order. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.',
+      title: 'Decor',
+      metaTitle: 'Home Decor: Wall Art, Lamps, Mirrors & Ceramics in Ho Chi Minh City',
+      description: 'Wall art, decorative lamps, wooden Buddha statues, mirrors, glassware, ceramics and outdoor pieces. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.',
+      ogTitle: "Home Decor | Linh's Furniture",
+      ogDescription: 'Wall art, lamps, mirrors, ceramics, statues and outdoor pieces. Showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City.',
     },
   },
 };

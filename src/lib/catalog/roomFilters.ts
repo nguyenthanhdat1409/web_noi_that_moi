@@ -1,5 +1,5 @@
 // Bộ lọc "Danh mục" của trang phòng chia nhóm (bug sheet STT 20). Thuần TypeScript để test được.
-import { MIN_ROOM_CAT_PRODUCTS, ROOM_FILTER_GROUPS, ROOM_GROUPS, ROOM_SLUGS, roomFilterSlugs, type RoomSlug } from '@/data/catalog';
+import { MIN_ROOM_CAT_PRODUCTS, ROOM_FILTER_FIXED, ROOM_FILTER_GROUPS, ROOM_GROUPS, ROOM_SLUGS, roomFilterSlugs, type RoomSlug } from '@/data/catalog';
 import type { MegaGroup } from '@/data/site';
 import type { Locale } from '../i18n/config';
 
@@ -47,7 +47,7 @@ export type FacetCategory = {
  * Danh mục để lọc trên trang phòng, theo nhóm của ROOM_FILTER_GROUPS.
  * - `roomSlugs`: danh mục của phòng (CMS Menu "Theo phòng" hoặc mặc định). Danh mục admin thêm mà chưa có
  *   trong nhóm nào → xếp vào nhóm món chính đầu tiên.
- * - `counts`: số sản phẩm của phòng thuộc từng danh mục; dưới MIN_ROOM_CAT_PRODUCTS thì ẩn.
+ * - `counts`: số sản phẩm của phòng thuộc từng danh mục; dưới MIN_ROOM_CAT_PRODUCTS thì ẩn, trừ mục `pinned`.
  */
 export function groupRoomCategories(
   room: RoomSlug,
@@ -57,6 +57,8 @@ export function groupRoomCategories(
   locale: Locale,
   min = MIN_ROOM_CAT_PRODUCTS,
 ): FacetCategory[] {
+  const fixed = ROOM_FILTER_FIXED[room];
+  if (fixed) return fixed.filter((slug) => titles[slug]).map((slug) => ({ slug, title: titles[slug] }));
   const groups = ROOM_FILTER_GROUPS[room].map((g) => ({ ...g, cats: [...g.cats] }));
   const known = new Set(groups.flatMap((g) => g.cats));
   const main = groups.find((g) => !g.extra) ?? groups[0];
@@ -67,7 +69,7 @@ export function groupRoomCategories(
   for (const g of groups) {
     const label = locale === 'en' ? g.en : g.title;
     for (const slug of g.cats) {
-      if (seen.has(slug) || !titles[slug] || (counts[slug] ?? 0) < min) continue;
+      if (seen.has(slug) || !titles[slug] || ((counts[slug] ?? 0) < min && !g.pinned?.includes(slug))) continue;
       seen.add(slug);
       out.push({ slug, title: titles[slug], ...(label ? { group: label } : {}), ...(g.extra ? { extra: true } : {}) });
     }

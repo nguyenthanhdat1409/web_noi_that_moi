@@ -4,8 +4,8 @@ import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, stac
 import { cmsCollectionColumn, visibleCollectionColumns } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
-  it('hiển thị Decor trong menu Phòng và giữ đường dẫn cũ', () => {
-    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/phong-tho')).toMatchObject({
+  it('hiển thị Decor trong menu Phòng, dẫn tới /decor', () => {
+    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/decor')).toMatchObject({
       title: 'Decor',
       note: 'Đồ trang trí, Indoor, Outdoor',
     });
@@ -47,9 +47,9 @@ describe('cấu hình menu header', () => {
     const col = (key: string) => PRODUCT_MENU.columns.find((c) => c.key === key)!;
     expect(col('ban-tho')).toBeUndefined();
     expect(col('ban').items.map((i) => i.label.vi)).toContain('Bàn thờ');
-    expect(col('tu').items.map((i) => i.label.vi)).toEqual(['Tủ hộc kéo', 'Tủ đầu giường']);
+    expect(col('tu').items.map((i) => i.label.vi)).toEqual(['Tủ hộc kéo', 'Tủ đầu giường', 'Tủ tivi']);
     expect(col('giuong').items.map((i) => i.label.vi)).toEqual(['Giường gỗ', 'Giường bọc vải']);
-    expect(col('ke').items.map((i) => i.label.vi)).toEqual(['Kệ tivi', 'Kệ sách – tủ sách']);
+    expect(col('ke').items.map((i) => i.label.vi)).toEqual(['Kệ sách – tủ sách']);
     expect(col('tu-son-mau')).toMatchObject({ href: '/danh-muc/tu-son-mau', items: [] });
     expect(col('den-trang-tri').title.vi).toBe('Decor');
     expect(col('den-trang-tri').items).toHaveLength(9);
@@ -60,7 +60,8 @@ describe('cấu hình menu header', () => {
 
   it('menu Phòng: 5 trang phòng + khối Mền gối nhung (STT 149)', () => {
     expect(ROOM_MENU.rooms.map((r) => r.slug)).toEqual([...ROOM_SLUGS, 'men-goi-nhung']);
-    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/bo-suu-tap/men-goi-nhung' });
+    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/bo-suu-tap/men-goi-nhung', inProducts: true });
+    expect(staticMenu().rooms.rooms.filter((r) => !r.inProducts)).toHaveLength(5);
     expect(staticMenu().rooms.rooms.every((r) => r.img === null)).toBe(true);
   });
 

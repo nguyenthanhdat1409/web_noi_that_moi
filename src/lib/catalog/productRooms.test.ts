@@ -35,8 +35,13 @@ describe('Phòng sản phẩm', () => {
     expect(find).toHaveBeenLastCalledWith(expect.objectContaining({
       where: { and: [{ id: { in: [1] } }, { _status: { equals: 'published' } }] },
     }));
-    await searchProducts({ locale: 'vi', scope: 'phong-ngu', filters: { ...EMPTY_FILTERS, sort: 'price-asc' } });
-    expect(find).toHaveBeenLastCalledWith(expect.objectContaining({ sort: expect.arrayContaining(['priceMin']) }));
+    // Theo giá: món có giá giữ thứ tự giá và đứng trước, món "Liên hệ" theo ưu tiên của phòng (giường trước đèn).
+    products = [{ id: 9, categories: [4], hasPrice: true }, { id: 8, categories: [3], hasPrice: true }, { id: 1, categories: [4] }, { id: 3, categories: [3] }];
+    for (const sort of ['price-asc', 'price-desc'] as const) {
+      await searchProducts({ locale: 'vi', scope: 'phong-ngu', filters: { ...EMPTY_FILTERS, sort } });
+      expect(find.mock.calls.at(-2)![0].sort).toContain(sort === 'price-asc' ? 'priceMin' : '-priceMin');
+      expect(find.mock.calls.at(-1)![0].where.and[0]).toEqual({ id: { in: [9, 8, 3, 1] } });
+    }
   });
 
   it('giữ các phòng hợp lệ qua URL, bỏ trùng và đếm chip', () => {

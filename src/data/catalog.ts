@@ -58,6 +58,7 @@ export const PRODUCT_GROUPS: CatGroupDef[] = [
     items: [
       { slug: 'tu-chen', title: 'Tủ hộc kéo', en: 'Drawer cabinets' },
       { slug: 'tu-dau-giuong-tu-hoc-keo', title: 'Tủ đầu giường', en: 'Bedside tables' },
+      { slug: 'ke-tivi', title: 'Tủ tivi', en: 'TV consoles' },
     ],
   },
   {
@@ -65,7 +66,6 @@ export const PRODUCT_GROUPS: CatGroupDef[] = [
     title: 'Kệ',
     en: 'Shelving',
     items: [
-      { slug: 'ke-tivi', title: 'Kệ tivi', en: 'TV consoles' },
       { slug: 'ke-sach-tu-sach', title: 'Kệ sách – tủ sách', en: 'Bookcases' },
     ],
   },
@@ -95,6 +95,16 @@ export const ROOM_SLUGS = ['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-vi
 export type RoomSlug = (typeof ROOM_SLUGS)[number];
 export const isRoomSlug = (s: string | undefined): s is RoomSlug => !!s && (ROOM_SLUGS as readonly string[]).includes(s);
 
+/** Nhóm Decor trong menu Sản phẩm. Trang Decor (/decor) hiện đúng nhóm này; bộ lọc luôn đủ mục con dù chưa có sản phẩm. */
+export const DECOR_CATEGORY = 'den-trang-tri';
+
+/**
+ * Địa chỉ + phạm vi sản phẩm của trang phòng. Mặc định: /<slug> và sản phẩm thuộc phòng đó.
+ * "phong-tho" là mã phòng cũ (còn lưu trong sản phẩm và Ảnh loại phòng); trang của nó giờ là Decor.
+ */
+export const roomPath = (slug: RoomSlug) => (slug === 'phong-tho' ? '/decor' : `/${slug}`);
+export const roomScope = (slug: RoomSlug): string => (slug === 'phong-tho' ? DECOR_CATEGORY : slug);
+
 /** Chữ, mô tả nhỏ, ảnh của menu "Theo phòng": src/data/menu.ts (ROOM_MENU). */
 export type RoomDef = { slug: RoomSlug; title: string; en: string; img: string; cats: string[] };
 
@@ -114,14 +124,15 @@ export const ROOM_GROUPS: RoomDef[] = [
  * Danh mục có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm thì ẩn khỏi bộ lọc trang phòng.
  * Chưa có ở đây (không phải danh mục loại): "Mền gối nhung" là thương hiệu khác.
  */
-export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[] };
+/** pinned = luôn hiện trong bộ lọc, kể cả khi có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm. */
+export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[]; pinned?: string[] };
 
 export const MIN_ROOM_CAT_PRODUCTS = 3;
 
 export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
   'phong-khach': [
-    { title: 'Sofa và ghế', en: 'Sofas & chairs', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'don-ghe-bang'] },
-    { title: 'Bàn, tủ & kệ', en: 'Tables & storage', cats: ['ban-tra-ban-cafe', 'ban-console', 'ban-ben', 'ke-tivi', 'tu-son-mau'] },
+    { title: 'Sofa và ghế', en: 'Sofas & chairs', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'don-ghe-bang'], pinned: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don'] },
+    { title: 'Bàn, tủ & kệ', en: 'Tables & storage', cats: ['ban-console', 'ban-tra-ban-cafe', 'ke-tivi', 'tu-son-mau', 'ban-ben'], pinned: ['ban-console', 'ban-tra-ban-cafe', 'ke-tivi'] },
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'gom-su'] },
   ],
   'phong-an': [
@@ -140,6 +151,14 @@ export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
     { cats: ['ban-tho-dung'] },
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['tuong-go', 'den'] },
   ],
+};
+
+/**
+ * Phòng có bộ lọc "Danh mục" cố định: chỉ hiện đúng các mục này, theo thứ tự, dù ít sản phẩm (góp ý cửa hàng 29/12/2026).
+ * Chỉ đổi cách hiện bộ lọc; sản phẩm thuộc phòng vẫn tính theo ROOM_FILTER_GROUPS.
+ */
+export const ROOM_FILTER_FIXED: Partial<Record<RoomSlug, string[]>> = {
+  'phong-an': ['ban-an', 'ghe-an', 'tu'],
 };
 
 /** Mọi danh mục loại có trong bộ lọc của một phòng (theo thứ tự hiển thị). */
