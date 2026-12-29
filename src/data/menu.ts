@@ -137,32 +137,12 @@ export const STATUS_LINKS: { key: string; title: string; en: string; query: { av
 ];
 
 /**
- * 3. BỘ SƯU TẬP – các cột chữ + 1 ảnh "Mới về" bên phải.
- * Cột đầu `cms`: mọi bộ sưu tập admin đã xuất bản (STT 151), thêm lúc chạy ở src/lib/menu.ts.
- * Mục /bo-suu-tap/<slug>: bộ sưu tập trong CMS, ẩn khi chưa tạo / chưa có sản phẩm.
+ * 3. BỘ SƯU TẬP – mỗi bộ sưu tập admin đăng (Sản phẩm → Bộ sưu tập) là một mục con, dựng lúc chạy ở src/lib/menu.ts.
+ * Không có mục nào viết cứng ở đây. Bên phải: 1 ảnh "Mới về".
  */
 export const COLLECTION_MENU = {
   all: { label: t('Tất cả bộ sưu tập', 'All collections'), href: '/bo-suu-tap' } as MenuLinkDef,
   cms: { key: 'cms', title: t('Bộ sưu tập', 'Collections') },
-  columns: [
-    {
-      key: 'styles', title: t('Phong cách', 'Styles'),
-      items: [
-        // Bỏ phong cách "Đông Dương" khỏi Bộ sưu tập (bug sheet STT 56) – xem HIDDEN_STYLES ở src/data/catalog.ts.
-        { label: t('Đông Dương', 'Indochine'), href: '/phong-cach/dong-duong', hidden: true },
-        { label: t('Đương đại', 'Contemporary'), href: '/phong-cach/duong-dai' },
-        { label: t('Mộc mạc', 'Rustic'), href: '/phong-cach/moc-mac' },
-        { label: t('Tối giản', 'Minimalist'), href: '/phong-cach/toi-gian' },
-      ],
-    },
-    {
-      key: 'occasions', title: t('Theo dịp', 'Occasions'),
-      items: [
-        { label: t('Đón Tết', 'Lunar New Year'), href: '/bo-suu-tap/don-tet' },
-        { label: t('Quà tặng tân gia', 'Housewarming gifts'), href: '/bo-suu-tap/qua-tang-tan-gia' },
-      ],
-    },
-  ] as MenuColumnDef[],
   /** Ảnh bên phải: sản phẩm "Mới về" mới nhất. Không có → bỏ ô ảnh. */
   feature: { kicker: t('Mới về', 'New arrival'), href: '/san-pham?avail=new' },
 };
@@ -282,8 +262,7 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
     },
     collections: {
       all: link(COLLECTION_MENU.all, locale),
-      // Không đếm được sản phẩm → chỉ hiện Phong cách (trang luôn có nội dung).
-      columns: COLLECTION_MENU.columns.filter((c) => c.key === 'styles').map((c) => column(c, locale)),
+      columns: [],
       feature: null,
     },
     about: {

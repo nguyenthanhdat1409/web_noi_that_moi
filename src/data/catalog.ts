@@ -2,7 +2,7 @@
 //   - Sản phẩm: cây danh mục THEO LOẠI (collection "categories" trong CMS). Dữ liệu dưới đây là mặc định
 //     khi chưa đọc được CMS + nguồn cho seed / migration.
 //   - Theo phòng: mỗi phòng = danh sách danh mục loại (CMS: Menu điều hướng → Menu "Theo phòng").
-//   - Bộ sưu tập: Phong cách (trang /phong-cach/<slug>) + bộ sưu tập khác trong CMS.
+//   - Bộ sưu tập: hoàn toàn trong CMS (Sản phẩm → Bộ sưu tập).
 
 export type CatDef = { slug: string; title: string; en: string };
 export type CatGroupDef = CatDef & { items: CatDef[] };
@@ -173,16 +173,6 @@ export const DESIGN_LINES: CatDef[] = [
   { slug: 'chan-xeo', title: 'Chân Xéo', en: 'Splayed leg' },
   { slug: 'tay-nam-dong', title: 'Tay Nắm Đồng', en: 'Brass handle' },
   { slug: 'tu-son-mau', title: 'Tủ sơn màu', en: 'Painted cabinets' },
-];
-
-/** Phong cách đã bỏ khỏi site (bug sheet STT 56: bỏ "Đông Dương" khỏi Bộ sưu tập). Trang /phong-cach/<slug> → 404. */
-export const HIDDEN_STYLES: ReadonlySet<string> = new Set(['dong-duong']);
-
-/** Bộ sưu tập → Phong cách (trang /phong-cach/<slug>, nội dung ở src/data/styles.ts). */
-export const STYLE_LINKS: CatDef[] = [
-  { slug: 'duong-dai', title: 'Đương đại', en: 'Contemporary' },
-  { slug: 'moc-mac', title: 'Mộc mạc', en: 'Rustic' },
-  { slug: 'toi-gian', title: 'Tối giản', en: 'Minimalist' },
 ];
 
 /**

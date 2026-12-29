@@ -214,9 +214,6 @@ export interface Product {
   categories?: (number | Category)[] | null;
   primaryCategory?: (number | null) | Category;
   rooms?: ('phong-khach' | 'phong-an' | 'phong-ngu' | 'phong-lam-viec' | 'phong-tho')[] | null;
-  /**
-   * Choose the styles this product appears under. Leave blank to use the legacy product code list.
-   */
   styles?: ('duong-dai' | 'moc-mac' | 'toi-gian')[] | null;
   collections?: (number | ProductCollection)[] | null;
   material?: string | null;

@@ -5,8 +5,6 @@ import type { MetadataRoute } from 'next';
 import { ABOUT_MENU } from '@/data/menu';
 import { getCollections } from '@/lib/catalog/collections';
 import { SITE } from '@/data/site';
-import { HIDDEN_STYLES } from '@/data/catalog';
-import { STYLE_DETAILS } from '@/data/styles';
 import { getPayloadClient, warn } from '@/lib/cms';
 import { getCategories } from '@/lib/catalog';
 import { categoryHref } from '@/lib/catalog/search';
@@ -27,7 +25,6 @@ const STATIC: Entry[] = [
   { path: '/phong-lam-viec', freq: 'weekly', priority: 0.8 },
   { path: '/decor', freq: 'weekly', priority: 0.8 },
   { path: '/bo-suu-tap', freq: 'weekly', priority: 0.75 },
-  ...STYLE_DETAILS.filter((d) => !HIDDEN_STYLES.has(d.slug)).map((d) => ({ path: `/phong-cach/${d.slug}`, freq: 'monthly' as const, priority: 0.7 })),
   { path: '/cam-hung', freq: 'weekly', priority: 0.7 },
   { path: '/ve-chung-toi', freq: 'monthly', priority: 0.65 },
   { path: '/lien-he', freq: 'monthly', priority: 0.65 },
