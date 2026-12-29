@@ -5,7 +5,9 @@ import { COLOR_VALUES, MATERIAL_VALUES, SIZE_GROUPS, SIZE_VALUES, normalizeQuery
 
 export const SORTS = ['recommended', 'newest', 'price-asc', 'price-desc', 'popular', 'sale'] as const;
 export type SortKey = (typeof SORTS)[number];
-export const DEFAULT_SORT: SortKey = 'recommended';
+export const DEFAULT_SORT: SortKey = 'price-asc';
+/** Lựa chọn trong dropdown sắp xếp. Các kiểu khác chỉ vào từ link (vd. "Bán chạy" ở menu). */
+export const SORT_OPTIONS: readonly SortKey[] = ['price-asc', 'price-desc'];
 export const PAGE_SIZE = 24;
 /** Lối tắt trong menu Sản phẩm (Hàng mới · Bán chạy · Giảm giá): trang /san-pham tính sẵn kết quả ở server để hiện đúng thứ tự ngay. */
 export const SHORTCUT_SORTS: SortKey[] = ['newest', 'popular'];
@@ -203,10 +205,11 @@ export function productSort(sort: SortKey): string[] {
     // "Giảm giá": sản phẩm đang giảm giá lên đầu, phần còn lại theo thứ tự đề xuất.
     case 'sale':
       return ['-onSale', 'sortOrder', '-createdAt'];
+    // Sản phẩm chưa có giá (Liên hệ) luôn xếp sau, theo thứ tự đề xuất.
     case 'price-asc':
-      return ['-hasPrice', 'priceMin', 'sortOrder'];
+      return ['-hasPrice', 'priceMin', 'sortOrder', '-createdAt'];
     case 'price-desc':
-      return ['-hasPrice', '-priceMin', 'sortOrder'];
+      return ['-hasPrice', '-priceMin', 'sortOrder', '-createdAt'];
     // "Bán chạy": sản phẩm admin đánh dấu "Bán chạy" lên đầu, rồi bán nhiều nhất (cộng dồn theo đơn web).
     case 'popular':
       return ['-bestSeller', '-popularity', '-featured', 'sortOrder', '-createdAt'];

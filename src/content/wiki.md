@@ -46,7 +46,7 @@ Trang **Sản phẩm** (`/san-pham`) và các trang phòng (`/phong-khach`, `/ph
 
 - **Danh mục**, **khoảng giá** (kéo thanh hoặc nhập số), chất liệu, màu, kích thước.
 - **Chỉ hiện sản phẩm còn hàng**.
-- **Sắp xếp**: Đề xuất, Mới nhất, Giá tăng dần, Giá giảm dần, Bán chạy.
+- **Sắp xếp theo giá**: mặc định **Thấp đến cao**, có thể đổi sang **Cao đến thấp**. Sản phẩm chưa có giá (Liên hệ) luôn xếp sau các món có giá.
 
 Sau khi lọc, sao chép địa chỉ trang để gửi khách. Khi mở lại, khách thấy các điều kiện lọc đó và kết quả theo hàng hiện có.
 

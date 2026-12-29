@@ -1767,14 +1767,13 @@ html[data-plist-wait] :is(.pb .pgrid, .plist h1[data-dynamic]) { visibility: hid
 /* Dropdown Sắp xếp (bug sheet STT 23): nút viên thuốc + danh sách nổi bo góc, dấu ✓ mục đang chọn. */
 .sortm { position: relative; }
 .sortm-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 220px; height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-.sortm-label { color: var(--muted); }
 .sortm-value { font-weight: 500; margin-right: auto; }
 .sortm-btn svg { transition: transform .2s; color: var(--muted); }
 .sortm.is-open .sortm-btn { border-bottom-color: var(--terra); box-shadow: 0 1px 0 var(--terra); }
 .sortm.is-open .sortm-btn svg { transform: rotate(180deg); }
 .sortm-btn:focus-visible { outline: 2px solid var(--wood-brown); outline-offset: 2px; }
 .sortm-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 45; min-width: 220px; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(35,28,23,.14); animation: sortm-in .14s ease-out; outline: none; }
-.sortm-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
+.sortm-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14.5px; white-space: nowrap; color: var(--ink-2); cursor: pointer; }
 .sortm-opt.is-active { background: var(--sand); color: var(--ink); }
 .sortm-opt[aria-selected='true'] { color: var(--ink); font-weight: 600; }
 .sortm-opt svg { color: var(--wood-brown); flex-shrink: 0; }
@@ -1805,7 +1804,6 @@ html[data-plist-wait] :is(.pb .pgrid, .plist h1[data-dynamic]) { visibility: hid
 }
 @media (max-width: 760px) {
   .pb-bar { gap: 8px; }
-  .sortm-label { display: none; }
   .sortm-btn { min-width: 0; }
   .pb-count { order: 3; width: 100%; }
   .hsearch-panel { position: fixed; left: 16px; right: 16px; top: 76px; width: auto; }

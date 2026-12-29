@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeSearch, sizeGroupOf } from './facets';
-import { EMPTY_FILTERS, activeFilterCount, buildProductWhere, isDefaultQuery, parseFilters, productSort, serializeFilters } from './filters';
+import { EMPTY_FILTERS, SORT_OPTIONS, activeFilterCount, buildProductWhere, isDefaultQuery, parseFilters, productSort, serializeFilters } from './filters';
 
 describe('parseFilters / serializeFilters', () => {
   it('đọc URL query, bỏ giá trị lạ', () => {
@@ -25,7 +25,7 @@ describe('parseFilters / serializeFilters', () => {
   it('mặc định an toàn khi query rỗng / sai', () => {
     expect(parseFilters({})).toEqual(EMPTY_FILTERS);
     const f = parseFilters({ sort: 'hack', page: '-4', min: 'abc', cat: '<script>' });
-    expect(f.sort).toBe('recommended');
+    expect(f.sort).toBe('price-asc');
     expect(f.page).toBe(1);
     expect(f.priceMin).toBeUndefined();
     expect(f.cats).toEqual([]);
@@ -106,9 +106,16 @@ describe('buildProductWhere', () => {
 });
 
 describe('productSort', () => {
+  it('dropdown chỉ có 2 lựa chọn theo giá, mặc định thấp đến cao và không ghi lên URL', () => {
+    expect(SORT_OPTIONS).toEqual(['price-asc', 'price-desc']);
+    expect(EMPTY_FILTERS.sort).toBe('price-asc');
+    expect(serializeFilters(EMPTY_FILTERS)).toBe('');
+    expect(serializeFilters({ ...EMPTY_FILTERS, sort: 'price-desc' })).toBe('sort=price-desc');
+  });
+
   it('giá: sản phẩm có giá trước, "Liên hệ" sau', () => {
-    expect(productSort('price-asc')).toEqual(['-hasPrice', 'priceMin', 'sortOrder']);
-    expect(productSort('price-desc')).toEqual(['-hasPrice', '-priceMin', 'sortOrder']);
+    expect(productSort('price-asc')).toEqual(['-hasPrice', 'priceMin', 'sortOrder', '-createdAt']);
+    expect(productSort('price-desc')).toEqual(['-hasPrice', '-priceMin', 'sortOrder', '-createdAt']);
     // "Hàng mới": nhãn Mới về lên đầu, rồi mới nhất; "Giảm giá": đang giảm giá lên đầu.
     expect(productSort('newest')).toEqual(['-isNew', '-createdAt']);
     expect(productSort('sale')[0]).toBe('-onSale');

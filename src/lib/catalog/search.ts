@@ -115,17 +115,21 @@ export async function searchProducts(opts: { filters: Filters; locale: Locale; s
     const where = buildProductWhere(filters, { ...s, legacyRoomProductIds });
     const limit = mode === 'upto' ? pageSize * filters.page : pageSize;
     const page = mode === 'upto' ? 1 : filters.page;
-    if (filters.sort === 'recommended' && s.room) {
+    const byPrice = filters.sort === 'price-asc' || filters.sort === 'price-desc';
+    if ((byPrice || filters.sort === 'recommended') && s.room) {
       const ranks = roomRanks(s.room, s.categoryIdsBySlug);
       if (ranks.size) {
         // Rank filtered IDs before pagination, then fetch only the requested cards.
         const rows = await payload.find({
           collection: 'products', locale, fallbackLocale: false, depth: 0, where: where as PayloadWhere,
-          overrideAccess: false, pagination: false, limit: 0, select: { categories: true },
+          overrideAccess: false, pagination: false, limit: 0, select: { categories: true, hasPrice: true },
           sort: [...productSort(filters.sort), 'id'],
         });
         const offset = (page - 1) * limit;
-        const ids = roomPageIds(rows.docs, ranks, offset, limit);
+        // Sắp theo giá: món có giá đứng trước, món "Liên hệ" theo thứ tự ưu tiên của phòng (bug sheet STT 136–139).
+        const priced = byPrice ? rows.docs.filter((p) => p.hasPrice).map((p) => p.id) : [];
+        const rest = byPrice ? rows.docs.filter((p) => !p.hasPrice) : rows.docs;
+        const ids = [...priced, ...roomPageIds(rest, ranks, 0, rest.length)].slice(offset, offset + limit);
         const items: CardProduct[] = [];
         for (let i = 0; i < ids.length; i += 60) {
           const cards = await getCardsByIds(ids.slice(i, i + 60).map(String), locale);

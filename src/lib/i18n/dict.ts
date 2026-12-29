@@ -187,7 +187,7 @@ const vi = {
     quickAll: 'Tất cả',
     quickLabel: 'Chọn nhanh theo loại',
     sort: 'Sắp xếp',
-    sortOptions: { recommended: 'Đề xuất', newest: 'Mới nhất', 'price-asc': 'Giá tăng dần', 'price-desc': 'Giá giảm dần', popular: 'Bán chạy', sale: 'Đang giảm giá trước' } as Record<string, string>,
+    sortOptions: { recommended: 'Đề xuất', newest: 'Mới nhất', 'price-asc': 'Theo giá: Thấp đến cao', 'price-desc': 'Theo giá: Cao đến thấp', popular: 'Bán chạy', sale: 'Đang giảm giá trước' } as Record<string, string>,
     count: (n: number) => `Có ${n} sản phẩm`,
     showing: (shown: number, total: number) => `Đang xem ${shown} / ${total} sản phẩm`,
     loadMore: 'Xem thêm sản phẩm',

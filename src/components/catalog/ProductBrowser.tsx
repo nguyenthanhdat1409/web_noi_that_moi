@@ -7,7 +7,7 @@ import ProductCell from '@/components/ProductCard';
 import { ROOM_GROUPS } from '@/data/catalog';
 import { STATUS_LINKS } from '@/data/menu';
 import { COLORS, MATERIALS, facetLabel } from '@/lib/catalog/facets';
-import { SORTS, activeFilterCount, type Filters, type SortKey } from '@/lib/catalog/filters';
+import { SORT_OPTIONS, activeFilterCount, type Filters, type SortKey } from '@/lib/catalog/filters';
 import type { Facets } from '@/lib/catalog/search';
 import type { CardProduct } from '@/lib/product';
 import PriceRange from './PriceRange';
@@ -250,7 +250,7 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
           </button>
           <p className="muted small pb-count" aria-live="polite">{busy ? tf.loading : tf.count(total)}</p>
           <div className="pb-sort">
-            <SortMenu<SortKey> label={tf.sort} value={filters.sort} options={SORTS.filter((s) => s !== 'sale')} labels={tf.sortOptions} onChange={(sort) => update({ sort })} />
+            <SortMenu<SortKey> label={tf.sort} value={filters.sort} options={SORT_OPTIONS} labels={tf.sortOptions} onChange={(sort) => update({ sort })} />
           </div>
         </div>
 
