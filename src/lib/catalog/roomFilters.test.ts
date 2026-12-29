@@ -24,9 +24,16 @@ describe('groupRoomCategories (bug sheet STT 20)', () => {
     expect(out[4].group).toBe('Đi kèm');
   });
 
+  it('Phòng khách: 7 mục chính luôn hiện đúng thứ tự dù ít sản phẩm', () => {
+    const all = ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'ban-console', 'ban-tra-ban-cafe', 'ke-tivi'];
+    const names = Object.fromEntries([...all, 'don-ghe-bang', 'den'].map((slug) => [slug, slug]));
+    const out = groupRoomCategories('phong-khach', [], names, { 'ghe-don': 1, 'don-ghe-bang': 2, den: 1 }, 'vi');
+    expect(out.map((c) => c.slug)).toEqual(all);
+  });
+
   it('Phòng khách: Tủ sơn màu xếp ngay sau Kệ tivi', () => {
     const out = groupRoomCategories('phong-khach', ['tu-son-mau'], { ...titles, 'tu-son-mau': 'Tủ sơn màu' }, { 'ban-tra-ban-cafe': 3, 'ke-tivi': 3, 'tu-son-mau': 5, den: 3 }, 'vi');
-    expect(out.map((c) => c.slug)).toEqual(['ban-tra-ban-cafe', 'ke-tivi', 'tu-son-mau', 'den']);
+    expect(out.map((c) => c.slug)).toEqual(['sofa-2-3-cho', 'ghe-don', 'ban-tra-ban-cafe', 'ke-tivi', 'tu-son-mau', 'den']);
   });
 
   it('ẩn danh mục có dưới 3 sản phẩm', () => {
@@ -42,7 +49,7 @@ describe('groupRoomCategories (bug sheet STT 20)', () => {
   });
 
   it('tiếng Anh dùng tên nhóm tiếng Anh', () => {
-    const out = groupRoomCategories('phong-khach', [], titles, { den: 3 }, 'en');
+    const out = groupRoomCategories('phong-khach', [], { den: titles.den }, { den: 3 }, 'en');
     expect(out).toEqual([{ slug: 'den', title: 'Đèn', group: 'To go with it', extra: true }]);
   });
 });

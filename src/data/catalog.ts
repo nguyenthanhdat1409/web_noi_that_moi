@@ -114,14 +114,15 @@ export const ROOM_GROUPS: RoomDef[] = [
  * Danh mục có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm thì ẩn khỏi bộ lọc trang phòng.
  * Chưa có ở đây (không phải danh mục loại): "Mền gối nhung" là thương hiệu khác.
  */
-export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[] };
+/** pinned = luôn hiện trong bộ lọc, kể cả khi có dưới MIN_ROOM_CAT_PRODUCTS sản phẩm. */
+export type RoomFilterGroup = { title?: string; en?: string; extra?: boolean; cats: string[]; pinned?: string[] };
 
 export const MIN_ROOM_CAT_PRODUCTS = 3;
 
 export const ROOM_FILTER_GROUPS: Record<RoomSlug, RoomFilterGroup[]> = {
   'phong-khach': [
-    { title: 'Sofa và ghế', en: 'Sofas & chairs', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'don-ghe-bang'] },
-    { title: 'Bàn, tủ & kệ', en: 'Tables & storage', cats: ['ban-tra-ban-cafe', 'ban-console', 'ban-ben', 'ke-tivi', 'tu-son-mau'] },
+    { title: 'Sofa và ghế', en: 'Sofas & chairs', cats: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don', 'don-ghe-bang'], pinned: ['sofa-2-3-cho', 'sofa-goc-chu-l', 'sofa-go-daybed', 'ghe-don'] },
+    { title: 'Bàn, tủ & kệ', en: 'Tables & storage', cats: ['ban-console', 'ban-tra-ban-cafe', 'ke-tivi', 'tu-son-mau', 'ban-ben'], pinned: ['ban-console', 'ban-tra-ban-cafe', 'ke-tivi'] },
     { title: 'Đi kèm', en: 'To go with it', extra: true, cats: ['den', 'tranh', 'gom-su'] },
   ],
   'phong-an': [
