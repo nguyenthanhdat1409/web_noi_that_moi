@@ -1,7 +1,7 @@
 import type { RoomSlug } from '@/data/catalog';
 
 const groups: Partial<Record<RoomSlug, string[][]>> = {
-  'phong-an': [['ban-an'], ['ghe-an'], ['tu-chen', 'tu-ke']],
+  'phong-an': [['ban-an'], ['ghe-an'], ['tu-chen', 'tu', 'tu-son-mau']],
   'phong-lam-viec': [['ban-lam-viec', 'ban'], ['ke-sach-tu-sach']],
   'phong-ngu': [['giuong-go'], ['giuong-boc-vai'], ['tu-dau-giuong-tu-hoc-keo']],
 };

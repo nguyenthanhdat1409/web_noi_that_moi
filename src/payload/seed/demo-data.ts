@@ -60,7 +60,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     price: tr(38.5),
     availability: 'in-stock',
     featured: true,
-    categories: ['tu-ke'],
+    categories: ['ke', 'ke-tivi'],
     images: ['tu815.webp', 'c836b.webp'],
     short: 'Tủ áo 3 cánh gỗ gõ đỏ nguyên khối, tay nắm đồng đúc, bên trong chia thanh treo và 4 ngăn xếp.',
     shortEn: 'Three-door solid padauk wardrobe with cast brass handles, hanging rail and four shelves inside.',
@@ -168,7 +168,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     price: tr(32),
     availability: 'made-to-order',
     featured: true,
-    categories: ['tu-ke'],
+    categories: ['tu-son-mau'],
     images: ['tu819.webp', 'tu815.webp'],
     short: 'Tủ 4 cánh sơn màu cam đỏ, tay nắm đồng – điểm nhấn màu sắc cho phòng khách hoặc hành lang.',
     shortEn: 'Four-door cabinet in burnt-orange paint with brass handles – a statement piece for living rooms.',
@@ -193,7 +193,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Solid rosewood (go huong), dark brown',
     price: tr(28.5),
     availability: 'made-to-order',
-    categories: ['ban-tho', 'ban-tho-dung'],
+    categories: ['ban', 'ban-tho-dung'],
     images: ['tho753f.webp', 'tho753h.webp'],
     short: 'Bàn thờ đứng gỗ hương đầu cuốn, kích thước theo thước Lỗ Ban, có hộc kéo và khoang dưới.',
     desc: [
@@ -240,7 +240,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Solid rosewood, dark brown',
     price: tr(38),
     availability: 'made-to-order',
-    categories: ['ban-tho', 'ban-tho-dung'],
+    categories: ['ban', 'ban-tho-dung'],
     images: ['tho753h.webp', 'tho753f.webp'],
     short: 'Bàn thờ đứng gỗ hương mặt cong, chân quỳ, chạm hoa văn tiết chế – hợp căn hộ hiện đại.',
     desc: [
@@ -267,7 +267,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     price: tr(26.8),
     availability: 'new',
     featured: true,
-    categories: ['giuong-tu-dau-giuong', 'giuong-go'],
+    categories: ['giuong', 'giuong-go'],
     images: ['c780.webp', 'c780b.webp', 'bed.webp'],
     short: 'Giường thấp kiểu phản, đầu giường nan gỗ gõ đỏ – mộc mạc, thoáng và rất hợp khí hậu Sài Gòn.',
     shortEn: 'Low platform bed in red padauk with a slatted headboard – airy and well suited to Saigon’s climate.',
@@ -297,7 +297,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     salePrice: tr(21.5),
     availability: 'in-stock',
     featured: true,
-    categories: ['giuong-tu-dau-giuong', 'giuong-go', 'giuong-boc-vai'],
+    categories: ['giuong', 'giuong-go', 'giuong-boc-vai'],
     images: ['c780b.webp', 'c780.webp', 'g2.webp'],
     short: 'Khung phản nan gỗ căm xe, đầu giường bọc nệm màu kem êm lưng – mẫu đang có sẵn tại showroom.',
     desc: [
@@ -321,7 +321,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     price: tr(39.5),
     availability: 'made-to-order',
     featured: true,
-    categories: ['giuong-tu-dau-giuong', 'giuong-go'],
+    categories: ['giuong', 'giuong-go'],
     images: ['bed4.webp', 'hero.webp'],
     short: 'Giường 4 cột gỗ gõ đỏ treo màn voan – nét Đông Dương rõ nhất cho phòng ngủ trần cao.',
     desc: [
@@ -345,7 +345,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Solid oak',
     price: tr(18.9),
     availability: 'new',
-    categories: ['giuong-tu-dau-giuong', 'giuong-go'],
+    categories: ['giuong', 'giuong-go'],
     images: ['g3.webp', 'g1.webp', 'g4.webp', 'g5.webp'],
     short: 'Giường gỗ sồi đầu nan sọc màu sáng, nhẹ nhàng cho phòng ngủ phong cách mộc mạc.',
     desc: [
@@ -368,7 +368,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Solid walnut',
     price: tr(36.5),
     availability: 'in-stock',
-    categories: ['giuong-tu-dau-giuong', 'giuong-go'],
+    categories: ['giuong', 'giuong-go'],
     images: ['c485.webp', 'bed.webp'],
     short: 'Giường gỗ óc chó đầu giường liền một tấm, phản nan bên dưới – tối giản và sang.',
     desc: [
@@ -391,7 +391,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Solid cam xe wood',
     price: tr(28.9),
     availability: 'new',
-    categories: ['giuong-tu-dau-giuong', 'giuong-go'],
+    categories: ['giuong', 'giuong-go'],
     images: ['c836b.webp', 'bed.webp', 'goi.webp'],
     short: 'Giường đầu vuông khối đơn giản, đường nét gọn – cầu nối giữa Đông Dương và đương đại.',
     desc: [
@@ -415,7 +415,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     price: tr(5.2),
     salePrice: tr(4.6),
     availability: 'in-stock',
-    categories: ['giuong-tu-dau-giuong', 'tu-dau-giuong-tu-hoc-keo'],
+    categories: ['tu', 'tu-dau-giuong-tu-hoc-keo'],
     images: ['bed.webp', 'c780.webp'],
     short: 'Tủ đầu giường mặt sọc gỗ gõ đỏ, 2 hộc kéo ray giảm chấn, núm đồng nhỏ.',
     desc: [
@@ -434,7 +434,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Cam xe wood, brass handles',
     price: tr(48),
     availability: 'made-to-order',
-    categories: ['tu-ke'],
+    categories: ['tu'],
     images: ['tu815.webp', 'c836b.webp'],
     short: 'Tủ áo 4 cánh lớn cho phòng ngủ master, chia khoang treo, ngăn kéo và kệ giày theo yêu cầu.',
     desc: [
@@ -460,7 +460,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Cam xe wood, woven rattan seat',
     price: tr(3.9),
     availability: 'in-stock',
-    categories: ['sofa-ghe', 'ghe-an'],
+    categories: ['ghe', 'ghe-an'],
     images: ['ban851.webp', 'ban852.webp'],
     short: 'Ghế ăn tựa lưng cong ôm người, mặt ngồi đan mây tự nhiên thoáng mát.',
     desc: [
@@ -483,7 +483,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Red padauk, tempered glass',
     price: tr(34),
     availability: 'made-to-order',
-    categories: ['tu-ke', 'tu-chen'],
+    categories: ['tu', 'tu-chen'],
     images: ['tu815.webp', 'ban852.webp'],
     short: 'Tủ chén 2 tầng: tầng trên cánh kính trưng bày, tầng dưới cánh gỗ và 2 hộc kéo.',
     desc: [
@@ -531,7 +531,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     materialEn: 'Solid walnut, brass pulls',
     price: tr(21.5),
     availability: 'new',
-    categories: ['tu-ke', 'ke-tivi'],
+    categories: ['ke', 'ke-tivi'],
     images: ['hero.webp', 'cafe727.webp'],
     short: 'Kệ tivi thấp gỗ óc chó, 4 hộc kéo và khoang mở giữa đặt đầu thu, loa.',
     shortEn: 'Low walnut TV console with four drawers and an open centre bay for media devices.',
@@ -577,7 +577,7 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     price: tr(15.8),
     salePrice: tr(13.9),
     availability: 'in-stock',
-    categories: ['tu-ke', 'ke-sach-tu-sach'],
+    categories: ['ke', 'ke-sach-tu-sach'],
     images: ['desk.webp', 'hero.webp'],
     short: 'Kệ sách mở 5 tầng gỗ sồi, tầng dưới có cánh – đặt cạnh bàn làm việc C806.',
     desc: [

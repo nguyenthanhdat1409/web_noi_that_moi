@@ -189,22 +189,15 @@ export function NewArrivals({ data }: { data: NewArrivalsData }) {
   );
 }
 
-/** "Chọn theo phòng": cùng dữ liệu với menu "Theo phòng"; hàng 2 ô lớn + hàng 3 ô (tự chia khi số phòng khác 5). */
+/** "Chọn theo phòng": cùng dữ liệu với menu "Theo phòng"; 6 khối = 2 hàng 3 ô (tự chia theo số khối). */
 export function RoomsGrid({ data, images = null }: { data: RoomsData; images?: Record<string, unknown> | null }) {
   // Hiện đủ các phòng (bug sheet STT 53); phòng chưa có ảnh → ô nền be có tên phòng, thêm ảnh sau.
   const rooms = data.rooms;
   const spans = roomSpans(rooms.length);
   if (!rooms.length) return null;
   return (
-    <section className="wrap section" id="chon-theo-phong">
-      <RevealSection>
-        <div className="section-head split">
-          <RevealHeading as="h2" className="h2">
-            {withEm(data.heading.replace(/^\s*chọn\s+theo\s+phòng\s*$/iu, 'Phòng'))}
-          </RevealHeading>
-          {data.viewAll && <Link href={data.viewAll.href} className="link-more" {...(data.viewAll.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{data.viewAll.label}</Link>}
-        </div>
-      </RevealSection>
+    // Không hiện tiêu đề (bug sheet STT 147); tên khối chỉ dành cho trình đọc màn hình.
+    <section className="wrap section" id="chon-theo-phong" aria-label={data.heading.replace(/\*/g, '')}>
       <div className={`room-grid ${roomStyles.grid}`}>
         {rooms.map((r, i) => {
           const { tile } = roomImagesFor(images, r.href, { url: r.img });

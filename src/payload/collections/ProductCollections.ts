@@ -11,8 +11,12 @@ export const ProductCollections: CollectionConfig = {
   },
   admin: {
     group: { vi: 'Sản phẩm', en: 'Catalog' },
+    description: {
+      vi: 'Mỗi bộ sưu tập đã xuất bản, có sản phẩm, nội dung hoặc hình ảnh, tự hiện trong menu "Bộ sưu tập" và trang /bo-suu-tap. Bản nháp không hiện.',
+      en: 'Each published collection with products, content or an image appears in the "Collections" menu and on /bo-suu-tap. Drafts stay hidden.',
+    },
     useAsTitle: 'title',
-    defaultColumns: ['title', 'featured', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'coverImage', '_status', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
   },
   versions: { drafts: true },
@@ -29,7 +33,7 @@ export const ProductCollections: CollectionConfig = {
       type: 'text',
       localized: true,
       required: true,
-      label: { vi: 'Tên bộ sưu tập', en: 'Title' },
+      label: { vi: 'Tiêu đề bộ sưu tập', en: 'Title' },
     },
     slugField('title'),
     {
@@ -42,20 +46,20 @@ export const ProductCollections: CollectionConfig = {
       name: 'description',
       type: 'richText',
       localized: true,
-      label: { vi: 'Mô tả', en: 'Description' },
+      label: { vi: 'Nội dung', en: 'Content' },
     },
     {
       name: 'coverImage',
       type: 'upload',
       relationTo: 'media',
-      label: { vi: 'Ảnh bìa', en: 'Cover image' },
+      label: { vi: 'Hình ảnh', en: 'Cover image' },
     },
     {
       name: 'products',
       type: 'relationship',
       relationTo: 'products',
       hasMany: true,
-      label: { vi: 'Sản phẩm', en: 'Products' },
+      label: { vi: 'Sản phẩm liên quan', en: 'Related products' },
     },
     {
       name: 'featured',

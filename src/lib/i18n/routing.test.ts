@@ -81,11 +81,17 @@ describe('legacyRedirect (CR danh mục 12/2026)', () => {
     expect(legacyRedirect('/phong-an/ban-an')).toBe('/danh-muc/ban-an');
     expect(legacyRedirect('/phong-khach/ban-cafe')).toBe('/danh-muc/ban-tra-ban-cafe');
     expect(legacyRedirect('/phu-kien/den-gom')).toBe('/danh-muc/den');
-    expect(legacyRedirect('/tu-son-mau/tu-son-mau-tu-son-mau')).toBe('/bo-suu-tap/tu-son-mau');
+    expect(legacyRedirect('/danh-muc/giuong-tu-dau-giuong')).toBe('/san-pham?cat=giuong,tu-dau-giuong-tu-hoc-keo');
+    expect(legacyRedirect('/danh-muc/tu-ke')).toBe('/san-pham?cat=tu,ke,tu-son-mau');
+    expect(legacyRedirect('/danh-muc/sofa-ghe')).toBe('/san-pham?cat=sofa,ghe');
+    expect(legacyRedirect('/ban-tho')).toBe('/danh-muc/ban-tho-dung');
+    expect(legacyRedirect('/danh-muc/tu-tho')).toBe('/danh-muc/ban-tho-dung');
+    expect(legacyRedirect('/danh-muc/ban-tho')).toBe('/danh-muc/ban-tho-dung');
+    expect(legacyRedirect('/tu-son-mau/tu-son-mau-tu-son-mau')).toBe('/danh-muc/tu-son-mau');
   });
   it('chuyển trang phòng đã bỏ, giữ nguyên trang phòng còn dùng', () => {
     expect(legacyRedirect('/phu-kien')).toBe('/danh-muc/den-trang-tri');
-    expect(legacyRedirect('/tu-son-mau')).toBe('/bo-suu-tap/tu-son-mau');
+    expect(legacyRedirect('/tu-son-mau')).toBe('/danh-muc/tu-son-mau');
     expect(legacyRedirect('/phong-an')).toBeNull();
     expect(legacyRedirect('/san-pham/ban-an-c852')).toBeNull();
     expect(legacyRedirect('/danh-muc/ban-an')).toBeNull();

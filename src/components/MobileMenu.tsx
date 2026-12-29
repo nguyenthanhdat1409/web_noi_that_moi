@@ -127,11 +127,11 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
                               {/* 2 vùng bấm: chữ → trang cả nhóm; mũi tên → xổ mục con */}
                               <div className="mnav-split">
                                 {g.href ? <Link href={g.href} className="mnav-sub" onClick={go}>{g.title}</Link> : <span className="mnav-sub">{g.title}</span>}
-                                <button type="button" className="mnav-caret" aria-expanded={gOpen} aria-controls={gid} aria-label={h.expandGroup(g.title)} onClick={() => setGroup(gOpen ? null : g.key)}>
+                                {g.items.length > 0 && <button type="button" className="mnav-caret" aria-expanded={gOpen} aria-controls={gid} aria-label={h.expandGroup(g.title)} onClick={() => setGroup(gOpen ? null : g.key)}>
                                   <Icon name="down" size={16} stroke={1.8} />
-                                </button>
+                                </button>}
                               </div>
-                              {gOpen && (
+                              {gOpen && g.items.length > 0 && (
                                 <ul id={gid} className="mnav-list">
                                   {g.items.map((it) => <li key={it.href + it.label}><Link href={it.href} className="mnav-leaf" onClick={go}>{it.label}</Link></li>)}
                                 </ul>
@@ -139,6 +139,10 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
                             </div>
                           );
                         })}
+                        {/* Lối tắt lọc nhanh: cùng hàng dưới cùng của menu máy tính */}
+                        <ul className="mnav-list mnav-shortcuts">
+                          {M.products.shortcuts.map((it) => <li key={it.href}><Link href={it.href} className="mnav-leaf" onClick={go}>{it.label}</Link></li>)}
+                        </ul>
                       </>
                     )}
 

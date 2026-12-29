@@ -8,7 +8,6 @@ import { getCategoryBySlug } from '@/lib/catalog';
 import { getRoomImages, getSiteData } from '@/lib/cms';
 import { roomImagesFor } from '@/lib/roomImages';
 import { getHeaderMenu } from '@/lib/menu';
-import Link from '@/components/i18n/Link';
 import BookingButton from './BookingButton';
 import RoomHero from './RoomHero';
 import type { Locale } from '@/lib/i18n/config';
@@ -32,7 +31,7 @@ export function roomMetadata(slug: RoomSlug, locale: Locale): Metadata {
 
 /**
  * Trang phòng (dùng chung cho 5 phòng): ảnh hero toàn chiều ngang (ảnh phòng trong src/data/menu.ts – cùng nguồn
- * với menu & trang chủ) + H1 + 1 câu mô tả → hàng chọn nhanh theo loại + lưới có bộ lọc / sắp xếp → Zalo + đặt lịch.
+ * với menu & trang chủ) (không chữ đè lên ảnh) → hàng chọn nhanh theo loại + lưới có bộ lọc / sắp xếp → Zalo + đặt lịch.
  * Sản phẩm thuộc phòng đã chọn, hoặc suy từ danh mục nếu chưa chọn phòng.
  * Phòng có < 6 sản phẩm: thêm khối "Gợi ý phối cùng" = sản phẩm bán chạy ở danh mục khác (không trùng món trong phòng),
  * cùng kiểu thẻ; không có dữ liệu → không hiện khối (bug sheet STT 46 A3).
@@ -53,16 +52,11 @@ export async function RoomListing({ slug, locale }: { slug: RoomSlug; locale: Lo
   const { desktop, mobile } = roomImagesFor(await getRoomImages(locale), `/${slug}`, { url: room?.imgLarge });
   return (
     <>
-      <RoomHero desktop={desktop} mobile={mobile}>
-        <div className="wrap room-hero-text">
-          <nav className="crumbs small" aria-label={t.common.breadcrumb}>
-            <Link href="/">{t.common.home}</Link> / <span aria-current="page">{room?.title ?? r.title}</span>
-          </nav>
-          <h1 className="display room-hero-title">{r.title}</h1>
-          <p className="room-hero-lead">{r.lead}</p>
-        </div>
-      </RoomHero>
-      <ProductListing locale={locale} kicker={r.kicker} kickerClass={r.kickerClass} title={r.title} scope={slug} headless quickCats />
+      {/* Ảnh phòng không có chữ đè lên; H1 chỉ dành cho SEO và trình đọc màn hình. Chưa có ảnh → hiện H1 thay ảnh. */}
+      {desktop || mobile
+        ? <RoomHero desktop={desktop} mobile={mobile}><h1 className="sr-only">{r.title}</h1></RoomHero>
+        : <h1 className="wrap h2 room-title">{r.title}</h1>}
+      <ProductListing locale={locale} title={r.title} scope={slug} headless quickCats />
       {pairs.length > 0 && (
         <section className="wrap room-pairs" aria-labelledby="room-pairs-h">
           <h2 id="room-pairs-h" className="room-pairs-h">{t.room.pairTitle}</h2>
@@ -109,7 +103,6 @@ export async function CategoryListing({ slug, locale }: { slug: string; locale: 
   return (
     <ProductListing
       locale={locale}
-      kicker={parent?.title ?? t.header.products}
       title={category.title}
       intro={category.description}
       scope={category.slug}

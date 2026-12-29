@@ -1,5 +1,5 @@
 import { versionedMediaUrl } from './mediaVersion';
-import { roomImageField } from './roomImageFields';
+import { ROOM_IMAGE_FIELDS, roomImageField } from './roomImageFields';
 
 export type SlotImage = {
   src: string;
@@ -47,6 +47,23 @@ export function slotImage(value: unknown, size: 'thumbnail' | 'card' | 'large'):
     portrait: ratio > 0 && ratio < 1,
     square: ratio >= 1 && ratio < 1.2,
   };
+}
+
+const SLOTS = ['', 'Mobile', 'Card'] as const;
+
+/**
+ * Ảnh phòng theo ngôn ngữ: field gốc (phongKhach…) = bản tiếng Anh, field "Vi" (phongKhachVi…) = bản tiếng Việt.
+ * Trả về doc với field gốc là ảnh của ngôn ngữ đang xem. Phòng chưa có ảnh tiếng Việt nào → dùng ảnh hiện có,
+ * phòng đã có thì không trộn hai bộ (tránh lẫn ảnh chữ Việt / chữ Anh).
+ */
+export function localizeRoomImages<T extends Record<string, unknown> | null>(doc: T, locale: 'vi' | 'en'): T {
+  if (!doc || locale !== 'vi') return doc;
+  const out: Record<string, unknown> = { ...doc };
+  for (const key of Object.values(ROOM_IMAGE_FIELDS)) {
+    if (!SLOTS.some((slot) => slotImage(doc[`${key}Vi${slot}`], 'large'))) continue;
+    for (const slot of SLOTS) out[key + slot] = doc[`${key}Vi${slot}`];
+  }
+  return out as T;
 }
 
 export function roomImagesFor(doc: Record<string, unknown> | null, href: string, legacy?: unknown) {

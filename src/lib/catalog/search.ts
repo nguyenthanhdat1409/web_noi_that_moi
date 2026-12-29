@@ -253,7 +253,7 @@ export const getFacets = cache(async (scope: string | undefined, locale: Locale)
       docCats.push(own);
     }
     // Danh mục để lọc (chỉ lựa chọn có sản phẩm): danh mục con trực tiếp của phạm vi; trang phòng → các danh mục
-    // của phòng; tất cả sản phẩm → các nhóm loại (Sofa & ghế, Bàn…).
+    // của phòng; tất cả sản phẩm → các nhóm loại (Sofa, Ghế, Bàn…).
     const cats = s.cats;
     if (s.room && cats) {
       // Trang phòng: nhóm nhỏ, món chính trước, đi kèm sau; ẩn danh mục có dưới 3 sản phẩm (STT 20).

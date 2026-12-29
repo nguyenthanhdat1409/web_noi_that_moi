@@ -1,5 +1,6 @@
 // Server component: khung trang danh sách sản phẩm (tất cả / theo phòng / danh mục con / tìm kiếm).
 // Kết quả mặc định + giá trị bộ lọc được truy vấn ở server (ISR), bộ lọc chạy ở client qua /api/catalog.
+import { Suspense } from 'react';
 import Link from '@/components/i18n/Link';
 import { EMPTY_FILTERS, SHORTCUT_SORTS, serializeFilters } from '@/lib/catalog/filters';
 import { getFacets, searchProducts } from '@/lib/catalog/search';
@@ -8,6 +9,7 @@ import { getDict } from '@/lib/i18n/dict';
 import { getSiteData } from '@/lib/cms';
 import BookingButton from './BookingButton';
 import ProductCell from './ProductCard';
+import ListingTitle from './catalog/ListingTitle';
 import ProductBrowser from './catalog/ProductBrowser';
 import type { ProductPresets } from './catalog/useProductQuery';
 
@@ -20,9 +22,8 @@ const FILTER_GUARD = `(function(){try{var s=new URLSearchParams(location.search)
 
 export default async function ProductListing({
   locale,
-  kicker,
-  kickerClass = 'accent',
   title,
+  menuTitles,
   intro,
   scope,
   crumbs = [],
@@ -30,14 +31,14 @@ export default async function ProductListing({
   quickCats = false,
 }: {
   locale: Locale;
-  kicker: string;
-  kickerClass?: string;
   title: string;
+  /** Tiêu đề theo bộ lọc khi khách vào từ menu (listingTitles). Trống = luôn dùng `title`. */
+  menuTitles?: Record<string, string>;
   intro?: string;
   /** Slug danh mục phạm vi trang; trống = tất cả sản phẩm. */
   scope?: string;
   crumbs?: { label: string; href: string }[];
-  /** Trang tự vẽ tiêu đề (vd. ảnh hero trang phòng) → không lặp kicker / H1. */
+  /** Trang tự vẽ tiêu đề (vd. ảnh hero trang phòng) → không lặp H1. */
   headless?: boolean;
   /** Hàng chọn nhanh theo loại (danh mục trong phạm vi) phía trên lưới. */
   quickCats?: boolean;
@@ -72,8 +73,9 @@ export default async function ProductListing({
       )}
       {!headless && (
         <>
-          <p className={`kicker ${kickerClass}`}>{kicker}</p>
-          <h1 className="h2">{title}</h1>
+          <h1 className="h2" data-dynamic={menuTitles ? '' : undefined}>
+            {menuTitles ? <Suspense fallback={title}><ListingTitle title={title} titles={menuTitles} /></Suspense> : title}
+          </h1>
           {intro && <p className="muted plist-intro">{intro}</p>}
         </>
       )}

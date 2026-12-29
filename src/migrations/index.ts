@@ -1,4 +1,3 @@
-import * as importJobs from './20261226_143000_product_import_jobs';
 import * as migration_20261130_021007_initial from './20261130_021007_initial';
 import * as migration_20261130_022131_email from './20261130_022131_email';
 import * as migration_20261130_065812_s3_storage from './20261130_065812_s3_storage';
@@ -23,6 +22,8 @@ import * as migration_20261218_141558_sheet_63_68_contact_footer_policies from '
 import * as migration_20261222_100647_shop_release from './20261222_100647_shop_release';
 import * as migration_20261222_160839_shop_waves34 from './20261222_160839_shop_waves34';
 import * as migration_20261223_032208_shipping_warranty from './20261223_032208_shipping_warranty';
+import * as migration_20261226_143000_product_import_jobs from './20261226_143000_product_import_jobs';
+import * as migration_20261229_014725_sheet_142_151 from './20261229_014725_sheet_142_151';
 
 export const migrations = [
   {
@@ -143,7 +144,16 @@ export const migrations = [
   {
     up: migration_20261223_032208_shipping_warranty.up,
     down: migration_20261223_032208_shipping_warranty.down,
-    name: '20261223_032208_shipping_warranty'
+    name: '20261223_032208_shipping_warranty',
   },
-  { up: importJobs.up, down: importJobs.down, name: '20261226_143000_product_import_jobs' },
+  {
+    up: migration_20261226_143000_product_import_jobs.up,
+    down: migration_20261226_143000_product_import_jobs.down,
+    name: '20261226_143000_product_import_jobs',
+  },
+  {
+    up: migration_20261229_014725_sheet_142_151.up,
+    down: migration_20261229_014725_sheet_142_151.down,
+    name: '20261229_014725_sheet_142_151'
+  },
 ];

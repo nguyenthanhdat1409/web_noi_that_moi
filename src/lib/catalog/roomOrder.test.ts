@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { roomPageIds, roomRanks } from './roomOrder';
 
 it('orders dining tables, chairs and cabinets across pages without duplicating products', () => {
-  const ranks = roomRanks('phong-an', { 'ban-an': [1, 11], 'ghe-an': [2], 'tu-chen': [3], 'tu-ke': [3, 4] });
+  const ranks = roomRanks('phong-an', { 'ban-an': [1, 11], 'ghe-an': [2], 'tu-chen': [3], tu: [3, 4] });
   const rows = [[], [3], [2], [11], [2, 1], [4], [99]].map((categories, id) => ({ id, categories }));
   expect(roomPageIds(rows, ranks, 0, 3)).toEqual([3, 4, 2]);
   expect(roomPageIds(rows, ranks, 3, 3)).toEqual([1, 5, 0]);

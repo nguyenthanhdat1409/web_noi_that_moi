@@ -14,7 +14,7 @@ import { useT } from './i18n/LocaleProvider';
 import SearchBox from './search/SearchBox';
 import { WishlistButton } from './wishlist/WishlistButton';
 import { BRAND_LINKS, SITE, type BrandLink, type Site } from '@/data/site';
-import { staticMenu, type HeaderMenu, type MenuColumn, type MenuLink, type RoomCard } from '@/data/menu';
+import { stackColumns, staticMenu, type HeaderMenu, type MenuColumn, type MenuLink, type RoomCard } from '@/data/menu';
 import MobileMenu from './MobileMenu';
 import Icon from './Icon';
 import CmsImage, { CameraGlyph } from './CmsImage';
@@ -56,9 +56,9 @@ function MegaColumn({ c, onClick }: { c: MenuColumn; onClick: () => void }) {
   return (
     <div className="mega-col">
       {c.href ? <Link href={c.href} className="mega-title" onClick={onClick}>{c.title}</Link> : <span className="mega-title">{c.title}</span>}
-      <ul className="mega-list">
+      {c.items.length > 0 && <ul className="mega-list">
         {c.items.map((it) => <li key={it.href + it.label}><Link href={it.href} className="mega-item" onClick={onClick}>{it.label}</Link></li>)}
-      </ul>
+      </ul>}
     </div>
   );
 }
@@ -149,6 +149,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
     return () => mq.removeEventListener('change', onChange);
   }, [hidePanel]);
 
+  const productColumns = stackColumns(M.products.columns);
   const C = M.collections;
   const A = M.about;
   // Luôn render cả 4 menu (ẩn bằng CSS) để có fade khi đóng; menu đang đóng là inert (không focus / đọc được).
@@ -212,8 +213,12 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
         <div {...megaProps('products')}>
           <div className="wrap mega-in">
             <AllLink l={M.products.all} onClick={hidePanel} />
-            <div className="mega-grid mega-products" style={{ '--cols': Math.max(M.products.columns.length, 1) } as React.CSSProperties}>
-              {M.products.columns.map((c) => <MegaColumn key={c.key} c={c} onClick={hidePanel} />)}
+            <div className="mega-grid mega-products" style={{ '--cols': Math.max(productColumns.length, 1) } as React.CSSProperties}>
+              {productColumns.map((group) => (
+                <div key={group[0].key} className="mega-stack">
+                  {group.map((c) => <MegaColumn key={c.key} c={c} onClick={hidePanel} />)}
+                </div>
+              ))}
             </div>
             <div className="mega-shortcuts">
               {M.products.shortcuts.map((it) => <Link key={it.href} href={it.href} className="mega-item" onClick={hidePanel}>{it.label}</Link>)}
@@ -225,7 +230,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
           <div className="wrap mega-in">
             <AllLink l={M.rooms.all} onClick={hidePanel} />
             {/* Phòng chưa có ảnh: không hiện ô camera trống, chỉ link chữ bên dưới (bug sheet STT 52). */}
-            <div className="mega-grid mega-rooms">
+            <div className="mega-grid mega-rooms" style={{ '--cols': Math.max(M.rooms.rooms.filter((r) => r.img).length, 5) } as React.CSSProperties}>
               {M.rooms.rooms.filter((r) => r.img).map((r) => (
                 <Link key={r.href} href={r.href} className="mega-room" onClick={hidePanel}>
                   <span className="mega-thumb"><RoomImage r={r} sizes="240px" /></span>
@@ -247,7 +252,7 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
         <div {...megaProps('collections')}>
           <div className="wrap mega-in">
             <AllLink l={C.all} onClick={hidePanel} />
-            <div className="mega-grid mega-collections">
+            <div className="mega-grid mega-collections" style={{ '--cols': Math.max(C.columns.length, 3) } as React.CSSProperties}>
               {C.columns.map((c) => <MegaColumn key={c.key} c={c} onClick={hidePanel} />)}
               {C.feature && (
                 <Link href={C.feature.href} className="mega-feature" onClick={hidePanel}>

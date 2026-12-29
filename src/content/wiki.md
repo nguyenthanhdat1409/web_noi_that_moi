@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng website Linh's Furniture
 
-**Thao tác thường dùng** · [Thêm sản phẩm](#b4-san-pham) · [Nhập từ Excel](#b6-nhap-tu-excel) · [Sửa bản tiếng Anh](#b1-dang-nhap-dang-xuat-tai-khoan) · [Đổi ảnh phòng](#b10-menu-chan-trang-thong-tin-showroom) · [Xử lý lịch hẹn](#b13-lich-hen) · [Tạo đơn và kiểm tra kho](#b14-don-hang-va-ton-kho)
+**Thao tác thường dùng** · [Thêm sản phẩm](#b4-san-pham) · [Nhập từ Excel](#b6-nhap-tu-excel) · [Sửa bản tiếng Anh](#b1-dang-nhap-dang-xuat-tai-khoan) · [Tạo bộ sưu tập](#b5-danh-muc-va-bo-suu-tap) · [Đổi ảnh phòng](#b10-menu-chan-trang-thong-tin-showroom) · [Xử lý lịch hẹn](#b13-lich-hen) · [Tạo đơn và kiểm tra kho](#b14-don-hang-va-ton-kho)
 
 Phần A hướng dẫn khách mua hàng. Phần B dành cho chủ cửa hàng và nhân viên dùng [trang quản trị](/admin). Phần C giúp xử lý các lỗi thường gặp.
 
@@ -14,11 +14,27 @@ Khách có thể xem sản phẩm theo phòng, phong cách hoặc bộ sưu tậ
 
 ![Trang chủ](/wiki/w-trang-chu.webp)
 
+Trang chủ lần lượt có ảnh lớn đầu trang, **Sản phẩm mới**, ảnh các phòng, **Sản phẩm đã xem gần đây** và **Showroom**. Bấm ảnh phòng để mở trang phòng đó. Phần đã xem gần đây chỉ hiện khi khách đã xem từ 3 sản phẩm trở lên.
+
 Thanh trên cùng hiện **Đang mở cửa / Đã đóng cửa** (tự tính theo giờ Việt Nam từ giờ mở cửa cài trong admin), dòng khuyến mãi, địa chỉ và hotline.
 
-Trên máy tính, mở **Sản phẩm** để chọn loại hàng, **Theo phòng** để chọn không gian hoặc **Bộ sưu tập** để xem các mẫu được phối cùng nhau. Tìm **Thương hiệu khác** trong **Về chúng tôi** nếu cửa hàng đã thêm liên kết.
+Menu chính có năm mục:
+
+| Mục | Nội dung |
+|---|---|
+| **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
+| **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
+| **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc, Decor và Mền gối nhung. |
+| **Bộ sưu tập** | Các bộ sưu tập đã đăng, phong cách và các dịp như Đón Tết khi có sản phẩm. |
+| **Về chúng tôi** | Giới thiệu, liên hệ, chính sách và **Thương hiệu khác** nếu cửa hàng đã thêm liên kết. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
+
+**Sản phẩm mới** chỉ gồm các mẫu có tình trạng **Mới về**. Bàn thờ và tủ thờ nằm chung ở mục **Bàn thờ** trong nhóm Bàn. Tủ đầu giường nằm trong nhóm Tủ.
+
+Mục chưa có sản phẩm sẽ tự ẩn khỏi menu Sản phẩm. Riêng nhóm Decor luôn hiện đủ 9 mục, nên hãy gắn sản phẩm sớm để khách không gặp trang trống.
+
+![Menu Phòng](/wiki/w-menu-phong.webp)
 
 Trên điện thoại, bấm ☰ để mở menu rồi chọn nhóm muốn xem.
 
@@ -181,7 +197,7 @@ Vào **Sản phẩm › Sản phẩm**. Tìm theo tên có hoặc không dấu, 
 4. Nhập chất liệu, kích thước theo cm, mô tả ngắn, mô tả chi tiết và thông số. Chọn riêng **Chất liệu (bộ lọc)** và **Nhóm màu (bộ lọc)** để khách lọc được.
 5. Trong **Hình ảnh & video**, thêm ảnh phụ và video hoặc đường dẫn YouTube. Vào **Kích cỡ / màu** nếu có nhiều lựa chọn. Mỗi dòng cần một mã riêng, có thể dùng mã gợi ý. Kiểm tra ảnh, giá, ô **Còn hàng** và tồn kho của từng dòng.
 6. Ở **Danh mục & liên quan**, chọn sản phẩm liên quan theo thứ tự muốn giới thiệu hoặc để trống cho web tự gợi ý. Ở **Nâng cao**, để trống **Đường dẫn (tự tạo)** khi thêm mới để lấy theo tên. Hạn chế đổi đường dẫn đã gửi khách. Kiểm tra thứ tự, tiêu đề, mô tả và ảnh SEO.
-7. Chọn tình trạng hàng. Đánh dấu **Nổi bật (trang chủ)** hoặc **Bán chạy** nếu phù hợp. Bấm từng mục trong **Còn thiếu gì để xuất bản?** để quay về ô cần sửa.
+7. Chọn tình trạng hàng. Chọn **Mới về** để mẫu hiện trong **Sản phẩm mới** ở menu và trang chủ. Đánh dấu **Nổi bật (trang chủ)** hoặc **Bán chạy** nếu phù hợp. Bấm từng mục trong **Còn thiếu gì để xuất bản?** để quay về ô cần sửa.
 8. Bấm **Lưu bản nháp** rồi xem trước. Chọn **Đăng lên web** khi đã kiểm tra đúng ảnh, giá, danh mục và lựa chọn mua. Mở trang sản phẩm ngoài web để kiểm tra lại. **Lưu và thêm sản phẩm khác** lưu nháp và mở mẫu mới.
 
 Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng tab và kiểm tra các nút lưu ở đáy màn hình.
@@ -200,27 +216,74 @@ Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng 
 
 ### B5. Danh mục và bộ sưu tập
 
-Chọn **+ Thêm danh mục**, nhập tên loại hàng, ảnh, thứ tự và chọn **Hiện trong menu Sản phẩm** nếu cần. Để trống **Danh mục cha** cho nhóm cấp đầu. Ví dụ, đặt Sofa góc dưới Sofa & ghế. Cấu hình phòng riêng theo [B10](#b10-menu-chan-trang-thong-tin-showroom).
+**Danh mục** chia sản phẩm theo loại hàng. Chọn **+ Thêm danh mục**, nhập tên, ảnh và thứ tự. Để trống **Danh mục cha** cho nhóm cấp đầu. Ví dụ, đặt Sofa góc chữ L dưới Sofa. Cấu hình phòng riêng theo [B10](#b10-menu-chan-trang-thong-tin-showroom).
 
 ![Danh mục](/wiki/a-danh-muc.webp)
 
-Chọn **+ Thêm bộ sưu tập**, điền tên, giới thiệu, ảnh bìa rồi chọn sản phẩm theo thứ tự mong muốn. Đăng bộ sưu tập và ít nhất một sản phẩm. Web cũng lấy các mẫu đã gắn bộ sưu tập từ trang sản phẩm. Muốn bỏ một mẫu, kiểm tra cả hai nơi.
+- Các mục trong menu Sản phẩm được cài sẵn trên web. Danh mục mới có trang riêng và dùng được trong bộ lọc nhưng không tự thêm vào menu. Ô **Hiện trong menu Sản phẩm** hiện cũng chưa làm thay đổi menu. Khi cần thêm mục, báo bộ phận kỹ thuật.
+- Nhóm **Giường & tủ đầu giường** cũ giờ là **Giường**. Trong nhóm **Tủ**, chọn **Tủ đầu giường** hoặc **Tủ hộc kéo**.
+- Nhóm **Tủ & kệ** cũ đã tách thành **Tủ**, **Kệ** và **Tủ sơn màu**. Với tủ sơn màu, chọn thẳng danh mục **Tủ sơn màu** để mẫu hiện đúng nhóm.
+- Nhóm **Sofa & ghế** cũ đã tách thành **Sofa** và **Ghế**. Chọn mục con như Sofa góc chữ L hoặc Ghế ăn cho sản phẩm.
+- Bàn thờ và tủ thờ dùng chung danh mục **Bàn thờ** trong nhóm Bàn. Không dùng nhóm **Bàn thờ** cấp đầu và mục **Tủ thờ** cũ.
+
+**Tạo bộ sưu tập**
+
+1. Vào **Sản phẩm › Bộ sưu tập**, chọn **+ Thêm bộ sưu tập**.
+2. Nhập **Tiêu đề bộ sưu tập** và **Nội dung**, chọn **Hình ảnh** ngang khoảng 1200 × 900 px.
+3. Ở **Sản phẩm liên quan**, chọn các mẫu theo thứ tự muốn hiển thị. Web cũng lấy các mẫu đã gắn bộ sưu tập từ trang sản phẩm. Muốn bỏ một mẫu, kiểm tra cả hai nơi.
+4. Bấm **Đăng lên web**. Bộ sưu tập tự thành một mục trong menu **Bộ sưu tập** và có trang riêng.
+5. Chuyển sang **English**, nhập tiêu đề tiếng Anh rồi đăng lại. Khi chưa có tiêu đề tiếng Anh, bộ sưu tập chưa hiện trong menu tiếng Anh.
+
+![Sửa bộ sưu tập](/wiki/a-bo-suu-tap.webp)
+
+- Bản nháp không hiện trên web. Bộ sưu tập đã đăng cần có ít nhất sản phẩm, nội dung hoặc hình ảnh.
+- Để ẩn một bộ sưu tập, chọn **Gỡ khỏi web**. Để xoá, chuyển vào thùng rác.
+- Giữ nguyên **Đường dẫn** `men-goi-nhung`, vì menu Phòng và trang chủ đang dẫn tới bộ này.
+- Phản Nan, Chân Xéo, Tay Nắm Đồng và bộ sưu tập Tủ sơn màu không hiện trong menu theo yêu cầu trước đây của cửa hàng.
+
+![Menu Bộ sưu tập](/wiki/w-menu-bo-suu-tap.webp)
 
 ### B6. Nhập từ Excel
 
-Admin vào **Sản phẩm › Nhập từ Excel**. Có thể mở nhanh bằng nút **Import Excel** trong danh sách sản phẩm.
+Chỉ Admin dùng được phần này. Vào **Sản phẩm › Nhập từ Excel** để xuất dữ liệu, tải file mẫu, nhập sản phẩm và xem lại các đợt cũ.
 
 ![Nhập từ Excel](/wiki/a-import.webp)
 
-1. Bấm **Tải file mẫu (.xlsx)**. Đọc trang tính `HuongDan` và tra giá trị trong `DanhMuc`. Điền `SanPham` từ dòng 2, giữ nguyên tiêu đề cột, tối đa 2.000 dòng mỗi đợt.
-2. Mỗi dòng cần **Mã sản phẩm**. Khi tạo mới, điền cả **Tên sản phẩm** tiếng Việt. Có thể nhập **Tên tiếng Anh**. Tránh lặp mã kể cả khi viết hoa khác nhau. Nếu mã đang ở thùng rác, kiểm tra và khôi phục mẫu cũ khi phù hợp.
+**Lấy file để điền**
+
+- **File mẫu**: chọn Đầy đủ, Giá bán hoặc Hình ảnh rồi bấm **Tải mẫu .xlsx**.
+- **Dữ liệu xuất**: lấy sản phẩm đang có để sửa. Chọn loại dữ liệu, danh mục hoặc gõ tên, mã rồi bấm **Xuất Excel**. Mỗi trang tối đa 2.000 dòng. Nếu còn, đổi số ở ô **Trang** để lấy tiếp.
+
+**Điền file**
+
+1. Đọc trang tính `HuongDan` và tra giá trị trong `DanhMuc`. Điền `SanPham` từ dòng 2, tối đa 2.000 dòng mỗi đợt.
+2. Mỗi dòng cần **Mã sản phẩm** và không trùng mã. Khi tạo mới, điền cả **Tên sản phẩm** tiếng Việt. Định dạng cột mã là văn bản để giữ số 0 ở đầu. Không sửa mã khi cập nhật.
 3. Điền `KieuGia` theo bảng ở [B4](#b4-san-pham). Dùng **Giá (VNĐ)** cho giá cụ thể, `GiaTu` và `GiaDen` cho khoảng giá. Không nhập 0 thay cho Liên hệ.
-4. Tạo sẵn danh mục, bộ sưu tập và tải ảnh lên **Thư viện ảnh**. Dùng tên hoặc phần cuối đường dẫn theo `DanhMuc`. Cột `Phong` có thể chứa nhiều phòng. Ngăn cách các giá trị bằng dấu phẩy. Khi thay danh mục, giữ cả danh mục chính hiện tại.
-5. Cột **Ảnh** dùng đúng tên file, gồm cả đuôi file. Đặt ảnh đại diện đầu tiên, sau đó là các ảnh phụ. Cột **Thông số** ghi mỗi dòng một cặp như `Chất liệu: Gỗ sồi`. Điền các kích cỡ, màu, tồn kho và phong cách trong trang sửa sản phẩm nếu file mẫu không có các cột này.
-6. Bấm **+ Đợt import mới**, chọn file và chế độ. **Chỉ tạo mới** bỏ qua mã đã có. **Chỉ cập nhật mã đã có** bỏ qua mã mới. **Tạo mới + cập nhật theo mã** làm cả hai. Ô trống khi cập nhật giữ dữ liệu cũ. Với cột chứa danh sách, điền đủ các mục muốn giữ.
-7. Chọn **Lưu bản nháp** để duyệt sau hoặc **Xuất bản ngay** nếu đã sẵn sàng đăng cả các thay đổi nháp hiện có. Để đăng cần ảnh đại diện và ít nhất một danh mục.
-8. Bấm **Lưu** để kiểm tra file. Bước này chưa ghi vào sản phẩm. Mở **Chi tiết từng dòng**, đối chiếu số dòng tạo mới, cập nhật, bỏ qua và lỗi. Nếu có lỗi, sửa file và tạo đợt mới.
-9. Khi hết lỗi và có dòng cần ghi, bấm **Xác nhận import**. Xem lại kết quả trong **Nhập từ Excel** rồi tìm vài mã để kiểm tra. Nếu kết quả là **Thành công một phần**, đối chiếu các dòng đã ghi trước khi làm lại. Nếu mất kết nối, mở lại đợt đó để kiểm tra trước khi thử tiếp.
+4. Tạo sẵn danh mục và bộ sưu tập. Cột chứa nhiều giá trị ngăn cách bằng dấu phẩy. Khi cập nhật, điền đủ các mục muốn giữ, gồm cả danh mục chính hiện tại.
+5. Khi cập nhật, ô trống giữ dữ liệu cũ. Sản phẩm không có trong file không bị xoá.
+
+**Nhập sản phẩm**
+
+1. Bấm **Đợt nhập mới**. Ở **Thao tác**, chọn cách nhập theo bảng dưới. Ở **Trạng thái sau khi xác nhận**, chọn **Bản nháp** để duyệt sau hoặc **Xuất bản** để đăng ngay.
+2. Chọn file ở **Excel (.xlsx)**. Nếu có ảnh mới, chọn thêm file ZIP theo cách đặt tên bên dưới.
+3. Kiểm tra phần **Ghép cột**. Hệ thống tự ghép các cột quen thuộc, sửa lại cột ghép sai. Có thể đặt tên và bấm **Lưu mẫu** để dùng lại trên cùng trình duyệt.
+4. Bấm **Xem lại trước khi gửi**, rồi **Gửi để kiểm tra**. Nếu có ZIP, nút này tên là **Xác nhận tải ảnh vào thư viện và kiểm tra**. Ảnh được đưa vào thư viện ngay ở bước này, còn sản phẩm chưa thay đổi.
+5. Xem giá trị **Trước** và **Sau** của từng dòng. Bỏ chọn dòng chưa muốn ghi. Với dòng lỗi, sửa file rồi tạo đợt mới.
+6. Bấm **Xác nhận nhập … dòng**. Mở lại đợt nhập để xem tiến độ và kết quả, rồi tìm vài mã để kiểm tra.
+
+| Thao tác | Kết quả |
+|---|---|
+| Tạo mới | Chỉ thêm mã chưa có |
+| Cập nhật | Chỉ sửa mã đã có |
+| Tạo mới hoặc cập nhật | Làm cả hai |
+| Chỉ cập nhật giá | Chỉ sửa giá của mã đã có, bỏ qua các cột khác |
+| Chỉ cập nhật ảnh | Chỉ sửa ảnh của mã đã có. Có thể chỉ chọn ZIP, không cần Excel |
+
+**Nhập ảnh bằng ZIP**: đặt tên ảnh theo mã sản phẩm. Ví dụ, `SP001.jpg` là ảnh đại diện, `SP001_1.jpg` và `SP001_2.jpg` là ảnh phụ. Nén mỗi ảnh xuống dưới 4 MB. Nếu không dùng ZIP, ghi đúng tên file đã có trong **Thư viện ảnh** vào cột **Ảnh**, ảnh đại diện đứng đầu.
+
+> Chọn **Xuất bản** sẽ đăng cả các thay đổi nháp đang có của sản phẩm. Để đăng cần ảnh đại diện và ít nhất một danh mục.
+
+**Hoàn tác**: mở đợt đã nhập và bấm **Hoàn tác đợt nhập**. Sản phẩm mới tạo chuyển vào thùng rác, sản phẩm đã sửa trở về giá trị cũ. Mẫu đã được sửa tiếp sau đợt nhập có thể bị báo xung đột và cần kiểm tra bằng tay. Ảnh đã tải lên vẫn nằm trong thư viện.
 
 ### B7. Nội dung trang chủ, trang, bài viết
 
@@ -273,15 +336,29 @@ Trong ô chọn ảnh, xem kích thước đề xuất và cảnh báo. Chọn *
 
 Trong **Cấu hình web › Menu điều hướng**, kiểm tra từng liên kết sau khi lưu.
 
-- **Menu chính** chứa nhãn và đường dẫn cho các mục sau Sản phẩm, Theo phòng và Bộ sưu tập.
-- **Phòng** quản lý tên nhóm, đường dẫn phòng và danh mục thuộc phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
+- **Phòng** quản lý danh mục thuộc từng phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
 - **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới.
-
-Trong **Cấu hình web › Ảnh loại phòng**, chọn phòng rồi đặt ảnh **Máy tính**, **Điện thoại** và **Thẻ trang chủ**. Nếu hai ảnh sau để trống, web dùng ảnh máy tính. Kiểm tra cả trang phòng và thẻ trên trang chủ sau khi lưu.
+- Tên và thứ tự các mục Sản phẩm mới, Sản phẩm, Phòng, Bộ sưu tập, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
+- Mục **Cảm hứng** đang ẩn khỏi menu. Các bài viết vẫn mở được bằng đường dẫn `/cam-hung`.
 
 ![Menu điều hướng](/wiki/a-menu.webp)
 
-Trong **Cấu hình web › Chân trang**, sửa phần giới thiệu ngắn, cột liên kết, dòng bản quyền và mạng xã hội.
+**Đổi ảnh phòng**
+
+Vào **Cấu hình web › Ảnh loại phòng**. Ảnh ở đây dùng cho menu Phòng, trang chủ và đầu trang phòng.
+
+1. Mở phần **Ảnh khi web hiển thị tiếng Việt** hoặc **Ảnh khi web hiển thị tiếng Anh**. Mỗi phần có đủ sáu khối: Phòng khách, Phòng ngủ, Phòng ăn, Phòng làm việc, Decor và Mền gối nhung.
+2. Với mỗi phòng, đặt ảnh **Máy tính**, **Điện thoại** và **Thẻ trang chủ**. Nếu hai ảnh sau để trống, web dùng ảnh máy tính.
+3. Bấm **Lưu**, rồi xem lại menu Phòng, trang chủ và trang phòng ở cả hai ngôn ngữ.
+
+![Ảnh loại phòng](/wiki/a-anh-phong.webp)
+
+- Phòng chưa có ảnh tiếng Việt nào sẽ dùng tạm bộ ảnh tiếng Anh. Khi đã đặt ít nhất một ảnh tiếng Việt, phòng đó chỉ dùng bộ tiếng Việt.
+- Nếu ảnh có chữ, đặt chữ gần giữa ảnh. Chữ sát mép có thể bị cắt trên thẻ phòng.
+- Phòng chưa có ảnh ở cả hai phần sẽ hiện ô chữ Linh's trên trang chủ và chỉ hiện tên trong menu.
+- Khối **Mền gối nhung** mở bộ sưu tập cùng tên. Nếu bộ này chưa đăng, khách được đưa tới trang Bộ sưu tập chung.
+
+Trong **Cấu hình web › Chân trang**, sửa phần giới thiệu ngắn, dòng bản quyền và mạng xã hội. Các cột liên kết tự lấy theo menu.
 
 Trong **Cấu hình web › Thông tin showroom**, chọn phần cần sửa rồi kiểm tra lại trên website.
 
@@ -405,7 +482,15 @@ Nhờ Admin kiểm tra người phụ trách trên đúng bản ghi. Việc đư
 
 Mở [Thư viện ảnh](#b9-thu-vien-anh), kiểm tra kích thước và điểm lấy nét. Nếu chỉ bị trên điện thoại, kiểm tra xem phòng đó đã có ảnh điện thoại riêng chưa.
 
-**Không thấy nút Xác nhận import?**
+**Đã đăng bộ sưu tập nhưng không thấy trong menu?**
+
+Kiểm tra bộ sưu tập đã có sản phẩm, nội dung hoặc hình ảnh. Với menu tiếng Anh, kiểm tra tiêu đề tiếng Anh. Xem các trường hợp riêng ở [B5](#b5-danh-muc-va-bo-suu-tap).
+
+**Phòng hiện ô chữ Linh's thay vì ảnh?**
+
+Phòng đó chưa có ảnh. Thêm ảnh trong **Ảnh loại phòng** theo [B10](#b10-menu-chan-trang-thong-tin-showroom).
+
+**Không thấy nút Xác nhận nhập?**
 
 Mở đúng đợt trong [Nhập từ Excel](#b6-nhap-tu-excel). Kiểm tra trạng thái, lỗi từng dòng và số dòng sẽ tạo hoặc cập nhật. Đợt đã xác nhận, còn lỗi hoặc chỉ có dòng bỏ qua sẽ không có nút này.
 

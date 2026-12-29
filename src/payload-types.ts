@@ -459,7 +459,7 @@ export interface Category {
    */
   slug?: string | null;
   /**
-   * Categories by product TYPE. E.g. "L-shaped sofas" under "Sofas & chairs". Empty = top-level group in the Products menu. Rooms are configured in Navigation.
+   * Categories by product TYPE. E.g. "L-shaped sofas" under "Sofas". Empty = top-level group in the Products menu. Rooms are configured in Navigation.
    */
   parent?: (number | null) | Category;
   description?: string | null;
@@ -476,6 +476,8 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Each published collection with products, content or an image appears in the "Collections" menu and on /bo-suu-tap. Drafts stay hidden.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-collections".
  */
@@ -2376,13 +2378,31 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
- * Use text-free landscape images. For a 2400 × 1350 px source, keep the subject inside the central 2400 × 1100 px. Mobile and home tiles default to the desktop cover. Set the focal point on each image. Edits to shared media apply everywhere it is used.
+ * Use landscape images. Keep any text near the centre, as edges may be cropped. For a 2400 × 1350 px source, keep the subject inside the central 2400 × 1100 px. Mobile and home tiles default to the desktop cover. Set the focal point on each image. Edits to shared media apply everywhere it is used.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "room-images".
  */
 export interface RoomImage {
   id: number;
+  phongKhachVi?: (number | null) | Media;
+  phongKhachViMobile?: (number | null) | Media;
+  phongKhachViCard?: (number | null) | Media;
+  phongNguVi?: (number | null) | Media;
+  phongNguViMobile?: (number | null) | Media;
+  phongNguViCard?: (number | null) | Media;
+  phongAnVi?: (number | null) | Media;
+  phongAnViMobile?: (number | null) | Media;
+  phongAnViCard?: (number | null) | Media;
+  phongLamViecVi?: (number | null) | Media;
+  phongLamViecViMobile?: (number | null) | Media;
+  phongLamViecViCard?: (number | null) | Media;
+  phongThoVi?: (number | null) | Media;
+  phongThoViMobile?: (number | null) | Media;
+  phongThoViCard?: (number | null) | Media;
+  menGoiNhungVi?: (number | null) | Media;
+  menGoiNhungViMobile?: (number | null) | Media;
+  menGoiNhungViCard?: (number | null) | Media;
   phongKhach?: (number | null) | Media;
   phongKhachMobile?: (number | null) | Media;
   phongKhachCard?: (number | null) | Media;
@@ -2398,6 +2418,9 @@ export interface RoomImage {
   phongTho?: (number | null) | Media;
   phongThoMobile?: (number | null) | Media;
   phongThoCard?: (number | null) | Media;
+  menGoiNhung?: (number | null) | Media;
+  menGoiNhungMobile?: (number | null) | Media;
+  menGoiNhungCard?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2752,6 +2775,24 @@ export interface HomepageSelect<T extends boolean = true> {
  * via the `definition` "room-images_select".
  */
 export interface RoomImagesSelect<T extends boolean = true> {
+  phongKhachVi?: T;
+  phongKhachViMobile?: T;
+  phongKhachViCard?: T;
+  phongNguVi?: T;
+  phongNguViMobile?: T;
+  phongNguViCard?: T;
+  phongAnVi?: T;
+  phongAnViMobile?: T;
+  phongAnViCard?: T;
+  phongLamViecVi?: T;
+  phongLamViecViMobile?: T;
+  phongLamViecViCard?: T;
+  phongThoVi?: T;
+  phongThoViMobile?: T;
+  phongThoViCard?: T;
+  menGoiNhungVi?: T;
+  menGoiNhungViMobile?: T;
+  menGoiNhungViCard?: T;
   phongKhach?: T;
   phongKhachMobile?: T;
   phongKhachCard?: T;
@@ -2767,6 +2808,9 @@ export interface RoomImagesSelect<T extends boolean = true> {
   phongTho?: T;
   phongThoMobile?: T;
   phongThoCard?: T;
+  menGoiNhung?: T;
+  menGoiNhungMobile?: T;
+  menGoiNhungCard?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

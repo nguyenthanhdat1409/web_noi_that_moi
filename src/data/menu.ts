@@ -1,13 +1,13 @@
-// CẤU HÌNH MENU HEADER – nguồn duy nhất cho thanh thông tin + 5 mục menu (máy tính & điện thoại).
-//   Sản phẩm ▾ · Theo phòng ▾ · Bộ sưu tập ▾ · Cảm hứng · Về chúng tôi ▾
+// CẤU HÌNH MENU HEADER – nguồn duy nhất cho thanh thông tin + các mục menu (máy tính & điện thoại).
+//   Sản phẩm mới · Sản phẩm ▾ · Phòng ▾ · Bộ sưu tập ▾ · Về chúng tôi ▾ (Cảm hứng: đang ẩn, STT 146)
 // Sửa chữ / link / thứ tự menu: chỉ sửa file này. Phần lấy từ CMS lúc chạy:
 //   - ảnh phòng: admin đặt trong CMS (Cấu hình web → "Ảnh loại phòng"), trống → ô trống;
-//   - đếm sản phẩm để ẩn mục Bộ sưu tập có < MENU_MIN_PRODUCTS sản phẩm (src/lib/menu.ts);
+//   - đếm sản phẩm để ẩn danh mục / bộ sưu tập trống (src/lib/menu.ts);
 //   - "Thương hiệu khác" (CMS: Menu điều hướng → Thương hiệu khác) và số điện thoại (Cài đặt doanh nghiệp).
 
 export type Text = { vi: string; en: string };
 export type MenuLinkDef = { label: Text; href: string; /** true = không hiện (giữ sẵn để bật lại) */ hidden?: boolean };
-export type MenuColumnDef = { key: string; title: Text; href?: string; items: MenuLinkDef[]; hidden?: boolean };
+export type MenuColumnDef = { key: string; title: Text; href?: string; items: MenuLinkDef[]; hidden?: boolean; /** true = hiện đủ mục con kể cả khi chưa có sản phẩm */ showEmpty?: boolean; /** key của nhóm liền trước: nằm dưới nhóm đó trong cùng cột (menu máy tính) */ stack?: string };
 
 const t = (vi: string, en: string): Text => ({ vi, en });
 const cat = (slug: string, vi: string, en: string): MenuLinkDef => ({ label: t(vi, en), href: `/danh-muc/${slug}` });
@@ -16,11 +16,13 @@ const cat = (slug: string, vi: string, en: string): MenuLinkDef => ({ label: t(v
 export const TOPBAR = { text: t('Miễn phí giao và lắp đặt từ 1 triệu tại Quận 1–12 và Bình Thạnh', 'Free delivery and assembly from VND 1 million in Districts 1–12 and Binh Thanh') };
 
 /** Thanh menu chính. `panel` = mục có menu xổ ra; không có = link thẳng. */
-export const MENU_BAR: { key: 'products' | 'rooms' | 'collections' | 'inspiration' | 'about'; label: Text; href: string; panel: boolean }[] = [
+export const MENU_BAR: { key: 'new' | 'products' | 'rooms' | 'collections' | 'inspiration' | 'about'; label: Text; href: string; panel: boolean; hidden?: boolean }[] = [
+  // Chỉ sản phẩm có nhãn "Mới về", cùng trang với khối "Sản phẩm mới" ở trang chủ.
+  { key: 'new', label: t('Sản phẩm mới', 'New products'), href: '/san-pham?avail=new', panel: false },
   { key: 'products', label: t('Sản phẩm', 'Products'), href: '/san-pham', panel: true },
-  { key: 'rooms', label: t('Theo phòng', 'Rooms'), href: '/san-pham', panel: true },
+  { key: 'rooms', label: t('Phòng', 'Rooms'), href: '/san-pham', panel: true },
   { key: 'collections', label: t('Bộ sưu tập', 'Collections'), href: '/bo-suu-tap', panel: true },
-  { key: 'inspiration', label: t('Cảm hứng', 'Inspiration'), href: '/cam-hung', panel: false },
+  { key: 'inspiration', label: t('Cảm hứng', 'Inspiration'), href: '/cam-hung', panel: false, hidden: true },
   { key: 'about', label: t('Về chúng tôi', 'About us'), href: '/ve-chung-toi', panel: true },
 ];
 
@@ -29,14 +31,20 @@ export const PRODUCT_MENU = {
   all: { label: t('Tất cả sản phẩm', 'All products'), href: '/san-pham' } as MenuLinkDef,
   columns: [
     {
-      key: 'sofa-ghe', title: t('Sofa & ghế', 'Sofas & chairs'), href: '/danh-muc/sofa-ghe',
+      key: 'sofa', title: t('Sofa', 'Sofas'), href: '/danh-muc/sofa',
       items: [
         cat('sofa-2-3-cho', 'Sofa 2–3 chỗ', '2–3 seater sofas'),
         cat('sofa-goc-chu-l', 'Sofa góc chữ L', 'L-shaped sofas'),
         cat('sofa-go-daybed', 'Sofa gỗ – daybed', 'Wooden sofas & daybeds'),
+      ],
+    },
+    {
+      key: 'ghe', title: t('Ghế', 'Chairs'), href: '/danh-muc/ghe', stack: 'sofa', // xếp dưới Sofa, cùng một cột
+      items: [
         cat('ghe-don', 'Ghế đơn', 'Armchairs'),
         cat('ghe-an', 'Ghế ăn', 'Dining chairs'),
         cat('don-ghe-bang', 'Đôn – ghế băng', 'Stools & benches'),
+        cat('ghe-bar', 'Ghế bar', 'Bar stools'),
       ],
     },
     {
@@ -47,53 +55,60 @@ export const PRODUCT_MENU = {
         cat('ban-tra-ban-cafe', 'Bàn trà – bàn cafe', 'Coffee tables'),
         cat('ban-console', 'Bàn console', 'Console tables'),
         cat('ban-ben', 'Bàn bên', 'Side tables'),
+        cat('ban-tho-dung', 'Bàn thờ', 'Altars'), // gồm cả tủ thờ
       ],
     },
     {
-      key: 'giuong-tu-dau-giuong', title: t('Giường & tủ đầu giường', 'Beds & bedside tables'), href: '/danh-muc/giuong-tu-dau-giuong',
+      key: 'giuong', title: t('Giường', 'Beds'), href: '/danh-muc/giuong',
       items: [
         cat('giuong-go', 'Giường gỗ', 'Wooden beds'),
         cat('giuong-boc-vai', 'Giường bọc vải', 'Upholstered beds'),
-        cat('tu-dau-giuong-tu-hoc-keo', 'Tủ đầu giường – tủ hộc', 'Bedside tables & chests'),
       ],
     },
     {
-      key: 'tu-ke', title: t('Tủ & kệ', 'Cabinets & shelving'), href: '/danh-muc/tu-ke',
+      key: 'tu', title: t('Tủ', 'Cabinets'), href: '/danh-muc/tu',
       items: [
-        cat('ke-tivi', 'Kệ tivi', 'TV consoles'),
-        cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases'),
-        cat('tu-chen', 'Tủ chén', 'Sideboards'),
-        // Tủ sơn màu là DÒNG THIẾT KẾ (bộ sưu tập), không phải danh mục loại.
-        { label: t('Tủ sơn màu', 'Painted cabinets'), href: '/bo-suu-tap/tu-son-mau' },
+        cat('tu-chen', 'Tủ hộc kéo', 'Drawer cabinets'),
+        cat('tu-dau-giuong-tu-hoc-keo', 'Tủ đầu giường', 'Bedside tables'),
       ],
     },
     {
-      key: 'ban-tho', title: t('Bàn thờ', 'Altars'), href: '/danh-muc/ban-tho',
-      items: [cat('ban-tho-dung', 'Bàn thờ đứng', 'Standing altars'), cat('tu-tho', 'Tủ thờ', 'Altar cabinets')],
+      key: 'ke', title: t('Kệ', 'Shelving'), href: '/danh-muc/ke', stack: 'tu', // xếp dưới Tủ, cùng một cột
+      items: [cat('ke-tivi', 'Kệ tivi', 'TV consoles'), cat('ke-sach-tu-sach', 'Kệ sách – tủ sách', 'Bookcases')],
     },
+    // Đứng riêng, ngang hàng các nhóm loại (STT 143).
+    { key: 'tu-son-mau', title: t('Tủ sơn màu', 'Painted cabinets'), href: '/danh-muc/tu-son-mau', items: [] },
     {
-      key: 'den-trang-tri', title: t('Đèn & trang trí', 'Lighting & decor'), href: '/danh-muc/den-trang-tri',
+      key: 'den-trang-tri', title: t('Decor', 'Decor'), href: '/danh-muc/den-trang-tri', showEmpty: true, // luôn hiện đủ 9 mục (STT 150)
       items: [
-        cat('den', 'Đèn', 'Lamps'), // gộp "Đèn gốm" + "Đèn" (link /phu-kien/den-gom cũ → /danh-muc/den)
-        cat('tuong-go', 'Tượng gỗ', 'Wood sculptures'),
-        cat('guong', 'Gương', 'Mirrors'),
+        cat('tranh', 'Tranh treo tường', 'Wall art'),
+        cat('den', 'Đèn trang trí', 'Decorative lamps'),
+        cat('tuong-go', 'Tượng Phật gỗ', 'Wooden Buddha statues'),
+        cat('guong', 'Gương trang trí', 'Decorative mirrors'),
+        cat('do-thuy-tinh', 'Đồ thủy tinh', 'Glassware'),
         cat('gom-su', 'Gốm sứ', 'Ceramics'),
-        cat('tranh', 'Tranh trang trí', 'Wall art'),
+        cat('den-gom', 'Đèn gốm', 'Ceramic lamps'),
+        cat('tuong-da-san-vuon', 'Tượng đá để sân vườn', 'Stone garden statues'),
+        cat('outdoor', 'Outdoor', 'Outdoor'),
       ],
     },
   ] as MenuColumnDef[],
   /** Hàng dưới cùng: /san-pham sắp xếp sẵn – nhóm tương ứng hiện ĐẦU TIÊN, các sản phẩm khác vẫn hiện phía sau. */
   shortcuts: [
-    { label: t('Hàng mới', 'New arrivals'), href: '/san-pham?sort=newest' },
+    // Tình trạng hàng: chuyển từ menu Bộ sưu tập sang (lọc đúng nhãn trên thẻ sản phẩm).
+    { label: t('Có sẵn tại showroom', 'In stock at showroom'), href: '/san-pham?avail=in-stock' },
+    { label: t('Nhận đặt làm', 'Made to order'), href: '/san-pham?avail=made-to-order' },
+    { label: t('Hàng mới', 'New arrivals'), href: '/san-pham?sort=newest', hidden: true }, // đã có mục "Sản phẩm mới" trên thanh menu
     { label: t('Bán chạy', 'Best sellers'), href: '/san-pham?sort=popular' },
-    { label: t('Giảm giá', 'On sale'), href: '/san-pham?sort=sale' },
+    { label: t('Giảm giá', 'On sale'), href: '/san-pham?sale=1' },
   ] as MenuLinkDef[],
 };
 
 /**
- * 2. THEO PHÒNG – đúng 5 thẻ ảnh 4:3, không banner.
+ * 2. PHÒNG – 6 thẻ ảnh 4:3 (5 phòng + Mền gối nhung), không banner.
  * Ảnh phòng: admin thay trong CMS (Cấu hình web → "Ảnh loại phòng"), nhận theo đường dẫn phòng.
  * Dùng chung cho menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng. Trống → ô trống.
+ * `href`: thẻ không phải trang phòng (Mền gối nhung → bộ sưu tập CMS cùng tên; chưa có bộ sưu tập → /bo-suu-tap).
  * Phòng ↔ danh mục loại: ROOM_GROUPS trong src/data/catalog.ts.
  */
 export const ROOM_MENU = {
@@ -101,32 +116,32 @@ export const ROOM_MENU = {
   all: { label: t('Xem tất cả phòng', 'See all rooms'), href: '/#chon-theo-phong' } as MenuLinkDef,
   rooms: [
     { slug: 'phong-khach', title: t('Phòng khách', 'Living room'), note: t('sofa, bàn trà, kệ tivi', 'sofas, coffee tables, TV consoles') },
-    { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ chén', 'dining tables, chairs, sideboards') },
+    { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ ly', 'dining tables, chairs, sideboards') },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
     { slug: 'phong-tho', title: t('Decor', 'Altar room'), note: t('Đồ trang trí, Indoor, Outdoor', 'altars, altar cabinets') },
-  ] as { slug: string; title: Text; note: Text }[],
+    { slug: 'men-goi-nhung', href: '/bo-suu-tap/men-goi-nhung', title: t('Mền gối nhung', 'Velvet bedding'), note: t('mền, gối may theo kích thước', 'made-to-measure quilts & cushions') },
+  ] as { slug: string; href?: string; title: Text; note: Text }[],
 };
 
-/** Mục Bộ sưu tập có ít hơn số sản phẩm này → ẩn. */
-export const MENU_MIN_PRODUCTS = 3;
+export const roomHref = (r: { slug: string; href?: string }) => r.href ?? `/${r.slug}`;
 
-/** Theo tình trạng hàng: nhãn trên thẻ sản phẩm → /san-pham đã lọc. */
+/** Nhãn tình trạng hàng cho bộ lọc trang danh sách (ProductBrowser). */
 export const STATUS_LINKS: { key: string; title: string; en: string; query: { avail?: string; sale?: true } }[] = [
   { key: 'in-stock', title: 'Có sẵn tại showroom', en: 'In stock at showroom', query: { avail: 'in-stock' } },
   { key: 'made-to-order', title: 'Nhận đặt làm', en: 'Made to order', query: { avail: 'made-to-order' } },
   { key: 'new', title: 'Mới về', en: 'New arrivals', query: { avail: 'new' } },
   { key: 'sale', title: 'Đang giảm giá', en: 'On sale', query: { sale: true } },
 ];
-export const statusHref = (q: { avail?: string; sale?: true }) => (q.sale ? '/san-pham?sale=1' : `/san-pham?avail=${q.avail}`);
 
 /**
- * 3. BỘ SƯU TẬP – 3 cột chữ + 1 ảnh "Mới về" bên phải.
- * Mục /bo-suu-tap/<slug>: bộ sưu tập trong CMS, ẩn khi chưa tạo / < MENU_MIN_PRODUCTS sản phẩm.
- * Mục /san-pham?…: ẩn khi bộ lọc có < MENU_MIN_PRODUCTS sản phẩm.
+ * 3. BỘ SƯU TẬP – các cột chữ + 1 ảnh "Mới về" bên phải.
+ * Cột đầu `cms`: mọi bộ sưu tập admin đã xuất bản (STT 151), thêm lúc chạy ở src/lib/menu.ts.
+ * Mục /bo-suu-tap/<slug>: bộ sưu tập trong CMS, ẩn khi chưa tạo / chưa có sản phẩm.
  */
 export const COLLECTION_MENU = {
   all: { label: t('Tất cả bộ sưu tập', 'All collections'), href: '/bo-suu-tap' } as MenuLinkDef,
+  cms: { key: 'cms', title: t('Bộ sưu tập', 'Collections') },
   columns: [
     {
       key: 'styles', title: t('Phong cách', 'Styles'),
@@ -137,10 +152,6 @@ export const COLLECTION_MENU = {
         { label: t('Mộc mạc', 'Rustic'), href: '/phong-cach/moc-mac' },
         { label: t('Tối giản', 'Minimalist'), href: '/phong-cach/toi-gian' },
       ],
-    },
-    {
-      key: 'status', title: t('Theo tình trạng hàng', 'By availability'),
-      items: STATUS_LINKS.map((s) => ({ label: t(s.title, s.en), href: statusHref(s.query) })),
     },
     {
       key: 'occasions', title: t('Theo dịp', 'Occasions'),
@@ -202,7 +213,7 @@ export function footerColumns(locale: 'vi' | 'en' = 'vi'): { title: string; aria
   const ordered = [...support.filter((i) => i.href !== '/lien-he'), ...support.filter((i) => i.href === '/lien-he')];
   return [
     {
-      title: L(MENU_BAR[0].label),
+      title: L(MENU_BAR.find((b) => b.key === 'products')!.label),
       links: [{ label: L(PRODUCT_MENU.all.label), href: PRODUCT_MENU.all.href }, ...products.map((c) => ({ label: L(c.title), href: c.href! }))],
     },
     {
@@ -214,7 +225,7 @@ export function footerColumns(locale: 'vi' | 'en' = 'vi'): { title: string; aria
 
 // ---- Dữ liệu đã dựng (src/lib/menu.ts → Header). Thuần, serializable. ----
 export type MenuLink = { label: string; href: string };
-export type MenuColumn = { key: string; title: string; href?: string; items: MenuLink[] };
+export type MenuColumn = { key: string; title: string; href?: string; items: MenuLink[]; stack?: string };
 /** img = ảnh thẻ menu, imgCard = ô "Chọn theo phòng" (trang chủ), imgLarge = hero trang phòng. null = chưa có ảnh → ô trống. */
 export type RoomCard = { href: string; title: string; note: string; img: string | null; imgCard: string | null; imgLarge: string | null };
 export type MenuFeature = { kicker: string; title: string; href: string; img: string } | null;
@@ -240,22 +251,32 @@ export const column = (c: MenuColumnDef, locale: Locale): MenuColumn => ({
   key: c.key,
   title: pick(c.title, locale),
   ...(c.href ? { href: c.href } : {}),
+  ...(c.stack ? { stack: c.stack } : {}),
   items: c.items.filter((i) => !i.hidden).map((i) => link(i, locale)),
 });
+
+/** Gộp nhóm `stack` vào cột của nhóm liền trước; nhóm trước đang ẩn thì tự đứng thành cột. */
+export const stackColumns = (columns: MenuColumn[]): MenuColumn[][] =>
+  columns.reduce<MenuColumn[][]>((out, c) => {
+    const last = out.at(-1);
+    if (last && c.stack === last.at(-1)!.key) last.push(c);
+    else out.push([c]);
+    return out;
+  }, []);
 
 /** Menu dựng thuần từ cấu hình (không CMS): giá trị mặc định / dự phòng khi CMS lỗi. */
 export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
   return {
     topbar: pick(TOPBAR.text, locale),
-    bar: MENU_BAR.map((b) => ({ key: b.key, label: pick(b.label, locale), href: b.href, panel: b.panel })),
+    bar: MENU_BAR.filter((b) => !b.hidden).map((b) => ({ key: b.key, label: pick(b.label, locale), href: b.href, panel: b.panel })),
     products: {
       all: link(PRODUCT_MENU.all, locale),
       columns: PRODUCT_MENU.columns.filter((c) => !c.hidden).map((c) => column(c, locale)),
-      shortcuts: PRODUCT_MENU.shortcuts.map((l) => link(l, locale)),
+      shortcuts: PRODUCT_MENU.shortcuts.filter((l) => !l.hidden).map((l) => link(l, locale)),
     },
     rooms: {
       all: link(ROOM_MENU.all, locale),
-      rooms: ROOM_MENU.rooms.map((r) => ({ href: `/${r.slug}`, title: pick(r.title, locale), note: pick(r.note, locale), img: null, imgCard: null, imgLarge: null })),
+      rooms: ROOM_MENU.rooms.map((r) => ({ href: roomHref(r), title: pick(r.title, locale), note: pick(r.note, locale), img: null, imgCard: null, imgLarge: null })),
     },
     collections: {
       all: link(COLLECTION_MENU.all, locale),
@@ -281,8 +302,14 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
   };
 }
 
+/** Bộ lọc của các mục menu dẫn tới /san-pham?… → tên mục, dùng làm tiêu đề trang danh sách. */
+export function listingTitles(locale: Locale = 'vi'): Record<string, string> {
+  const m = staticMenu(locale);
+  return Object.fromEntries([...m.bar, ...m.products.shortcuts].flatMap((l) => (l.href.startsWith('/san-pham?') ? [[l.href.split('?')[1], l.label]] : [])));
+}
+
 /** Dòng mô tả nhỏ của phòng theo đường dẫn (/phong-khach…): dùng cho "Chọn theo phòng" ở trang chủ. */
 export const roomNote = (href: string, locale: Locale = 'vi') => {
-  const r = ROOM_MENU.rooms.find((g) => `/${g.slug}` === href);
+  const r = ROOM_MENU.rooms.find((g) => roomHref(g) === href);
   return r ? pick(r.note, locale) : '';
 };

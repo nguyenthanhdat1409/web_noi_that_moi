@@ -68,7 +68,7 @@ describe('Short lists', () => {
 
 describe('Empty sections', () => {
   it.each(['vi', 'en'] as const)('suggests other products and offers showroom and Zalo on empty %s categories', async (locale) => {
-    const page = await ProductListing({ locale, scope: 'ban-an', kicker: 'Bàn', title: 'Bàn ăn' });
+    const page = await ProductListing({ locale, scope: 'ban-an', title: 'Bàn ăn' });
     const html = await new Response(await renderToReadableStream(h(LocaleProvider, { locale, children: page }))).text();
     expect(html).toContain(locale === 'vi' ? 'Đặt lịch xem showroom' : 'Book a showroom visit');
     expect(html).toContain('href="https://zalo.me/test"');

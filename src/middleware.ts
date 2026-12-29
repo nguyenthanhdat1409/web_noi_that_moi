@@ -69,8 +69,9 @@ function publicRoute(request: NextRequest, preview: boolean, override: boolean) 
   const moved = legacyRedirect(resolved.viPath);
   if (moved) {
     const url = request.nextUrl.clone();
-    url.pathname = localizePath(moved, resolved.locale);
-    url.search = search;
+    const [path, query] = localizePath(moved, resolved.locale).split('?');
+    url.pathname = path;
+    url.search = query ? `?${query}${search ? `&${search.slice(1)}` : ''}` : search;
     return NextResponse.redirect(url, 301);
   }
   if (!preview && resolved.locale === 'vi' && request.cookies.get(LOCALE_COOKIE)?.value === 'en') {

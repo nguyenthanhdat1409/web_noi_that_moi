@@ -98,14 +98,14 @@ export async function getCategoryBySlug(slugs: string[], locale: Locale = 'vi') 
 
 /** Danh mục của sản phẩm mẫu khi CMS không chạy (khớp với seed). */
 const FALLBACK_CATS: Record<string, string[]> = {
-  C815C: ['tu-ke'],
+  C815C: ['ke', 'ke-tivi'],
   C440: ['ban', 'ban-tra-ban-cafe'],
   C852: ['ban', 'ban-an'],
   C851: ['ban', 'ban-an'],
-  C819: ['tu-ke'],
-  C753F: ['ban-tho', 'ban-tho-dung'],
+  C819: ['tu-son-mau'],
+  C753F: ['ban', 'ban-tho-dung'],
   C806: ['ban', 'ban-lam-viec'],
-  C753H: ['ban-tho', 'ban-tho-dung'],
+  C753H: ['ban', 'ban-tho-dung'],
 };
 
 const FALLBACK_CARDS: CardProduct[] = PRODUCTS.map((p) => ({ ...p, availability: STATUS_CODE[p.status], cats: FALLBACK_CATS[p.code] ?? [] }));

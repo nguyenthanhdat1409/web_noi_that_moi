@@ -2,18 +2,11 @@
   min-height: max(340px, 45.833vw);
   background: var(--wood, #493126);
 }
-.cover:global(.room-hero)::after {
-  background: linear-gradient(0deg, rgba(23,14,9,.79), rgba(23,14,9,.23) 48%, transparent 82%);
-}
 .photo { position: absolute; inset: 0; z-index: -2; }
 .cover .photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, center); }
 @media (min-width: 768px) {
-  .cover[data-split="true"] { align-items: center; min-height: clamp(380px, 45vw, 680px); }
-  .cover[data-split="true"] .photo { left: 48%; }
+  .cover[data-split="true"] { min-height: clamp(380px, 45vw, 680px); }
   .cover[data-split="true"] .photo img { object-fit: contain; }
-  .cover[data-split="true"]::after { right: 52%; }
-  .cover[data-split="true"] :global(.room-hero-text) { padding-right: 53%; }
-  .cover[data-split="true"] :global(.room-hero-title) { font-size: clamp(36px, 4vw, 64px); }
 }
 @media (max-width: 767px) {
   .cover:global(.room-hero) { min-height: max(246px, 75vw); }
@@ -21,7 +14,6 @@
   .cover[data-mobile-split="true"] { flex-direction: column; align-items: stretch; }
   .cover[data-mobile-split="true"] .photo { position: relative; height: 90vw; }
   .cover[data-mobile-split="true"] .photo img { object-fit: contain; }
-  .cover[data-mobile-split="true"]::after { top: 90vw; }
 }
 .grid .tile:global(.room-tile) { aspect-ratio: 4 / 3; border-radius: 14px; }
 .grid .tile::after { background: linear-gradient(to top, rgba(24,15,9,.76), rgba(24,15,9,.22) 43%, transparent 72%); }

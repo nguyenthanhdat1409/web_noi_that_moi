@@ -14,7 +14,7 @@ vi.mock('payload', () => ({ getPayload: async () => ({ find, count, findGlobal: 
 
 const cats = [
   { id: 1, slug: 'ban' }, { id: 2, slug: 'ban-an', parent: 1 }, { id: 3, slug: 'ban-an-nho', parent: 2 },
-  { id: 4, slug: 'tu-ke' }, { id: 5, slug: 'den-trang-tri' },
+  { id: 4, slug: 'tu' }, { id: 5, slug: 'den-trang-tri' },
 ];
 const product = (id: number, code = String(id)) => ({ id, code, name: 'Gỗ óc chó', slug: code, shortDescription: 'Mô tả ngắn' });
 let products: Record<string, unknown>[];
@@ -48,15 +48,17 @@ describe('Public navigation', () => {
     }
   });
 
-  it('hides empty groups and restores both ancestors of a published item in header and footer', async () => {
-    expect((await getHeaderMenu('vi')).products.columns).toEqual([]);
+  it('hides empty groups except Decor and restores both ancestors of a published item in header and footer', async () => {
+    const empty = (await getHeaderMenu('vi')).products.columns;
+    expect(empty.map((c) => c.key)).toEqual(['den-trang-tri']);
+    expect(empty[0].items).toHaveLength(9);
     products = [{ id: 10, categories: [{ id: 3 }] }, { id: 11, categories: [4] }];
     const menu = await getHeaderMenu('en');
-    expect(menu.products.columns.map((c) => c.key)).toEqual(['ban', 'tu-ke']);
+    expect(menu.products.columns.map((c) => c.key)).toEqual(['ban', 'tu', 'den-trang-tri']);
     expect(menu.products.columns[0].items.map((i) => i.href)).toEqual(['/danh-muc/ban-an']);
     expect(menu.products.columns[1].items).toEqual([]);
     const [catalog, support] = filterFooterColumns(footerColumns('en'), menu);
-    expect(catalog.links.map((i) => i.href)).toEqual(['/san-pham', '/danh-muc/ban', '/danh-muc/tu-ke']);
+    expect(catalog.links.map((i) => i.href)).toEqual(['/san-pham', '/danh-muc/ban', '/danh-muc/tu', '/danh-muc/den-trang-tri']);
     expect(support).toEqual(footerColumns('en')[1]);
   });
 });
@@ -68,8 +70,22 @@ describe('Collections', () => {
     expect(await getCollectionPage('tu-son-mau')).toBeNull();
     products = [{ ...product(10), categories: [4], collections: [50] }];
     expect((await getCollections())?.[0].lead).toBe('Một chiếc tủ, cả căn phòng sáng lên. Sơn nhiều lớp, chà tay, pha đúng màu bạn mang tới.');
-    expect((await getHeaderMenu()).products.columns[0].items[0].href).toBe('/bo-suu-tap/tu-son-mau');
     expect((await getCollectionPage('tu-son-mau'))?.products.map((p) => p.id)).toEqual(['10']);
+  });
+
+  it('shows a published collection with content but no products in the menu, index and page', async () => {
+    collections = [{ id: 60, slug: 'bo-moi', title: 'Bộ mới', products: [], description: { root: { children: [{ text: 'Nội dung.' }] } } }];
+    expect((await getCollections())?.map((c) => c.slug)).toEqual(['bo-moi']);
+    expect(await getCollectionPage('bo-moi')).toMatchObject({ title: 'Bộ mới', products: [] });
+    expect((await getHeaderMenu()).collections.columns[0].items).toEqual([{ label: 'Bộ mới', href: '/bo-suu-tap/bo-moi' }]);
+  });
+
+  it('sends the bedding tile to its collection only when that collection is live', async () => {
+    const tile = async () => (await getHeaderMenu()).rooms.rooms.at(-1)?.href;
+    expect(await tile()).toBe('/bo-suu-tap');
+    collections = [{ id: 61, slug: 'men-goi-nhung', title: 'Mền gối nhung', products: [10] }];
+    products = [product(10)];
+    expect(await tile()).toBe('/bo-suu-tap/men-goi-nhung');
   });
 
   it('keeps admin copy and order, deduplicates assignments and handles missing descriptions', async () => {

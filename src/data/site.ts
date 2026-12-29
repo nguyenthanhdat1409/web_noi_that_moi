@@ -57,7 +57,6 @@ export const HOURS_TEXT = 'Thứ 2 – Thứ 7: 9:00 – 19:00 · Chủ nhật: 
  * "Về chúng tôi" tự xổ xuống (Câu chuyện · Liên hệ · Thương hiệu khác) → "Liên hệ" không nằm trên thanh menu.
  */
 export const NAV = [
-  { label: 'Cảm hứng', href: '/cam-hung' },
   { label: 'Về chúng tôi', href: '/ve-chung-toi' },
 ];
 
