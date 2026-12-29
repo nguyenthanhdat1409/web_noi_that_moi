@@ -165,6 +165,7 @@ const vi = {
   listing: {
     emptyCategory: 'Chưa có sản phẩm trong mục này trên web. Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để xem trực tiếp.',
     allProductsTitle: 'Tất cả sản phẩm',
+    newProductsTitle: 'Sản phẩm mới',
     spaceKicker: 'Không gian',
     subMetaFallback: (title: string) => `${title} gỗ tự nhiên phong cách Đông Dương – có sẵn và đặt làm tại showroom Phường An Khánh, TP.HCM.`,
   },
@@ -444,6 +445,7 @@ const en: Dict = {
   listing: {
     emptyCategory: 'This category is being updated. Visit our showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City to see the pieces in person.',
     allProductsTitle: 'All products',
+    newProductsTitle: 'New products',
     spaceKicker: 'Spaces',
     subMetaFallback: (title) => `${title} in solid wood, Indochine style – in stock and made to order at our An Khanh showroom, Ho Chi Minh City.`,
   },

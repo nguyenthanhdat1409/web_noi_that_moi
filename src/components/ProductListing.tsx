@@ -1,5 +1,6 @@
 // Server component: khung trang danh sách sản phẩm (tất cả / theo phòng / danh mục con / tìm kiếm).
 // Kết quả mặc định + giá trị bộ lọc được truy vấn ở server (ISR), bộ lọc chạy ở client qua /api/catalog.
+import { Suspense } from 'react';
 import Link from '@/components/i18n/Link';
 import { EMPTY_FILTERS, SHORTCUT_SORTS, serializeFilters } from '@/lib/catalog/filters';
 import { getFacets, searchProducts } from '@/lib/catalog/search';
@@ -8,6 +9,7 @@ import { getDict } from '@/lib/i18n/dict';
 import { getSiteData } from '@/lib/cms';
 import BookingButton from './BookingButton';
 import ProductCell from './ProductCard';
+import ListingTitle from './catalog/ListingTitle';
 import ProductBrowser from './catalog/ProductBrowser';
 import type { ProductPresets } from './catalog/useProductQuery';
 
@@ -21,6 +23,7 @@ const FILTER_GUARD = `(function(){try{var s=new URLSearchParams(location.search)
 export default async function ProductListing({
   locale,
   title,
+  freshTitle,
   intro,
   scope,
   crumbs = [],
@@ -29,6 +32,8 @@ export default async function ProductListing({
 }: {
   locale: Locale;
   title: string;
+  /** Tiêu đề thay thế khi khách xem hàng mới (?avail=new). */
+  freshTitle?: string;
   intro?: string;
   /** Slug danh mục phạm vi trang; trống = tất cả sản phẩm. */
   scope?: string;
@@ -68,7 +73,9 @@ export default async function ProductListing({
       )}
       {!headless && (
         <>
-          <h1 className="h2">{title}</h1>
+          <h1 className="h2" data-dynamic={freshTitle ? '' : undefined}>
+            {freshTitle ? <Suspense fallback={title}><ListingTitle title={title} fresh={freshTitle} /></Suspense> : title}
+          </h1>
           {intro && <p className="muted plist-intro">{intro}</p>}
         </>
       )}
