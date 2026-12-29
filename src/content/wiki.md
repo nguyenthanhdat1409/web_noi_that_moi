@@ -30,6 +30,8 @@ Menu chính có năm mục:
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
 
+Trang **Decor** (`/decor`) hiện các sản phẩm thuộc nhóm Decor, bộ lọc có đủ 9 mục con như trong menu. Muốn món nào hiện ở đây, chọn danh mục con của Decor cho món đó. Địa chỉ cũ `/phong-tho` tự chuyển sang trang này.
+
 **Sản phẩm mới** chỉ gồm các mẫu có tình trạng **Mới về**. Bàn thờ và tủ thờ nằm chung ở mục **Bàn thờ** trong nhóm Bàn. Tủ đầu giường và Tủ tivi nằm trong nhóm Tủ.
 
 Mục chưa có sản phẩm sẽ tự ẩn khỏi menu Sản phẩm. Riêng nhóm Decor luôn hiện đủ 9 mục, nên hãy gắn sản phẩm sớm để khách không gặp trang trống.

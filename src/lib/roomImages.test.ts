@@ -17,9 +17,10 @@ const nav = {
 
 describe('ảnh loại phòng', () => {
   it('nhận ra đủ 6 khối theo đường dẫn, có hay không "/" cuối', () => {
-    expect(['/phong-khach', '/phong-ngu', '/phong-an', '/phong-lam-viec/', '/phong-tho', '/bo-suu-tap/men-goi-nhung'].map(roomImageField)).toEqual([
+    expect(['/phong-khach', '/phong-ngu', '/phong-an', '/phong-lam-viec/', '/decor', '/bo-suu-tap/men-goi-nhung'].map(roomImageField)).toEqual([
       'phongKhach', 'phongNgu', 'phongAn', 'phongLamViec', 'phongTho', 'menGoiNhung',
     ]);
+    expect(roomImageField('/phong-tho')).toBe('phongTho');
     expect(roomImageField('/san-pham')).toBeUndefined();
   });
 

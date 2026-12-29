@@ -4,8 +4,8 @@ import { COLLECTION_MENU, MENU_BAR, PRODUCT_MENU, ROOM_MENU, footerColumns, stac
 import { cmsCollectionColumn, visibleCollectionColumns } from '@/lib/menu';
 
 describe('cấu hình menu header', () => {
-  it('hiển thị Decor trong menu Phòng và giữ đường dẫn cũ', () => {
-    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/phong-tho')).toMatchObject({
+  it('hiển thị Decor trong menu Phòng, dẫn tới /decor', () => {
+    expect(staticMenu('vi').rooms.rooms.find(r => r.href === '/decor')).toMatchObject({
       title: 'Decor',
       note: 'Đồ trang trí, Indoor, Outdoor',
     });

@@ -95,6 +95,16 @@ export const ROOM_SLUGS = ['phong-khach', 'phong-an', 'phong-ngu', 'phong-lam-vi
 export type RoomSlug = (typeof ROOM_SLUGS)[number];
 export const isRoomSlug = (s: string | undefined): s is RoomSlug => !!s && (ROOM_SLUGS as readonly string[]).includes(s);
 
+/** Nhóm Decor trong menu Sản phẩm. Trang Decor (/decor) hiện đúng nhóm này; bộ lọc luôn đủ mục con dù chưa có sản phẩm. */
+export const DECOR_CATEGORY = 'den-trang-tri';
+
+/**
+ * Địa chỉ + phạm vi sản phẩm của trang phòng. Mặc định: /<slug> và sản phẩm thuộc phòng đó.
+ * "phong-tho" là mã phòng cũ (còn lưu trong sản phẩm và Ảnh loại phòng); trang của nó giờ là Decor.
+ */
+export const roomPath = (slug: RoomSlug) => (slug === 'phong-tho' ? '/decor' : `/${slug}`);
+export const roomScope = (slug: RoomSlug): string => (slug === 'phong-tho' ? DECOR_CATEGORY : slug);
+
 /** Chữ, mô tả nhỏ, ảnh của menu "Theo phòng": src/data/menu.ts (ROOM_MENU). */
 export type RoomDef = { slug: RoomSlug; title: string; en: string; img: string; cats: string[] };
 

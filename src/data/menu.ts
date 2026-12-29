@@ -120,7 +120,7 @@ export const ROOM_MENU = {
     { slug: 'phong-an', title: t('Phòng ăn', 'Dining room'), note: t('bàn ăn, ghế ăn, tủ ly', 'dining tables, chairs, sideboards') },
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
-    { slug: 'phong-tho', title: t('Decor', 'Altar room'), note: t('Đồ trang trí, Indoor, Outdoor', 'altars, altar cabinets') },
+    { slug: 'phong-tho', href: '/decor', title: t('Decor', 'Decor'), note: t('Đồ trang trí, Indoor, Outdoor', 'wall art, lamps, mirrors, outdoor') },
     { slug: 'men-goi-nhung', href: '/bo-suu-tap/men-goi-nhung', title: t('Mền gối nhung', 'Velvet bedding'), note: t('mền, gối may theo kích thước', 'made-to-measure quilts & cushions') },
   ] as { slug: string; href?: string; title: Text; note: Text }[],
 };

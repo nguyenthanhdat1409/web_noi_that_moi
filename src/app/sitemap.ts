@@ -25,7 +25,7 @@ const STATIC: Entry[] = [
   { path: '/phong-ngu', freq: 'weekly', priority: 0.85 },
   { path: '/phong-an', freq: 'weekly', priority: 0.85 },
   { path: '/phong-lam-viec', freq: 'weekly', priority: 0.8 },
-  { path: '/phong-tho', freq: 'weekly', priority: 0.8 },
+  { path: '/decor', freq: 'weekly', priority: 0.8 },
   { path: '/bo-suu-tap', freq: 'weekly', priority: 0.75 },
   ...STYLE_DETAILS.filter((d) => !HIDDEN_STYLES.has(d.slug)).map((d) => ({ path: `/phong-cach/${d.slug}`, freq: 'monthly' as const, priority: 0.7 })),
   { path: '/cam-hung', freq: 'weekly', priority: 0.7 },

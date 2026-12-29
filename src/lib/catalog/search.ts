@@ -3,7 +3,7 @@
 import type { Where as PayloadWhere } from 'payload';
 import { roomPageIds, roomRanks } from './roomOrder';
 import { cache } from 'react';
-import { categoryPath, isRoomSlug, type RoomSlug } from '@/data/catalog';
+import { DECOR_CATEGORY, categoryPath, isRoomSlug, type RoomSlug } from '@/data/catalog';
 import { getNavigationData, getPayloadClient, warn } from '../cms';
 import type { Locale } from '../i18n/config';
 import type { CardProduct } from '../product';
@@ -286,7 +286,7 @@ export const getFacets = cache(async (scope: string | undefined, locale: Locale)
         ? s.roomSlugs.map((sl) => [...cats.values()].find((c) => c.slug === sl)).filter((c): c is CategoryNode => !!c)
         : [...cats.values()].filter((c) => (scopeNode ? c.parentId === scopeNode.id : !c.parentId)).sort((a, b) => a.order - b.order);
     const categories = candidates
-      .filter((c) => cats && descendantIds(cats, c.id).some((id) => catIds.has(String(id))))
+      .filter((c) => scope === DECOR_CATEGORY || (cats && descendantIds(cats, c.id).some((id) => catIds.has(String(id)))))
       .map((c) => ({ slug: c.slug, title: c.title }));
     return {
       materials: MATERIAL_VALUES.filter((v) => mats.has(v)),
