@@ -1,16 +1,14 @@
 import path from 'node:path';
 import { withPayload } from '@payloadcms/next/withPayload';
 import { dedupeLexicalCss } from './scripts/dedupe-lexical-css.mjs';
+import { imagesConfig } from './scripts/images-config.mjs';
 
 // CSS của trình soạn thảo Lexical đã bỏ phần trùng với Payload UI (xem scripts/dedupe-lexical-css.mjs).
 const lexicalCss = dedupeLexicalCss(path.resolve('node_modules/.cache/lf'));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    // Dùng trực tiếp các bản ảnh của CMS để tránh phụ thuộc vào hạn mức Image Optimization của Vercel.
-    unoptimized: true,
-  },
+  images: imagesConfig(process.env),
   poweredByHeader: false,
   // Docker: build gọn (server.js + node_modules tối thiểu). Netlify/Vercel không cần.
   ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { output: 'standalone' } : {}),

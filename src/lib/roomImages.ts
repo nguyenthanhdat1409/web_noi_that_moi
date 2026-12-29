@@ -1,3 +1,4 @@
+import { versionedMediaUrl } from './mediaVersion';
 import { roomImageField } from './roomImageFields';
 
 export type SlotImage = {
@@ -32,11 +33,11 @@ export function slotImage(value: unknown, size: 'thumbnail' | 'card' | 'large'):
   if (!value || typeof value !== 'object') return;
   const media = value as {
     url?: unknown; sizes?: Record<string, { url?: unknown }>;
-    alt?: unknown; mimeType?: unknown; width?: number; height?: number; focalX?: number; focalY?: number;
+    updatedAt?: unknown; alt?: unknown; mimeType?: unknown; width?: number; height?: number; focalX?: number; focalY?: number;
   };
   if (typeof media.mimeType === 'string' && !media.mimeType.startsWith('image/')) return;
-  const original = safeImageUrl(media.url);
-  const src = safeImageUrl(media.sizes?.[size]?.url) || original;
+  const original = versionedMediaUrl(safeImageUrl(media.url), media.updatedAt);
+  const src = versionedMediaUrl(safeImageUrl(media.sizes?.[size]?.url), media.updatedAt) || original;
   if (!src) return;
   const ratio = media.width && media.height ? media.width / media.height : 0;
   return {
