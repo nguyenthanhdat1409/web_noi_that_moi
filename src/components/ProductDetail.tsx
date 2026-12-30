@@ -10,7 +10,7 @@ import { useBooking, useBookingProduct } from './Booking';
 import AddToCart from './cart/AddToCart';
 import { canBuyDirect, priceMode } from '@/lib/priceMode';
 import Link from './i18n/Link';
-import ProductQuote from './ProductQuote';
+// import ProductQuote from './ProductQuote'; // form báo giá: tạm tắt, xem quoteAction
 import ProductSpecs, { type Spec } from './ProductSpecs';
 import styles from './ProductOffer.module.css';
 import CmsImage, { CameraGlyph } from './CmsImage';
@@ -28,11 +28,13 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
   const tp = t.product;
   const direct = canBuyDirect(p);
   const custom = p.availability === 'made-to-order';
-  const [quoting, setQuoting] = useState(false);
-  // "Nhận báo giá" mở thẳng Zalo của showroom; hàng đặt làm vẫn dùng form để khách ghi kích thước, màu.
-  const quoteAction = (className: string) => custom
-    ? <button type="button" className={className} onClick={() => setQuoting(true)}>{tp.customOrder}</button>
-    : <a className={className} href={site.zalo} target="_blank" rel="noopener">{tp.quote}</a>;
+  // "Nhận báo giá" và "Đặt làm theo yêu cầu" đều mở thẳng Zalo của showroom.
+  // Form báo giá (ProductQuote) tạm tắt. Bật lại: bỏ comment import, dòng state, nút dưới đây và <ProductQuote> cuối trang.
+  // const [quoting, setQuoting] = useState(false);
+  // custom ? <button type="button" className={className} onClick={() => setQuoting(true)}>{tp.customOrder}</button> : ...
+  const quoteAction = (className: string) => (
+    <a className={className} href={site.zalo} target="_blank" rel="noopener">{custom ? tp.customOrder : tp.quote}</a>
+  );
   const [vi, setVi] = useState(() => {
     if (!p.variants.length || (direct && priceMode(p) === 'range' && p.variants.length > 1 && !isSoldOut(p))) return -1;
     return Math.max(0, p.variants.findIndex((v) => !isSoldOut(p, v)));
@@ -239,7 +241,7 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
         </ul>
       </div>
     </div>
-    {quoting && <ProductQuote p={p} variant={variant} phoneDisplay={site.phoneDisplay} onClose={() => setQuoting(false)} />}
+    {/* {quoting && <ProductQuote p={p} variant={variant} phoneDisplay={site.phoneDisplay} onClose={() => setQuoting(false)} />} */}
     <ProductSpecs p={p} variant={variant} specs={specs}>{children}</ProductSpecs>
     </>
   );

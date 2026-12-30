@@ -19,8 +19,8 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
 const COPY = {
-  vi: { home: 'Trang chủ', collections: 'Thương hiệu', empty: 'Các mẫu đang được cập nhật. Ghé showroom 67 Xuân Thuỷ, Phường An Khánh, TP.HCM để xem trực tiếp.' },
-  en: { home: 'Home', collections: 'Brands', empty: 'Products are being updated. Visit our showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City to see them in person.' },
+  vi: { home: 'Trang chủ', collections: 'Thương hiệu' },
+  en: { home: 'Home', collections: 'Brands' },
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -46,18 +46,16 @@ export default async function CollectionPage({ params }: Props) {
       <nav className="crumbs small" aria-label="Breadcrumb">
         <Link href="/">{c.home}</Link> / <Link href="/bo-suu-tap">{c.collections}</Link>
       </nav>
-      <p className="kicker accent">{col.kicker || c.collections}</p>
+      {col.kicker && <p className="kicker accent">{col.kicker}</p>}
       <h1 className="h2">{col.title}</h1>
       {col.img && <div className="bst-cover"><CmsImage src={col.img} alt={col.alt} sizes="(max-width: 1280px) 100vw, 1280px" priority /></div>}
       {typeof col.description === 'string' ? (
         <p className="plist-intro">{col.description}</p>
       ) : <RichText data={col.description} className="plist-intro" />}
-      {col.products.length ? (
+      {col.products.length > 0 && (
         <div className="pgrid" style={{ marginTop: 24 }}>
           {col.products.map((p, i) => <ProductCell key={p.id} p={p} priority={i < 4} />)}
         </div>
-      ) : (
-        <p className="muted" style={{ marginTop: 12 }}>{c.empty}</p>
       )}
     </section>
   );

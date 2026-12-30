@@ -99,7 +99,7 @@ describe('Giá và tồn kho ngoài web', () => {
     const range = { ...p, priceType: 'range' as const, priceFrom: 10, priceTo: 30, variants: [] };
     expect(mapProductCard(range)).toMatchObject({ price: '10₫ – 30₫', canBuyDirect: false });
     expect(detail(range)).toMatch(/<a [^>]*href="https:\/\/zalo\.me\/0900000000"[^>]*>Nhận báo giá<\/a>/);
-    expect(detail({ ...range, availability: 'made-to-order' })).toMatch(/<button [^>]*>Đặt làm theo yêu cầu<\/button>/);
+    expect(detail({ ...range, availability: 'made-to-order' })).toMatch(/<a [^>]*href="https:\/\/zalo\.me\/0900000000"[^>]*>Đặt làm theo yêu cầu<\/a>/);
     expect(detail(range)).not.toContain('Thêm vào giỏ');
   });
 });

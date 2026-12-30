@@ -72,7 +72,7 @@ Trang chi tiết có bộ ảnh, giá, chất liệu, thông số, chọn **bi�
 
 - Bấm ảnh để xem lớn. Dùng mũi tên để chuyển ảnh, phóng to để xem chi tiết.
 - Kiểm tra mã, ảnh, giá và tồn kho của đúng kích cỡ hoặc màu khách chọn. Mẫu hết hàng không mua trực tiếp được.
-- Nút **Nhận báo giá** mở thẳng Zalo của showroom. Số Zalo lấy từ **Cấu hình web › Thông tin showroom**. Yêu cầu qua Zalo không được ghi vào **Khách liên hệ**, nên hãy tạo hồ sơ khách khi cần theo dõi. Nút **Đặt làm theo yêu cầu** vẫn mở form và lưu vào **Khách liên hệ**.
+- Nút **Nhận báo giá** và **Đặt làm theo yêu cầu** mở thẳng Zalo của showroom. Số Zalo lấy từ **Cấu hình web › Thông tin showroom**. Yêu cầu qua Zalo không được ghi vào **Khách liên hệ**, nên hãy tạo hồ sơ khách khi cần theo dõi.
 - Với hàng đặt làm, giá **Liên hệ** hoặc khoảng giá chưa có giá riêng từng mẫu, dùng lựa chọn tư vấn hoặc liên hệ showroom để chốt giá trước.
 
 ### A4. Giỏ hàng và đặt hàng online
@@ -91,7 +91,7 @@ Trang **Giỏ hàng** (`/gio-hang`): đổi số lượng, xoá món, xem tổng
 
 1. Bấm **Đặt hàng**. Nếu giá hoặc tồn kho vừa thay đổi, kiểm tra lại giỏ trước khi gửi tiếp.
 2. Khi thấy trang thành công, lưu mã đơn dạng `LF-YYMMDD-XXXX`. Với đơn chuyển khoản, đối chiếu người nhận, số tiền và nội dung chuyển khoản trước khi thanh toán.
-3. Bấm **Tra cứu đơn hàng** trên trang thành công hoặc ở chân trang. Tại [trang tra cứu](/tra-cuu-don-hang), nhập đúng mã đơn và số điện thoại đã đặt để xem trạng thái đơn, thanh toán và các món đã đặt.
+3. Bấm **Tra cứu đơn hàng** trên trang thành công hoặc trong email xác nhận đơn. Tại [trang tra cứu](/tra-cuu-don-hang), nhập đúng mã đơn và số điện thoại đã đặt để xem trạng thái đơn, thanh toán và các món đã đặt.
 
 Nếu đã chuyển khoản nhưng đơn còn **Chờ xác nhận**, liên hệ cửa hàng kèm mã đơn để đối chiếu. Tránh chuyển tiền lần nữa.
 
