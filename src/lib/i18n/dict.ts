@@ -545,7 +545,7 @@ const en: Dict = {
     newKicker: 'Just in',
     railPos: (n, total) => `${n} of ${total}`,
     railPrev: 'Previous product',
-    showroomTitle: 'Visit us at 67 Xuan Thuy',
+    showroomTitle: "Showroom Linh's Furniture",
     showroomImgAlt: "Linh's Furniture showroom at 67 Xuan Thuy",
     faqKicker: 'FAQ',
     faqTitle: 'Frequently asked questions',

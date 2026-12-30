@@ -15,19 +15,12 @@ const COPY = {
     ogTitle: "Showroom Nội thất Gỗ Phường An Khánh, TP.HCM | Linh's Furniture",
     ogDescription: 'Ghé xem trực tiếp giường, tủ, bàn ăn gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Mở cửa cả tuần.',
     h1: "Showroom Linh's Furniture",
-    lead: 'Showroom trưng bày đầy đủ giường, tủ, bàn ăn, bàn thờ gỗ tự nhiên. Bạn có thể sờ chất gỗ, xem màu thật và hỏi về đặt làm theo kích thước.',
     address: 'Địa chỉ',
     hours: 'Giờ mở cửa',
     phone: 'Điện thoại',
     callZalo: ' (Whatsapp/ Viber/ Zalo)',
     maps: 'Chỉ đường Google Maps',
     zalo: 'Nhắn Zalo',
-    howTo: 'Đến bằng cách nào?',
-    transport: [
-      { icon: '🛵', label: 'Xe máy', desc: 'Có bãi đậu xe trong hẻm, miễn phí.' },
-      { icon: '🚗', label: 'Ô tô', desc: 'Đỗ xe dọc Xuân Thuỷ hoặc bãi xe gần showroom.' },
-      { icon: '🚌', label: 'Xe buýt', desc: 'Tuyến 150, 02, 19 – dừng Xuân Thuỷ.' },
-    ],
     mapTitle: "Bản đồ showroom Linh's Furniture – 67 Xuân Thuỷ, Phường An Khánh, TP.HCM",
     faqTitle: 'Câu hỏi thường gặp',
     faqs: [
@@ -47,19 +40,12 @@ const COPY = {
     ogTitle: "Solid-Wood Furniture Showroom in An Khanh Ward, Ho Chi Minh City | Linh's Furniture",
     ogDescription: 'See our solid-wood beds, cabinets and dining tables in person at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Open every day.',
     h1: "Linh's Furniture Showroom",
-    lead: 'Our showroom displays a full range of solid-wood beds, cabinets, dining tables and altars. Touch the wood, see the real colours and ask about made-to-measure pieces.',
     address: 'Address',
     hours: 'Opening hours',
     phone: 'Phone',
     callZalo: ' (WhatsApp/ Viber/ Zalo)',
     maps: 'Google Maps directions',
     zalo: 'Message on Zalo',
-    howTo: 'Getting here',
-    transport: [
-      { icon: '🛵', label: 'Motorbike', desc: 'Free parking in the alley.' },
-      { icon: '🚗', label: 'Car', desc: 'Park along Xuan Thuy or in nearby car parks.' },
-      { icon: '🚌', label: 'Bus', desc: 'Routes 150, 02, 19 – Xuan Thuy stop.' },
-    ],
     mapTitle: "Map of Linh's Furniture showroom – 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City",
     faqTitle: 'Frequently asked questions',
     faqs: [
@@ -110,9 +96,6 @@ export default async function LienHePage({ params }: LangProps) {
           {/* Cột trái – thông tin */}
           <div className="lienhe-info">
             <h1 className="h2">{c.h1}</h1>
-            <p className="lienhe-lead">
-              {c.lead}
-            </p>
 
             <address className="lienhe-address">
               <div className="lienhe-row">
@@ -168,19 +151,6 @@ export default async function LienHePage({ params }: LangProps) {
               >
                 {c.zalo}
               </a>
-            </div>
-
-            {/* Đến bằng cách nào? */}
-            <div style={{ marginTop: 40 }}>
-              <p className="kicker" style={{ marginBottom: 4 }}>{c.howTo}</p>
-              <div className="lienhe-transport">
-                {c.transport.map(({ icon, label, desc }) => (
-                  <div key={label} className="lienhe-transport-item">
-                    <h3>{icon} {label}</h3>
-                    <p>{desc}</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
