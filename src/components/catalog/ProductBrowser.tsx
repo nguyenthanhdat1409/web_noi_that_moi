@@ -272,7 +272,7 @@ export default function ProductBrowser({ scope, facets, initial, presets, sugges
           </div>
         ) : !data && busy ? (
           <div className="pgrid" aria-busy="true">
-            {Array.from({ length: 8 }, (_, i) => <div key={i} className="pcell card pcell-skeleton" aria-hidden="true" />)}
+            {Array.from({ length: 6 }, (_, i) => <div key={i} className="pcell card pcell-skeleton" aria-hidden="true" />)}
           </div>
         ) : items.length ? (
           <>
