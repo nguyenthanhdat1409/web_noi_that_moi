@@ -1,5 +1,5 @@
 .card:global(.pcell) { min-width: 0; }
-.card .photo:global(.pcell-img) { width: 100%; aspect-ratio: 4 / 5; flex-shrink: 0; background: var(--sand-2); }
+.card .photo:global(.pcell-img) { width: 100%; aspect-ratio: 1 / 1; flex-shrink: 0; background: var(--sand-2); }
 .card :global(.pcell-name) { overflow-wrap: anywhere; }
 .card :global(.pcell-meta) { min-height: 1.5em; }
 .card :global(.pcell-foot) { min-height: 54px; }
