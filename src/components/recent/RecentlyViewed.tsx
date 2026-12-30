@@ -14,7 +14,7 @@ import { useCards } from '../wishlist/useCards';
  */
 const MIN_SHOWN = 3;
 
-/** `home`: trang chủ theo Figma 17/12 – 4 thẻ, điện thoại lưới 2 cột thay vì carousel. */
+/** `home`: trang chủ – máy tính 1 hàng 3 thẻ như "Sản phẩm mới"; điện thoại lưới 2 cột (4 thẻ) thay vì carousel. */
 export default function RecentlyViewed({ currentId, limit = 8, variant }: { currentId?: string; limit?: number; variant?: 'home' }) {
   const t = useT().product;
   const [ids, update] = useIdList(recentStore);
@@ -36,7 +36,7 @@ export default function RecentlyViewed({ currentId, limit = 8, variant }: { curr
         <button type="button" className="link-more small" onClick={() => update((prev) => prev.filter((x) => x === currentId))}>{t.clearRecent}</button>
       </div>
       <div className="pgrid new-rail recent-rail" role="region" aria-labelledby="recent-h" tabIndex={0}>
-        {items.map((p) => <ProductCell key={p.id} p={p} hideTag sizes="(max-width: 767px) 88vw, (max-width: 1023px) 40vw, 25vw" />)}
+        {items.map((p) => <ProductCell key={p.id} p={p} hideTag sizes={`(max-width: 767px) 88vw, (max-width: 1023px) 40vw, ${variant === 'home' ? '(max-width: 1280px) 33vw, 405px' : '25vw'}`} />)}
       </div>
     </section>
   );

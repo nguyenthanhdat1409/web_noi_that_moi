@@ -1,6 +1,6 @@
 'use client';
 // "Sản phẩm mới" trên trang chủ.
-//   - Máy tính (≥ 1024px): 1 hàng 4 thẻ (Figma Hi-fi 17/12), link "Xem tất cả hàng mới" ở đầu khối.
+//   - Máy tính (≥ 1024px): 1 hàng 3 thẻ, cùng kiểu với "Đã xem gần đây", link "Xem tất cả hàng mới" ở đầu khối.
 //   - Điện thoại / tablet: carousel cuộn ngang có snap, mỗi lần 1 thẻ (lộ mép thẻ kế tiếp); bên dưới là
 //     "n / tổng" + 2 nút tròn ‹ › (Figma), rồi nút "Xem tất cả hàng mới". Bàn phím: ← →.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -10,7 +10,7 @@ import type { ProductCard } from '@/data/home';
 import type { CardProduct } from '@/lib/product';
 import ProductCell from './ProductCard';
 
-const SIZES = '(max-width: 767px) 88vw, (max-width: 1023px) 40vw, 25vw';
+const SIZES = '(max-width: 767px) 88vw, (max-width: 1023px) 40vw, (max-width: 1280px) 33vw, 405px';
 
 export default function NewArrivalsRail({ items }: { items: (CardProduct | ProductCard)[] }) {
   const t = useT();

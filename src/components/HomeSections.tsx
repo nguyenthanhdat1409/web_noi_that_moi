@@ -169,7 +169,7 @@ export function ShopBySpace({ data = SPACES_DEFAULT }: { data?: SpacesData }) {
   );
 }
 
-/** "Sản phẩm mới": 1 hàng 4 thẻ trên máy tính; điện thoại / tablet: carousel 1 thẻ mỗi lần + nút "Xem tất cả" bên dưới (NewArrivalsRail). */
+/** "Sản phẩm mới": 1 hàng 3 thẻ trên máy tính; điện thoại / tablet: carousel 1 thẻ mỗi lần + nút "Xem tất cả" bên dưới (NewArrivalsRail). */
 export function NewArrivals({ data }: { data: NewArrivalsData }) {
   return (
     <section className="wrap section">
