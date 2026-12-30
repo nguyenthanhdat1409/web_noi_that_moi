@@ -163,9 +163,9 @@ export default function MobileMenu({ menu: M, site, onClose }: Props) {
 
                     {b.key === 'collections' && (
                       <>
+                        {/* Không hiện tên cột: dòng cha ngay trên đã là "Thương hiệu". */}
                         {M.collections.columns.map((g) => (
                           <div key={g.key} className="mnav-block">
-                            <p className="mnav-label">{g.title}</p>
                             <ul className="mnav-list">
                               {g.items.map((it) => <li key={it.href + it.label}><Link href={it.href} className="mnav-leaf" onClick={go}>{it.label}</Link></li>)}
                             </ul>

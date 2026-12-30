@@ -64,16 +64,17 @@
 }
 
 /*
- * Trang danh sách có bộ lọc (Tất cả sản phẩm, danh mục, phòng) – góp ý cửa hàng 30/12/2026: 3 cột (điện thoại 2 cột),
- * chỉ hình + tên + giá; mã · chất liệu và kích thước tạm ẩn. Thẻ tách nhau bằng khoảng trắng + shadow nhẹ, không đường kẻ.
- * Mọi thẻ cao bằng nhau: ảnh 1:1, tên luôn chừa 2 dòng, giá luôn cùng chiều cao. Xoá cả khối này = lưới 4 cột có đường kẻ như cũ.
+ * Kiểu thẻ sản phẩm chung cho CẢ WEB (góp ý cửa hàng 30/12/2026): chỉ hình + tên + giá; mã · chất liệu và kích thước tạm ẩn.
+ * Thẻ tách nhau bằng khoảng trắng + shadow nhẹ, không đường kẻ. Mọi thẻ cao bằng nhau: ảnh 1:1, tên luôn chừa 2 dòng,
+ * giá luôn cùng chiều cao. Số cột: trang có bộ lọc (.pb) 3 cột, trang chủ 3 cột, khối rộng hết khung 4 cột, điện thoại 2 cột.
+ * ":root" chỉ để tăng độ ưu tiên so với quy tắc .pcell cũ trong globals.css.
  */
-.pb .pgrid {
+:root .pgrid {
   gap: 24px;
   border: 0;
 }
 
-.pb .pgrid > .pcell {
+:root .pgrid > .pcell {
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -81,14 +82,14 @@
   box-shadow: 0 1px 2px rgba(35, 28, 23, .05), 0 6px 20px rgba(35, 28, 23, .06);
 }
 
-.pb .pgrid .pcell-meta,
-.pb .pgrid .pcell-dims,
-.pb .pgrid .pcell-soldnote {
+:root .pgrid .pcell-meta,
+:root .pgrid .pcell-dims,
+:root .pgrid .pcell-soldnote {
   display: none;
 }
 
 /* Trạng thái: phụ, một kiểu chung (nền trắng, không viền), chỉ khác màu chữ. */
-.pb .pgrid > .pcell:not(:only-child) .pcell-top {
+:root .pgrid > .pcell:not(:only-child) .pcell-top {
   position: absolute;
   top: 6px;
   left: 12px;
@@ -96,24 +97,24 @@
   min-height: 0;
 }
 
-.pb .pgrid .pcell-top .tag {
+:root .pgrid .pcell-top .tag {
   padding: 3px 9px;
   border: 0;
   border-radius: 99px;
   background: rgba(255, 255, 255, .92);
 }
 
-.pb .pgrid .pcell-top .heart {
+:root .pgrid .pcell-top .heart {
   /* Vùng bấm 44px, nền tròn chỉ 32px để ít che ảnh. */
   border: 6px solid transparent;
   background: rgba(255, 255, 255, .85) padding-box;
 }
 
-.pb .pgrid > .pcell:not(:only-child) .pcell-img {
+:root .pgrid > .pcell:not(:only-child) .pcell-img {
   margin: 0;
 }
 
-.pb .pgrid > .pcell:not(:only-child) .pcell-name {
+:root .pgrid > .pcell:not(:only-child) .pcell-name {
   min-height: calc(2 * 1.4em);
   margin: 14px 16px 0;
   font-size: 15px;
@@ -122,33 +123,33 @@
 }
 
 /* Giá nổi bật nhất; "Liên hệ tư vấn" luôn một kiểu chữ nhẹ hơn. */
-.pb .pgrid .pcell .pcell-foot {
+:root .pgrid .pcell .pcell-foot {
   align-items: center;
   min-height: 44px;
   margin-top: 0;
   padding: 0 16px;
 }
 
-.pb .pgrid > .pcell:not(:only-child) .pcell-foot {
+:root .pgrid > .pcell:not(:only-child) .pcell-foot {
   margin-bottom: 10px;
 }
 
-.pb .pgrid .pcell:has(.pcell-cart) .pcell-foot {
+:root .pgrid .pcell:has(.pcell-cart) .pcell-foot {
   padding-right: 64px;
 }
 
-.pb .pgrid .pcell .pcell-cart {
+:root .pgrid .pcell .pcell-cart {
   right: 12px;
   bottom: 10px;
 }
 
-.pb .pgrid .pcell-foot .price b {
+:root .pgrid .pcell-foot .price b {
   font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
 }
 
-.pb .pgrid .pcell-foot .price-contact {
+:root .pgrid .pcell-foot .price-contact {
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
@@ -159,46 +160,67 @@
   .pb .pgrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .pb .pb-empty .pgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1023px) {
+  :root .pgrid {
+    gap: 16px;
+  }
+}
+
+/* Carousel (điện thoại / tablet) cắt phần tràn → chừa chỗ cho shadow bên dưới thẻ. */
+@media (max-width: 1023px) {
+  :root .new-rail {
+    padding-bottom: 24px;
+  }
+
+  :root .recent-home .new-rail {
+    padding-bottom: 0;
+  }
 }
 
 @media (max-width: 760px) {
-  .pb .pgrid {
+  :root .pgrid {
     gap: 12px;
   }
 
-  .pb .pgrid > .pcell:not(:only-child) .pcell-top {
+  :root .pgrid > .pcell:not(:only-child) .pcell-top {
     top: 2px;
     left: 8px;
     right: 2px;
   }
 
-  .pb .pgrid > .pcell:not(:only-child) .pcell-name {
+  :root .pgrid > .pcell:not(:only-child) .pcell-name {
     margin: 10px 12px 0;
     font-size: 14px;
   }
 
-  .pb .pgrid .pcell .pcell-foot {
+  :root .pgrid .pcell .pcell-foot {
     padding: 0 12px;
   }
 
-  .pb .pgrid .pcell-foot .price b {
+  :root .pgrid .pcell-foot .price b {
     font-size: 15px;
   }
 
-  .pb .pgrid .pcell-foot .price-contact {
+  :root .pgrid .pcell-foot .price-contact {
     font-size: 13px;
   }
 }
 
 /* Danh sách chỉ có một sản phẩm: thẻ ngang (quy tắc :only-child ở trên), lề nằm ở thẻ nên giá và nhãn thẳng hàng với tên. */
-.pb .pgrid > .pcell:only-child {
+:root .pgrid > .pcell:only-child {
   padding: 18px;
 }
 
-.pb .pgrid > .pcell.pcell:only-child .pcell-foot {
+:root .pgrid > .pcell.pcell:only-child .pcell-foot {
   padding-left: 0;
 }
 
-.pb .pgrid > .pcell:only-child .pcell-top .tag {
+:root .pgrid > .pcell:only-child .pcell-top .tag {
   padding-left: 0;
 }

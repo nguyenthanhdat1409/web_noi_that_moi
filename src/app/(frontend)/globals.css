@@ -1771,6 +1771,15 @@ html[data-plist-wait] :is(.pb .pgrid, .plist h1[data-dynamic]) { visibility: hid
 .sortm-opt.is-active { background: var(--sand); color: var(--ink); }
 .sortm-opt[aria-selected='true'] { color: var(--ink); font-weight: 600; }
 .sortm-opt svg { color: var(--wood-brown); flex-shrink: 0; }
+/* Ô chọn dạng khung (Ngày khi đặt lịch): cùng viền, bo góc với các ô giờ; danh sách rộng bằng ô, dài thì cuộn. */
+.booking-day { margin-bottom: 16px; }
+.booking-day-label { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.sortm-field .sortm-btn { display: flex; width: 100%; height: 48px; padding: 0 14px; border: 1.5px solid var(--line-2); border-radius: 10px; background: #fff; font-size: 16px; }
+.sortm-field.is-open .sortm-btn { border-color: var(--ink); box-shadow: none; }
+.sortm-field .sortm-btn:disabled { opacity: .6; cursor: default; }
+.sortm-field .sortm-list { left: 0; min-width: 0; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sortm-field .sortm-opt { font-size: 15px; }
+.sortm-opt[aria-disabled] { opacity: .45; cursor: not-allowed; }
 @keyframes sortm-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sortm-list { animation: none; } }
 .pb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 18px; }
@@ -2046,7 +2055,6 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 .mnav-room-note { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mnav-group + .mnav-room { border-top: 1px solid var(--line); padding: 10px 0; }
 .mnav-shortcuts, .mnav-block + .mnav-block, .mnav-block + .mnav-all { border-top: 1px solid var(--line); }
-.mnav-label { margin: 14px 0 2px; font-size: 12px; letter-spacing: 1.2px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 /* Phân cấp menu điện thoại (bug sheet STT 40): mục con chữ nhỏ hơn + thụt vào, có đường dẫn dọc bên trái.
    Cấp 1 (5 mục chính) 17px đậm · cấp 2 (trong bảng xổ) 15px, thụt 28px · cấp 3 (mục con của nhóm Sản phẩm) 14px, thụt thêm. */
 .mnav-row { font-weight: 600; }
@@ -2595,8 +2603,7 @@ html { background: var(--footer-bg); }
 .recent-home { padding-top: 30px; }
 @media (max-width: 1023px) {
   .recent-home .new-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; margin-inline: 0; padding-inline: 0; scroll-snap-type: none; }
-  .recent-home .new-rail > .pcell { width: auto; max-width: none; padding: 0; border: 0; border-radius: 0; }
-  .recent-home .new-rail .pcell-top { top: 8px; left: 8px; right: 8px; }
+  .recent-home .new-rail > .pcell { width: auto; max-width: none; }
   .recent-home { padding-top: 20px; }
 }
 /* Ghé showroom: dải nền #F3ECE1; máy tính 2 cột (chữ 560px căn giữa dọc | ảnh 656×400 bo 14px), điện thoại ảnh trên – chữ dưới. */

@@ -1,5 +1,5 @@
 'use client';
-// Dropdown "Sắp xếp" (bug sheet STT 23): thay <select> mặc định của trình duyệt bằng nút + danh sách nổi.
+// Dropdown dùng chung: "Sắp xếp" (bug sheet STT 23) và ô "Ngày" khi đặt lịch. Thay <select> mặc định của trình duyệt bằng nút + danh sách nổi.
 // Bàn phím: Enter / Space / ↓ mở, ↑ ↓ Home End di chuyển, Enter chọn, Esc / Tab đóng. Bấm ra ngoài → đóng.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import Icon from '../Icon';
@@ -10,9 +10,13 @@ type Props<K extends string> = {
   options: readonly K[];
   labels: Record<K, string>;
   onChange: (v: K) => void;
+  /** Mục hiện mờ, không chọn được. */
+  isDisabled?: (v: K) => boolean;
+  disabled?: boolean;
+  className?: string;
 };
 
-export default function SortMenu<K extends string>({ label, value, options, labels, onChange }: Props<K>) {
+export default function SortMenu<K extends string>({ label, value, options, labels, onChange, isDisabled, disabled, className }: Props<K>) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(() => Math.max(0, options.indexOf(value)));
   const rootRef = useRef<HTMLDivElement>(null);
@@ -30,6 +34,11 @@ export default function SortMenu<K extends string>({ label, value, options, labe
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
 
+  // Danh sách dài (30 ngày): mục đang chọn luôn nằm trong khung cuộn.
+  useEffect(() => {
+    if (open) listRef.current?.children[active]?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, active]);
+
   const show = () => {
     setActive(Math.max(0, options.indexOf(value)));
     setOpen(true);
@@ -40,6 +49,7 @@ export default function SortMenu<K extends string>({ label, value, options, labe
   };
   const choose = (i: number) => {
     const v = options[i];
+    if (isDisabled?.(v)) return;
     close();
     if (v !== value) onChange(v);
   };
@@ -62,11 +72,12 @@ export default function SortMenu<K extends string>({ label, value, options, labe
   };
 
   return (
-    <div className={`sortm${open ? ' is-open' : ''}`} ref={rootRef}>
+    <div className={`sortm${open ? ' is-open' : ''}${className ? ` ${className}` : ''}`} ref={rootRef}>
       <button
         ref={btnRef}
         type="button"
         className="sortm-btn"
+        disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={`${id}-list`}
@@ -84,6 +95,7 @@ export default function SortMenu<K extends string>({ label, value, options, labe
           className="sortm-list"
           role="listbox"
           tabIndex={-1}
+          data-lenis-prevent
           aria-label={label}
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
@@ -94,6 +106,7 @@ export default function SortMenu<K extends string>({ label, value, options, labe
               id={`${id}-${i}`}
               role="option"
               aria-selected={o === value}
+              aria-disabled={isDisabled?.(o) || undefined}
               className={`sortm-opt${i === active ? ' is-active' : ''}`}
               onPointerEnter={() => setActive(i)}
               onClick={() => choose(i)}

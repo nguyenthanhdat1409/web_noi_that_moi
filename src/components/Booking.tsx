@@ -5,6 +5,7 @@ import { slotStart, type BookingDay } from '@/lib/booking/schedule';
 import { calendarFile } from '@/lib/booking/calendar';
 import { VN_PHONE, normalizePhone } from '@/lib/phone';
 import { useLocale, useT } from './i18n/LocaleProvider';
+import SortMenu from './catalog/SortMenu';
 import Icon from './Icon';
 
 type Origin = { name: string; productId: string | number; variantCode?: string };
@@ -66,7 +67,7 @@ export function BookingProvider({ children, site = SITE }: { children: React.Rea
 
   useEffect(() => {
     if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !sending) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !sending) setOpen(false); };
     document.addEventListener('keydown', onKey);
     const before = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -76,6 +77,10 @@ export function BookingProvider({ children, site = SITE }: { children: React.Rea
   const chosen = days?.find((d) => d.iso === day);
   const dateLabel = (iso: string) => iso.split('-').reverse().join('/');
   const label = chosen ? `${time} · ${dateLabel(day)}` : '';
+  const dayLabels = Object.fromEntries((days ?? []).map((d, i) => [
+    d.iso,
+    `${i === 0 ? b.today : i === 1 ? b.tomorrow : b.dow[d.dow]} · ${dateLabel(d.iso)}${firstFree(d) ? '' : en ? ' (Unavailable)' : ' (Hết chỗ hoặc nghỉ)'}`,
+  ]));
   const reload = () => { setDays(undefined); setDay(''); setTime(''); setRefresh((n) => n + 1); };
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -133,20 +138,15 @@ export function BookingProvider({ children, site = SITE }: { children: React.Rea
                   </p>
                 ) : (
                   <>
-                    <label>{b.day}
-                      <select value={day} disabled={sending} style={{ display: 'block', width: '100%', padding: 10, margin: '6px 0 16px', fontSize: 16 }}
-                        onChange={(e) => {
-                          const next = days.find((d) => d.iso === e.target.value);
+                    <div className="booking-day">
+                      <p className="booking-day-label">{b.day}</p>
+                      <SortMenu className="sortm-field" label={b.day} value={day} options={days.map((d) => d.iso)} labels={dayLabels} disabled={sending}
+                        isDisabled={(iso) => !days.some((d) => d.iso === iso && firstFree(d))}
+                        onChange={(iso) => {
+                          const next = days.find((d) => d.iso === iso);
                           if (next) { setDay(next.iso); setTime(firstFree(next)); }
-                        }}>
-                        {days.map((d, i) => (
-                          <option key={d.iso} value={d.iso} disabled={!firstFree(d)}>
-                            {i === 0 ? b.today : i === 1 ? b.tomorrow : b.dow[d.dow]} · {dateLabel(d.iso)}
-                            {!firstFree(d) ? (en ? ' (Unavailable)' : ' (Hết chỗ hoặc nghỉ)') : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        }} />
+                    </div>
                     <fieldset className="choice-group" disabled={sending}>
                       <legend>{b.time} (GMT+7)</legend>
                       <div className="slot-grid">

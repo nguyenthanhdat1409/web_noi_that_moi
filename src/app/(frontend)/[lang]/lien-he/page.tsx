@@ -14,9 +14,7 @@ const COPY = {
     description: "Showroom nội thất gỗ Linh's Furniture tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Mở cửa Thứ 2–Thứ 7: 9:00–19:00, Chủ nhật: 9:00–18:00. Gọi 0902 317 767 hoặc đặt lịch xem hàng online.",
     ogTitle: "Showroom Nội thất Gỗ Phường An Khánh, TP.HCM | Linh's Furniture",
     ogDescription: 'Ghé xem trực tiếp giường, tủ, bàn ăn gỗ tự nhiên tại 67 Xuân Thuỷ, Phường An Khánh, TP.HCM. Mở cửa cả tuần.',
-    kicker: 'Liên hệ & Showroom',
-    h1a: 'Ghé thăm chúng tôi',
-    h1b: 'tại Phường An Khánh, TP.HCM',
+    h1: "Showroom Linh's Furniture",
     lead: 'Showroom trưng bày đầy đủ giường, tủ, bàn ăn, bàn thờ gỗ tự nhiên. Bạn có thể sờ chất gỗ, xem màu thật và hỏi về đặt làm theo kích thước.',
     address: 'Địa chỉ',
     hours: 'Giờ mở cửa',
@@ -48,9 +46,7 @@ const COPY = {
     description: "Linh's Furniture solid-wood showroom at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Open Mon–Sat 9:00–19:00, Sun 9:00–18:00. Call 0902 317 767 or book a visit online.",
     ogTitle: "Solid-Wood Furniture Showroom in An Khanh Ward, Ho Chi Minh City | Linh's Furniture",
     ogDescription: 'See our solid-wood beds, cabinets and dining tables in person at 67 Xuan Thuy, An Khanh Ward, Ho Chi Minh City. Open every day.',
-    kicker: 'Contact & Showroom',
-    h1a: 'Come and visit us',
-    h1b: 'in An Khanh Ward, Ho Chi Minh City',
+    h1: "Linh's Furniture Showroom",
     lead: 'Our showroom displays a full range of solid-wood beds, cabinets, dining tables and altars. Touch the wood, see the real colours and ask about made-to-measure pieces.',
     address: 'Address',
     hours: 'Opening hours',
@@ -113,11 +109,7 @@ export default async function LienHePage({ params }: LangProps) {
 
           {/* Cột trái – thông tin */}
           <div className="lienhe-info">
-            <p className="kicker accent">{c.kicker}</p>
-            <h1 className="h2">
-              {c.h1a}<br />
-              <i>{c.h1b}</i>
-            </h1>
+            <h1 className="h2">{c.h1}</h1>
             <p className="lienhe-lead">
               {c.lead}
             </p>
