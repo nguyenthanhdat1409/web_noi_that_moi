@@ -29,6 +29,7 @@ import * as migration_20261229_100000_tu_tivi_nhom_tu from './20261229_100000_tu
 import * as migration_20261229_110000_style_collections from './20261229_110000_style_collections';
 import * as migration_20261229_120000_brand_collections from './20261229_120000_brand_collections';
 import * as migration_20261229_130000_home_cta_products from './20261229_130000_home_cta_products';
+import * as migration_20261230_090000_rename_ban_goc_tuong_da from './20261230_090000_rename_ban_goc_tuong_da';
 
 export const migrations = [
   {
@@ -185,5 +186,10 @@ export const migrations = [
     up: migration_20261229_130000_home_cta_products.up,
     down: migration_20261229_130000_home_cta_products.down,
     name: '20261229_130000_home_cta_products',
+  },
+  {
+    up: migration_20261230_090000_rename_ban_goc_tuong_da.up,
+    down: migration_20261230_090000_rename_ban_goc_tuong_da.down,
+    name: '20261230_090000_rename_ban_goc_tuong_da',
   },
 ];

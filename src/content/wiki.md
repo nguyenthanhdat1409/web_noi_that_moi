@@ -91,7 +91,7 @@ Trang **Giỏ hàng** (`/gio-hang`): đổi số lượng, xoá món, xem tổng
 
 1. Bấm **Đặt hàng**. Nếu giá hoặc tồn kho vừa thay đổi, kiểm tra lại giỏ trước khi gửi tiếp.
 2. Khi thấy trang thành công, lưu mã đơn dạng `LF-YYMMDD-XXXX`. Với đơn chuyển khoản, đối chiếu người nhận, số tiền và nội dung chuyển khoản trước khi thanh toán.
-3. Bấm **Tra cứu đơn hàng** trên trang thành công hoặc ở chân trang. Tại [trang tra cứu](/tra-cuu-don-hang), nhập đúng mã đơn và số điện thoại đã đặt để xem trạng thái đơn, thanh toán và các món đã đặt.
+3. Bấm **Tra cứu đơn hàng** trên trang thành công hoặc trong email xác nhận đơn. Tại [trang tra cứu](/tra-cuu-don-hang), nhập đúng mã đơn và số điện thoại đã đặt để xem trạng thái đơn, thanh toán và các món đã đặt.
 
 Nếu đã chuyển khoản nhưng đơn còn **Chờ xác nhận**, liên hệ cửa hàng kèm mã đơn để đối chiếu. Tránh chuyển tiền lần nữa.
 

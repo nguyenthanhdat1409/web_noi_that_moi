@@ -45,9 +45,11 @@ export function filterFooterColumns(columns: FooterColumn[], menu: HeaderMenu): 
 /** A parent with direct products remains clickable even when all its children are empty. */
 export function visibleProductColumns(columns: MenuColumn[], live: Set<string> | null) {
   const showEmpty = new Set(PRODUCT_MENU.columns.filter((c) => c.showEmpty).map((c) => c.key));
+  // Mục con luôn hiện (vd. Sofa 2–3 chỗ) → tiêu đề nhóm của nó cũng luôn bấm được.
+  const pinned = new Set(PRODUCT_MENU.columns.flatMap((c) => c.items.some((i) => i.showEmpty) ? [c.href, ...c.items.filter((i) => i.showEmpty).map((i) => i.href)] : []));
   return columns.flatMap((col) => {
     if (showEmpty.has(col.key)) return [col];
-    const shown = (href: string) => !live || live.has(href);
+    const shown = (href: string) => !live || live.has(href) || pinned.has(href);
     const href = col.href && shown(col.href) ? col.href : undefined;
     const items = col.items.filter((i) => shown(i.href));
     return href || items.length ? [{ ...col, href, items }] : [];

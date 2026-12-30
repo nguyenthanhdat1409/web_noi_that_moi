@@ -6,7 +6,7 @@
 //   - "Thương hiệu khác" (CMS: Menu điều hướng → Thương hiệu khác) và số điện thoại (Cài đặt doanh nghiệp).
 
 export type Text = { vi: string; en: string };
-export type MenuLinkDef = { label: Text; href: string; /** true = không hiện (giữ sẵn để bật lại) */ hidden?: boolean };
+export type MenuLinkDef = { label: Text; href: string; /** true = không hiện (giữ sẵn để bật lại) */ hidden?: boolean; /** true = hiện kể cả khi chưa có sản phẩm */ showEmpty?: boolean };
 export type MenuColumnDef = { key: string; title: Text; href?: string; items: MenuLinkDef[]; hidden?: boolean; /** true = hiện đủ mục con kể cả khi chưa có sản phẩm */ showEmpty?: boolean; /** key của nhóm liền trước: nằm dưới nhóm đó trong cùng cột (menu máy tính) */ stack?: string };
 
 const t = (vi: string, en: string): Text => ({ vi, en });
@@ -33,7 +33,7 @@ export const PRODUCT_MENU = {
     {
       key: 'sofa', title: t('Sofa', 'Sofas'), href: '/danh-muc/sofa',
       items: [
-        cat('sofa-2-3-cho', 'Sofa 2–3 chỗ', '2–3 seater sofas'),
+        { ...cat('sofa-2-3-cho', 'Sofa 2–3 chỗ', '2–3 seater sofas'), showEmpty: true }, // luôn hiện dù chưa có sản phẩm
         cat('sofa-goc-chu-l', 'Sofa góc chữ L', 'L-shaped sofas'),
         cat('sofa-go-daybed', 'Sofa gỗ – daybed', 'Wooden sofas & daybeds'),
       ],
@@ -54,7 +54,7 @@ export const PRODUCT_MENU = {
         cat('ban-lam-viec', 'Bàn làm việc', 'Desks'),
         cat('ban-tra-ban-cafe', 'Bàn trà – bàn cafe', 'Coffee tables'),
         cat('ban-console', 'Bàn console', 'Console tables'),
-        cat('ban-ben', 'Bàn bên', 'Side tables'),
+        { ...cat('ban-ben', 'Bàn góc', 'Side tables'), showEmpty: true }, // luôn hiện dù chưa có sản phẩm
         cat('ban-tho-dung', 'Bàn thờ', 'Altars'), // gồm cả tủ thờ
       ],
     },
@@ -89,7 +89,7 @@ export const PRODUCT_MENU = {
         cat('do-thuy-tinh', 'Đồ thủy tinh', 'Glassware'),
         cat('gom-su', 'Gốm sứ', 'Ceramics'),
         cat('den-gom', 'Đèn gốm', 'Ceramic lamps'),
-        cat('tuong-da-san-vuon', 'Tượng đá để sân vườn', 'Stone garden statues'),
+        cat('tuong-da-san-vuon', 'Tượng đá', 'Stone statues'),
         cat('outdoor', 'Outdoor', 'Outdoor'),
       ],
     },

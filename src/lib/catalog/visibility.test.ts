@@ -46,17 +46,19 @@ describe('Public navigation', () => {
     }
   });
 
-  it('hides empty groups except Decor and restores both ancestors of a published item in header and footer', async () => {
+  it('hides empty groups except Decor, Sofa 2–3 chỗ and Bàn góc, and restores both ancestors of a published item in header and footer', async () => {
     const empty = (await getHeaderMenu('vi')).products.columns;
-    expect(empty.map((c) => c.key)).toEqual(['den-trang-tri']);
-    expect(empty[0].items).toHaveLength(9);
+    expect(empty.map((c) => c.key)).toEqual(['sofa', 'ban', 'den-trang-tri']);
+    expect(empty[0]).toMatchObject({ href: '/danh-muc/sofa', items: [{ label: 'Sofa 2–3 chỗ', href: '/danh-muc/sofa-2-3-cho' }] });
+    expect(empty[1].items).toEqual([{ label: 'Bàn góc', href: '/danh-muc/ban-ben' }]);
+    expect(empty[2].items).toHaveLength(9);
     products = [{ id: 10, categories: [{ id: 3 }] }, { id: 11, categories: [4] }];
     const menu = await getHeaderMenu('en');
-    expect(menu.products.columns.map((c) => c.key)).toEqual(['ban', 'tu', 'den-trang-tri']);
-    expect(menu.products.columns[0].items.map((i) => i.href)).toEqual(['/danh-muc/ban-an']);
-    expect(menu.products.columns[1].items).toEqual([]);
+    expect(menu.products.columns.map((c) => c.key)).toEqual(['sofa', 'ban', 'tu', 'den-trang-tri']);
+    expect(menu.products.columns[1].items.map((i) => i.href)).toEqual(['/danh-muc/ban-an', '/danh-muc/ban-ben']);
+    expect(menu.products.columns[2].items).toEqual([]);
     const [catalog, support] = filterFooterColumns(footerColumns('en'), menu);
-    expect(catalog.links.map((i) => i.href)).toEqual(['/san-pham', '/danh-muc/ban', '/danh-muc/tu', '/danh-muc/den-trang-tri']);
+    expect(catalog.links.map((i) => i.href)).toEqual(['/san-pham', '/danh-muc/sofa', '/danh-muc/ban', '/danh-muc/tu', '/danh-muc/den-trang-tri']);
     expect(support).toEqual(footerColumns('en')[1]);
   });
 });

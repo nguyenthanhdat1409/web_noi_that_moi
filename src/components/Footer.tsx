@@ -53,10 +53,7 @@ export default function Footer({ site = SITE, hoursText = HOURS_TEXT, footer = F
             <a href={site.directions} target="_blank" rel="noopener" className="btn btn-ghost"><Icon name="pin" size={18} /> {t.directionsShort}</a>
           </div>
         </div>
-        <FooterNav columns={footer.columns.map((column, i) => i !== 1 ? column : {
-          ...column,
-          links: [...column.links.filter(l => l.href !== '/tra-cuu-don-hang'), { href: '/tra-cuu-don-hang', label: locale === 'en' ? 'Track your order' : 'Tra cứu đơn hàng' }],
-        })} />
+        <FooterNav columns={footer.columns} />
       </div>
       {brands.length > 0 && (
         <div className="wrap footer-brands">
