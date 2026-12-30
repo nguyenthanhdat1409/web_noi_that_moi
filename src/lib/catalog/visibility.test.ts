@@ -77,15 +77,15 @@ describe('Collections', () => {
     collections = [{ id: 60, slug: 'bo-moi', title: 'Bộ mới', products: [], description: { root: { children: [{ text: 'Nội dung.' }] } } }];
     expect((await getCollections())?.map((c) => c.slug)).toEqual(['bo-moi']);
     expect(await getCollectionPage('bo-moi')).toMatchObject({ title: 'Bộ mới', products: [] });
-    expect((await getHeaderMenu()).collections.columns[0].items).toEqual([{ label: 'Bộ mới', href: '/bo-suu-tap/bo-moi' }]);
+    expect((await getHeaderMenu()).collections.columns[0].items).toEqual([{ label: 'Bộ mới', href: '/thuong-hieu/bo-moi' }]);
   });
 
   it('sends the bedding tile to its collection only when that collection is live', async () => {
     const tile = async () => (await getHeaderMenu()).rooms.rooms.at(-1)?.href;
-    expect(await tile()).toBe('/bo-suu-tap');
+    expect(await tile()).toBe('/thuong-hieu');
     collections = [{ id: 61, slug: 'men-goi-nhung', title: 'Mền gối nhung', products: [10] }];
     products = [product(10)];
-    expect(await tile()).toBe('/bo-suu-tap/men-goi-nhung');
+    expect(await tile()).toBe('/thuong-hieu/men-goi-nhung');
   });
 
   it('keeps admin copy and order, deduplicates assignments and handles missing descriptions', async () => {

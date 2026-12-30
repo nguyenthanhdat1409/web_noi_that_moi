@@ -11,7 +11,6 @@ const COPY = {
     title: 'Thương hiệu',
     metaTitle: "Thương hiệu tại Linh's | Linh's Furniture",
     description: "Các thương hiệu của Linh's Furniture tại Phường An Khánh, TP.HCM.",
-    intro: "Các thương hiệu cùng nhà Linh's.",
     empty: 'Nội dung đang được cập nhật.',
     home: 'Trang chủ',
     view: 'Xem',
@@ -20,7 +19,6 @@ const COPY = {
     title: 'Brands',
     metaTitle: "Brands at Linh's | Linh's Furniture",
     description: "Brands by Linh's Furniture in An Khanh Ward, Ho Chi Minh City.",
-    intro: "Brands in the Linh's family.",
     empty: 'This page is being updated.',
     home: 'Home',
     view: 'View',
@@ -30,7 +28,7 @@ const COPY = {
 export async function generateMetadata({ params }: LangProps): Promise<Metadata> {
   const locale = await localeOf(params);
   const c = COPY[locale];
-  return pageMetadata(locale, '/bo-suu-tap', { title: c.metaTitle, description: c.description });
+  return pageMetadata(locale, '/thuong-hieu', { title: c.metaTitle, description: c.description });
 }
 
 function Card({ href, title, kicker, img, alt, lead }: { href: string; title: string; kicker?: string; img: string; alt: string; lead?: string }) {
@@ -55,10 +53,9 @@ export default async function CollectionsIndex({ params }: LangProps) {
         <Link href="/">{c.home}</Link> / <span aria-current="page">{c.title}</span>
       </nav>
       <h1 className="h2">{c.title}</h1>
-      <p className="muted plist-intro">{c.intro}</p>
 
       {cols.length > 0
-        ? <div className="bst-grid bst-list">{cols.map((x) => <Card key={x.slug} href={`/bo-suu-tap/${x.slug}`} title={x.title} kicker={x.kicker} lead={x.lead} img={x.img} alt={x.alt} />)}</div>
+        ? <div className="bst-grid bst-list">{cols.map((x) => <Card key={x.slug} href={`/thuong-hieu/${x.slug}`} title={x.title} kicker={x.kicker} lead={x.lead} img={x.img} alt={x.alt} />)}</div>
         : <p className="muted bst-list">{c.empty}</p>}
     </section>
   );

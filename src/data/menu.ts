@@ -21,7 +21,7 @@ export const MENU_BAR: { key: 'new' | 'products' | 'rooms' | 'collections' | 'in
   { key: 'new', label: t('Sản phẩm mới', 'New products'), href: '/san-pham?avail=new', panel: false },
   { key: 'products', label: t('Sản phẩm', 'Products'), href: '/san-pham', panel: true },
   { key: 'rooms', label: t('Phòng', 'Rooms'), href: '/san-pham', panel: true },
-  { key: 'collections', label: t('Thương hiệu', 'Brands'), href: '/bo-suu-tap', panel: true },
+  { key: 'collections', label: t('Thương hiệu', 'Brands'), href: '/thuong-hieu', panel: true },
   { key: 'inspiration', label: t('Cảm hứng', 'Inspiration'), href: '/cam-hung', panel: false, hidden: true },
   { key: 'about', label: t('Về chúng tôi', 'About us'), href: '/ve-chung-toi', panel: true },
 ];
@@ -110,7 +110,7 @@ export const PRODUCT_MENU = {
  * ở trang chủ vẫn là ô thứ 6 trong lưới phòng.
  * Ảnh phòng: admin thay trong CMS (Cấu hình web → "Ảnh loại phòng"), nhận theo đường dẫn phòng.
  * Dùng chung cho menu "Theo phòng", ô "Chọn theo phòng" ở trang chủ, ảnh hero trang phòng. Trống → ô trống.
- * `href`: thẻ không phải trang phòng (Mền gối nhung → bộ sưu tập CMS cùng tên; chưa có bộ sưu tập → /bo-suu-tap).
+ * `href`: thẻ không phải trang phòng (Mền gối nhung → bộ sưu tập CMS cùng tên; chưa có bộ sưu tập → /thuong-hieu).
  * Phòng ↔ danh mục loại: ROOM_GROUPS trong src/data/catalog.ts.
  */
 export const ROOM_MENU = {
@@ -122,7 +122,7 @@ export const ROOM_MENU = {
     { slug: 'phong-ngu', title: t('Phòng ngủ', 'Bedroom'), note: t('giường, tủ đầu giường', 'beds, bedside tables') },
     { slug: 'phong-lam-viec', title: t('Phòng làm việc', 'Home office'), note: t('bàn làm việc, kệ sách', 'desks, bookcases') },
     { slug: 'phong-tho', href: '/decor', title: t('Decor', 'Decor'), note: t('Đồ trang trí, Indoor, Outdoor', 'wall art, lamps, mirrors, outdoor') },
-    { slug: 'men-goi-nhung', href: '/bo-suu-tap/men-goi-nhung', inProducts: true, title: t('Mền gối nhung', 'Velvet bedding'), note: t('mền, gối may theo kích thước', 'made-to-measure quilts & cushions') },
+    { slug: 'men-goi-nhung', href: '/thuong-hieu/men-goi-nhung', inProducts: true, title: t('Mền gối nhung', 'Velvet bedding'), note: t('mền, gối may theo kích thước', 'made-to-measure quilts & cushions') },
   ] as { slug: string; href?: string; inProducts?: boolean; title: Text; note: Text }[],
 };
 
@@ -141,7 +141,7 @@ export const STATUS_LINKS: { key: string; title: string; en: string; query: { av
  * Không có mục nào viết cứng ở đây. Bên phải: 1 ảnh "Mới về".
  */
 export const COLLECTION_MENU = {
-  all: { label: t('Tất cả thương hiệu', 'All brands'), href: '/bo-suu-tap' } as MenuLinkDef,
+  all: { label: t('Tất cả thương hiệu', 'All brands'), href: '/thuong-hieu' } as MenuLinkDef,
   cms: { key: 'cms', title: t('Thương hiệu', 'Brands') },
   /** Ảnh bên phải: sản phẩm "Mới về" mới nhất. Không có → bỏ ô ảnh. */
   feature: { kicker: t('Mới về', 'New arrival'), href: '/san-pham?avail=new' },

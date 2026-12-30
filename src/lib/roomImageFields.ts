@@ -7,7 +7,8 @@ export const ROOM_IMAGE_FIELDS = {
   '/phong-lam-viec': 'phongLamViec',
   '/decor': 'phongTho',
   '/phong-tho': 'phongTho', // đường dẫn cũ, còn trong Menu điều hướng của CMS
-  '/bo-suu-tap/men-goi-nhung': 'menGoiNhung',
+  '/thuong-hieu/men-goi-nhung': 'menGoiNhung',
+  '/bo-suu-tap/men-goi-nhung': 'menGoiNhung', // đường dẫn cũ, có thể còn trong CMS
 } as const;
 
 export type RoomImageField = (typeof ROOM_IMAGE_FIELDS)[keyof typeof ROOM_IMAGE_FIELDS];

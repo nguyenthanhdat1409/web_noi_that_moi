@@ -407,7 +407,7 @@ function mapCollectionItem(it: Doc | null, def: CollectionItem | undefined): Col
     kicker: s(it.kicker) || s(col?.kicker) || '',
     img: mediaUrl(image),
     alt: s(it.alt) || mediaAlt(image) || name,
-    href: s(it.href) || (s(col?.slug) ? `/bo-suu-tap/${col!.slug}` : def?.href || '#'),
+    href: s(it.href) || (s(col?.slug) ? `/thuong-hieu/${col!.slug}` : def?.href || '#'),
     cutout: !!it.cutout,
     pos: s(it.imagePosition) || 'center',
   };

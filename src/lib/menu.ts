@@ -22,7 +22,7 @@ import { categoryTreeIds, searchProducts } from './catalog/search';
 import { getCategories } from './catalog';
 import { getPublishedMembership } from './catalog/membership';
 
-const COLLECTION_PREFIX = '/bo-suu-tap/';
+const COLLECTION_PREFIX = '/thuong-hieu/';
 
 async function liveCategories(locale: Locale) {
   const [cats, membership] = await Promise.all([getCategories(locale), getPublishedMembership(locale)]);

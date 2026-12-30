@@ -1,4 +1,4 @@
-// Chỉ dùng ở server. Bộ sưu tập (collection "product-collections" trong CMS) cho /bo-suu-tap và /bo-suu-tap/<slug>.
+// Chỉ dùng ở server. Bộ sưu tập (collection "product-collections" trong CMS) cho /thuong-hieu và /thuong-hieu/<slug>.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { cache } from 'react';
 import { getPayloadClient, mediaAlt, mediaUrl, obj, str, warn, type Locale } from '../cms';

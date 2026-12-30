@@ -10,7 +10,7 @@ import { getCollectionPage } from '@/lib/catalog/collections';
 import { asLocale } from '@/lib/i18n/config';
 import { pageMetadata } from '@/lib/i18n/page';
 
-// Một bộ sưu tập / dòng thiết kế (vd. /bo-suu-tap/phan-nan): mô tả + sản phẩm admin chọn trong CMS.
+// Một bộ sưu tập / dòng thiết kế (vd. /thuong-hieu/phan-nan): mô tả + sản phẩm admin chọn trong CMS.
 export const revalidate = 60;
 export function generateStaticParams() {
   return [];
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!col) return {};
   const title = (col.seo?.title as string) || `${col.title} – ${COPY[locale].collections}`;
   const description = (col.seo?.description as string) || col.lead || col.kicker || col.title;
-  return pageMetadata(locale, `/bo-suu-tap/${col.slug}`, { title, description, ...(col.img ? { images: [col.img] } : {}) });
+  return pageMetadata(locale, `/thuong-hieu/${col.slug}`, { title, description, ...(col.img ? { images: [col.img] } : {}) });
 }
 
 export default async function CollectionPage({ params }: Props) {
@@ -44,7 +44,7 @@ export default async function CollectionPage({ params }: Props) {
   return (
     <section className="wrap section plist" style={{ minHeight: '60vh' }}>
       <nav className="crumbs small" aria-label="Breadcrumb">
-        <Link href="/">{c.home}</Link> / <Link href="/bo-suu-tap">{c.collections}</Link>
+        <Link href="/">{c.home}</Link> / <Link href="/thuong-hieu">{c.collections}</Link>
       </nav>
       {col.kicker && <p className="kicker accent">{col.kicker}</p>}
       <h1 className="h2">{col.title}</h1>

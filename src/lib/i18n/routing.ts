@@ -32,7 +32,8 @@ export const SEGMENTS_VI_TO_EN: Readonly<Record<string, string>> = {
   'dat-hang-thanh-cong': 'order-success',
   'yeu-thich': 'wishlist',
   'tim-kiem': 'search',
-  'bo-suu-tap': 'collections',
+  'thuong-hieu': 'brands',
+  'bo-suu-tap': 'collections', // đường dẫn cũ → /thuong-hieu (legacyRedirect)
 };
 
 export const SEGMENTS_EN_TO_VI: Readonly<Record<string, string>> = Object.fromEntries(
@@ -79,10 +80,10 @@ const LEGACY_PAGES: Readonly<Record<string, string>> = {
   '/phu-kien': categoryPath('den-trang-tri'),
   // Bỏ khỏi menu (CR menu 5 mục): trang tổng Phong cách → Bộ sưu tập; trang tổng Không gian → tất cả sản phẩm.
   // Trang phong cách viết cứng trước đây → bộ sưu tập cùng tên trong CMS.
-  '/phong-cach/duong-dai': '/bo-suu-tap/duong-dai',
-  '/phong-cach/moc-mac': '/bo-suu-tap/moc-mac',
-  '/phong-cach/toi-gian': '/bo-suu-tap/toi-gian',
-  '/phong-cach': '/bo-suu-tap',
+  '/phong-cach/duong-dai': '/thuong-hieu/duong-dai',
+  '/phong-cach/moc-mac': '/thuong-hieu/moc-mac',
+  '/phong-cach/toi-gian': '/thuong-hieu/toi-gian',
+  '/phong-cach': '/thuong-hieu',
   '/khong-gian': '/san-pham',
   // Link footer cũ (CMS) → trang danh mục (bug sheet STT 34).
   '/ban-tho': categoryPath('ban-tho-dung'),
@@ -103,6 +104,8 @@ const LEGACY_PAGES: Readonly<Record<string, string>> = {
 export function legacyRedirect(viPath: string): string | null {
   if (LEGACY_PAGES[viPath]) return LEGACY_PAGES[viPath];
   const parts = viPath.split('/').filter(Boolean);
+  // Trang Bộ sưu tập đổi đường dẫn thành Thương hiệu (12/2026), cả trang con.
+  if (parts[0] === 'bo-suu-tap') return `/${['thuong-hieu', ...parts.slice(1)].join('/')}`;
   if (parts.length === 2 && LEGACY_ROOMS.has(parts[0])) {
     let sub = parts[1];
     try {

@@ -60,7 +60,7 @@ describe('cấu hình menu header', () => {
 
   it('menu Phòng: 5 trang phòng + khối Mền gối nhung (STT 149)', () => {
     expect(ROOM_MENU.rooms.map((r) => r.slug)).toEqual([...ROOM_SLUGS, 'men-goi-nhung']);
-    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/bo-suu-tap/men-goi-nhung', inProducts: true });
+    expect(staticMenu().rooms.rooms.at(-1)).toMatchObject({ title: 'Mền gối nhung', href: '/thuong-hieu/men-goi-nhung', inProducts: true });
     expect(staticMenu().rooms.rooms.filter((r) => !r.inProducts)).toHaveLength(5);
     expect(staticMenu().rooms.rooms.every((r) => r.img === null)).toBe(true);
   });
@@ -79,7 +79,7 @@ describe('cấu hình menu header', () => {
 describe('cmsCollectionColumn (STT 151)', () => {
   it('mỗi bộ sưu tập admin đăng là 1 mục con, không có mục viết cứng', () => {
     const cols = ['bo-moi', 'duong-dai', 'phan-nan'].map((slug) => ({ slug, title: slug }));
-    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Thương hiệu', items: cols.map((x) => ({ label: x.title, href: `/bo-suu-tap/${x.slug}` })) }]);
+    expect(cmsCollectionColumn(cols, 'vi')).toEqual([{ key: 'cms', title: 'Thương hiệu', items: cols.map((x) => ({ label: x.title, href: `/thuong-hieu/${x.slug}` })) }]);
     expect(staticMenu('vi').collections.columns).toEqual([]);
     expect(cmsCollectionColumn([{ slug: 'x', title: 'Translation pending', untranslated: true }], 'en')).toEqual([]);
     expect(cmsCollectionColumn([], 'vi')).toEqual([]);

@@ -166,7 +166,7 @@ export const roomFilterSlugs = (room: RoomSlug) => ROOM_FILTER_GROUPS[room].flat
 
 /**
  * Bộ sưu tập CMS từng là nhóm "Dòng thiết kế". Nhóm này đã bỏ khỏi toàn site (bug sheet STT 55): không còn trong
- * menu, trang chủ và trang /bo-suu-tap. Trang /bo-suu-tap/<slug> vẫn mở được ("Tủ sơn màu" trong menu Sản phẩm là danh mục loại, không phải bộ sưu tập này).
+ * menu, trang chủ và trang /thuong-hieu. Trang /thuong-hieu/<slug> vẫn mở được ("Tủ sơn màu" trong menu Sản phẩm là danh mục loại, không phải bộ sưu tập này).
  */
 export const DESIGN_LINES: CatDef[] = [
   { slug: 'phan-nan', title: 'Phản Nan', en: 'Slatted' },

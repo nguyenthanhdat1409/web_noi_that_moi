@@ -30,6 +30,7 @@ import * as migration_20261229_110000_style_collections from './20261229_110000_
 import * as migration_20261229_120000_brand_collections from './20261229_120000_brand_collections';
 import * as migration_20261229_130000_home_cta_products from './20261229_130000_home_cta_products';
 import * as migration_20261230_090000_rename_ban_goc_tuong_da from './20261230_090000_rename_ban_goc_tuong_da';
+import * as migration_20261230_110000_brand_website_label from './20261230_110000_brand_website_label';
 
 export const migrations = [
   {
@@ -191,5 +192,10 @@ export const migrations = [
     up: migration_20261230_090000_rename_ban_goc_tuong_da.up,
     down: migration_20261230_090000_rename_ban_goc_tuong_da.down,
     name: '20261230_090000_rename_ban_goc_tuong_da',
+  },
+  {
+    up: migration_20261230_110000_brand_website_label.up,
+    down: migration_20261230_110000_brand_website_label.down,
+    name: '20261230_110000_brand_website_label',
   },
 ];

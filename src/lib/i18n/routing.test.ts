@@ -99,9 +99,17 @@ describe('legacyRedirect (CR danh mục 12/2026)', () => {
     expect(legacyRedirect('/danh-muc/ban-an')).toBeNull();
   });
   it('trang tổng Phong cách / Không gian → Bộ sưu tập / Sản phẩm, giữ trang con', () => {
-    expect(legacyRedirect('/phong-cach')).toBe('/bo-suu-tap');
+    expect(legacyRedirect('/phong-cach')).toBe('/thuong-hieu');
     expect(legacyRedirect('/khong-gian')).toBe('/san-pham');
-    expect(legacyRedirect('/phong-cach/duong-dai')).toBe('/bo-suu-tap/duong-dai');
+    expect(legacyRedirect('/phong-cach/duong-dai')).toBe('/thuong-hieu/duong-dai');
     expect(legacyRedirect('/phong-cach/dong-duong')).toBeNull();
+  });
+  it('Bộ sưu tập đổi đường dẫn thành Thương hiệu, link cũ cả hai ngôn ngữ vẫn chạy', () => {
+    expect(legacyRedirect('/bo-suu-tap')).toBe('/thuong-hieu');
+    expect(legacyRedirect('/bo-suu-tap/men-goi-nhung')).toBe('/thuong-hieu/men-goi-nhung');
+    expect(legacyRedirect('/thuong-hieu/men-goi-nhung')).toBeNull();
+    expect(localizePath('/thuong-hieu/men-goi-nhung', 'en')).toBe('/en/brands/men-goi-nhung');
+    expect(resolvePublicPath('/en/collections/men-goi-nhung')).toMatchObject({ kind: 'rewrite', viPath: '/bo-suu-tap/men-goi-nhung' });
+    expect(resolvePublicPath('/en/brands/men-goi-nhung')).toMatchObject({ kind: 'rewrite', internal: '/en/thuong-hieu/men-goi-nhung' });
   });
 });

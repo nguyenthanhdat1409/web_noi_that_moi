@@ -58,8 +58,8 @@ it('lists menu policies and both directions of published collection membership i
   });
   const paths = (await sitemap()).map(({ url }) => new URL(url).pathname);
   for (const locale of ['vi', 'en'] as const) {
-    for (const slug of ['assigned', 'curated']) expect(paths).toContain(localizePath(`/bo-suu-tap/${slug}`, locale));
-    for (const slug of ['empty', 'stale']) expect(paths).not.toContain(localizePath(`/bo-suu-tap/${slug}`, locale));
+    for (const slug of ['assigned', 'curated']) expect(paths).toContain(localizePath(`/thuong-hieu/${slug}`, locale));
+    for (const slug of ['empty', 'stale']) expect(paths).not.toContain(localizePath(`/thuong-hieu/${slug}`, locale));
     for (const slug of ['thanh-toan', 'bao-hanh', 'doi-tra', 'giao-hang-lap-dat']) {
       expect(paths).toContain(localizePath(`/chinh-sach/${slug}`, locale));
     }

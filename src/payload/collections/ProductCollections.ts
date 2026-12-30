@@ -12,8 +12,8 @@ export const ProductCollections: CollectionConfig = {
   admin: {
     group: { vi: 'Sản phẩm', en: 'Catalog' },
     description: {
-      vi: 'Mỗi bộ sưu tập đã xuất bản, có sản phẩm, nội dung hoặc hình ảnh, tự thành một mục con trong menu "Thương hiệu" và trang /bo-suu-tap. Bản nháp không hiện.',
-      en: 'Each published collection with products, content or an image appears in the "Brands" menu and on /bo-suu-tap. Drafts stay hidden.',
+      vi: 'Mỗi bộ sưu tập đã xuất bản, có sản phẩm, nội dung hoặc hình ảnh, tự thành một mục con trong menu "Thương hiệu" và trang /thuong-hieu. Bản nháp không hiện.',
+      en: 'Each published collection with products, content or an image appears in the "Brands" menu and on /thuong-hieu. Drafts stay hidden.',
     },
     useAsTitle: 'title',
     defaultColumns: ['title', 'coverImage', '_status', 'updatedAt'],

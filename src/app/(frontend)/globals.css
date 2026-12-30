@@ -1857,7 +1857,7 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
   .wiki-anchor { display: none; }
 }
 
-/* ===== Bộ sưu tập (/bo-suu-tap) ===== */
+/* ===== Bộ sưu tập (/thuong-hieu) ===== */
 .bst-cover { position: relative; aspect-ratio: 16 / 7; border-radius: 16px; overflow: hidden; background: var(--sand); margin-top: 20px; }
 .bst-cover img { object-fit: cover; }
 .bst-list { margin-top: 32px; }

@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng website Linh's Furniture
 
-**Thao tác thường dùng** · [Thêm sản phẩm](#b4-san-pham) · [Nhập từ Excel](#b6-nhap-tu-excel) · [Sửa bản tiếng Anh](#b1-dang-nhap-dang-xuat-tai-khoan) · [Tạo bộ sưu tập](#b5-danh-muc-va-bo-suu-tap) · [Đổi ảnh phòng](#b10-menu-chan-trang-thong-tin-showroom) · [Xử lý lịch hẹn](#b13-lich-hen) · [Tạo đơn và kiểm tra kho](#b14-don-hang-va-ton-kho)
+**Thao tác thường dùng** · [Thêm sản phẩm](#b4-san-pham) · [Nhập từ Excel](#b6-nhap-tu-excel) · [Sửa bản tiếng Anh](#b1-dang-nhap-dang-xuat-tai-khoan) · [Thêm thương hiệu](#b5-danh-muc-va-bo-suu-tap) · [Đổi ảnh phòng](#b10-menu-chan-trang-thong-tin-showroom) · [Xử lý lịch hẹn](#b13-lich-hen) · [Tạo đơn và kiểm tra kho](#b14-don-hang-va-ton-kho)
 
 Phần A hướng dẫn khách mua hàng. Phần B dành cho chủ cửa hàng và nhân viên dùng [trang quản trị](/admin). Phần C giúp xử lý các lỗi thường gặp.
 
@@ -25,7 +25,7 @@ Menu chính có năm mục:
 | **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
 | **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cột ngoài cùng bên phải là ảnh **Mền gối nhung**. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
 | **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc và Decor. |
-| **Thương hiệu** | Mỗi mục đã đăng trong admin ở **Bộ sưu tập** là một mục con, như Mền gối nhung và Black or White. |
+| **Thương hiệu** | Trang tổng là `/thuong-hieu` (tiếng Anh `/en/brands`). Mỗi mục đã đăng trong admin ở **Sản phẩm › Bộ sưu tập** là một mục con, như Mền gối nhung và Black or White. |
 | **Về chúng tôi** | Giới thiệu, liên hệ và chính sách. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
@@ -229,18 +229,23 @@ Trên điện thoại, dùng danh sách chọn phần thông tin thay cho hàng 
 - Nhóm **Sofa & ghế** cũ đã tách thành **Sofa** và **Ghế**. Chọn mục con như Sofa góc chữ L hoặc Ghế ăn cho sản phẩm.
 - Bàn thờ và tủ thờ dùng chung danh mục **Bàn thờ** trong nhóm Bàn. Không dùng nhóm **Bàn thờ** cấp đầu và mục **Tủ thờ** cũ.
 
-**Tạo bộ sưu tập**
+**Thêm hoặc sửa thương hiệu**
 
-1. Vào **Sản phẩm › Bộ sưu tập**, chọn **+ Thêm bộ sưu tập**.
-2. Nhập **Tiêu đề bộ sưu tập** và **Nội dung**, chọn **Hình ảnh** ngang khoảng 1200 × 900 px.
-3. Ở **Sản phẩm liên quan**, chọn các mẫu theo thứ tự muốn hiển thị. Web cũng lấy các mẫu đã gắn bộ sưu tập từ trang sản phẩm. Muốn bỏ một mẫu, kiểm tra cả hai nơi.
-4. Bấm **Đăng lên web**. Bộ sưu tập tự thành một mục con trong menu **Thương hiệu** và có trang riêng.
-5. Chuyển sang **English**, nhập tiêu đề tiếng Anh rồi đăng lại. Khi chưa có tiêu đề tiếng Anh, bộ sưu tập chưa hiện trong menu tiếng Anh.
+Thương hiệu trên web được quản lý ở **Sản phẩm › Bộ sưu tập**. Chỉ Admin thêm, sửa và xoá được.
+
+1. Vào **Sản phẩm › Bộ sưu tập**. Chọn thương hiệu cần sửa hoặc bấm **+ Thêm bộ sưu tập**.
+2. Nhập tên thương hiệu vào **Tiêu đề bộ sưu tập**. Chọn **Hình ảnh** ngang khoảng 1200 × 900 px.
+3. Viết phần giới thiệu ở **Nội dung**. Có thể chèn link website riêng của thương hiệu tại đây. Câu đầu tiên cũng hiện dưới tên thương hiệu ở trang `/thuong-hieu`.
+4. Ô **Dòng giới thiệu ngắn** hiện phía trên tên thương hiệu. Để trống nếu không cần.
+5. Ở **Sản phẩm liên quan**, chọn các mẫu theo thứ tự muốn hiển thị. Web cũng lấy các mẫu đã gắn bộ sưu tập từ trang sản phẩm. Muốn bỏ một mẫu, kiểm tra cả hai nơi.
+6. Bấm **Đăng lên web**. Thương hiệu tự thành một mục con trong menu **Thương hiệu** và có trang riêng dạng `/thuong-hieu/ten-thuong-hieu`.
+7. Chuyển sang **English**, nhập tiêu đề tiếng Anh rồi đăng lại. Khi chưa có tiêu đề tiếng Anh, thương hiệu chưa hiện trong menu tiếng Anh.
 
 ![Sửa bộ sưu tập](/wiki/a-bo-suu-tap.webp)
 
-- Bản nháp không hiện trên web. Bộ sưu tập đã đăng cần có ít nhất sản phẩm, nội dung hoặc hình ảnh.
-- Để ẩn một bộ sưu tập, chọn **Gỡ khỏi web**. Để xoá, chuyển vào thùng rác.
+- Bản nháp không hiện trên web. Thương hiệu đã đăng cần có ít nhất sản phẩm, nội dung hoặc hình ảnh. Nếu xoá hết cả ba, thương hiệu tự ẩn khỏi menu.
+- Địa chỉ cũ `/bo-suu-tap` tự chuyển sang `/thuong-hieu`, nên link đã gửi khách vẫn mở được.
+- Để ẩn một thương hiệu, chọn **Gỡ khỏi web**. Để xoá, chuyển vào thùng rác.
 - Giữ nguyên **Đường dẫn** `men-goi-nhung`, vì menu Phòng và trang chủ đang dẫn tới bộ này.
 - **Đương đại**, **Mộc mạc** và **Tối giản** đang là bản nháp. Bấm **Đăng lên web** nếu muốn hiện lại.
 
@@ -340,7 +345,7 @@ Trong ô chọn ảnh, xem kích thước đề xuất và cảnh báo. Chọn *
 Trong **Cấu hình web › Menu điều hướng**, kiểm tra từng liên kết sau khi lưu.
 
 - **Phòng** quản lý danh mục thuộc từng phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
-- **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới. Các link này hiện ở chân trang.
+- **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới. Các link này hiện ở chân trang, không phải menu **Thương hiệu**. Để sửa menu Thương hiệu, xem [B5](#b5-danh-muc-va-bo-suu-tap).
 - Tên và thứ tự các mục Sản phẩm mới, Sản phẩm, Phòng, Thương hiệu, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
 - Mục **Cảm hứng** đang ẩn khỏi menu. Các bài viết vẫn mở được bằng đường dẫn `/cam-hung`.
 
@@ -359,7 +364,7 @@ Vào **Cấu hình web › Ảnh loại phòng**. Ảnh ở đây dùng cho menu
 - Phòng chưa có ảnh tiếng Việt nào sẽ dùng tạm bộ ảnh tiếng Anh. Khi đã đặt ít nhất một ảnh tiếng Việt, phòng đó chỉ dùng bộ tiếng Việt.
 - Nếu ảnh có chữ, đặt chữ gần giữa ảnh. Chữ sát mép có thể bị cắt trên thẻ phòng.
 - Phòng chưa có ảnh ở cả hai phần sẽ hiện ô chữ Linh's trên trang chủ và chỉ hiện tên trong menu.
-- Ảnh **Mền gối nhung** hiện ở cột cuối menu Sản phẩm và ô thứ sáu trên trang chủ. Khối này mở bộ sưu tập cùng tên. Nếu bộ này chưa đăng, khách được đưa tới trang Bộ sưu tập chung.
+- Ảnh **Mền gối nhung** hiện ở cột cuối menu Sản phẩm và ô thứ sáu trên trang chủ. Khối này mở bộ sưu tập cùng tên. Nếu bộ này chưa đăng, khách được đưa tới trang Thương hiệu chung.
 
 Trong **Cấu hình web › Chân trang**, sửa phần giới thiệu ngắn, dòng bản quyền và mạng xã hội. Các cột liên kết tự lấy theo menu.
 
@@ -485,9 +490,9 @@ Nhờ Admin kiểm tra người phụ trách trên đúng bản ghi. Việc đư
 
 Mở [Thư viện ảnh](#b9-thu-vien-anh), kiểm tra kích thước và điểm lấy nét. Nếu chỉ bị trên điện thoại, kiểm tra xem phòng đó đã có ảnh điện thoại riêng chưa.
 
-**Đã đăng bộ sưu tập nhưng không thấy trong menu?**
+**Đã đăng thương hiệu nhưng không thấy trong menu?**
 
-Kiểm tra bộ sưu tập đã có sản phẩm, nội dung hoặc hình ảnh. Với menu tiếng Anh, kiểm tra tiêu đề tiếng Anh. Xem các trường hợp riêng ở [B5](#b5-danh-muc-va-bo-suu-tap).
+Kiểm tra mục đó ở **Sản phẩm › Bộ sưu tập** đã có sản phẩm, nội dung hoặc hình ảnh. Với menu tiếng Anh, kiểm tra tiêu đề tiếng Anh. Xem các trường hợp riêng ở [B5](#b5-danh-muc-va-bo-suu-tap).
 
 **Phòng hiện ô chữ Linh's thay vì ảnh?**
 

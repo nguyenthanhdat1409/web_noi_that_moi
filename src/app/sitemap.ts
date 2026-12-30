@@ -24,7 +24,7 @@ const STATIC: Entry[] = [
   { path: '/phong-an', freq: 'weekly', priority: 0.85 },
   { path: '/phong-lam-viec', freq: 'weekly', priority: 0.8 },
   { path: '/decor', freq: 'weekly', priority: 0.8 },
-  { path: '/bo-suu-tap', freq: 'weekly', priority: 0.75 },
+  { path: '/thuong-hieu', freq: 'weekly', priority: 0.75 },
   { path: '/cam-hung', freq: 'weekly', priority: 0.7 },
   { path: '/ve-chung-toi', freq: 'monthly', priority: 0.65 },
   { path: '/lien-he', freq: 'monthly', priority: 0.65 },
@@ -51,7 +51,7 @@ async function cmsEntries(): Promise<Entry[]> {
     const out: Entry[] = [];
     for (const p of products.docs as any[]) if (p.slug) out.push({ path: `/san-pham/${p.slug}`, freq: 'weekly', priority: 0.7, lastModified: date(p.updatedAt) });
     for (const p of posts.docs as any[]) if (p.slug) out.push({ path: `/cam-hung/${p.slug}`, freq: 'monthly', priority: 0.6, lastModified: date(p.updatedAt) });
-    for (const c of cols ?? []) out.push({ path: `/bo-suu-tap/${c.slug}`, freq: 'weekly', priority: 0.7, lastModified: date(c.updatedAt) });
+    for (const c of cols ?? []) out.push({ path: `/thuong-hieu/${c.slug}`, freq: 'weekly', priority: 0.7, lastModified: date(c.updatedAt) });
     if (cats) {
       // Mỗi danh mục loại có trang riêng: /danh-muc/ban (nhóm), /danh-muc/ban-an (mục con).
       for (const c of cats.values()) out.push({ path: categoryHref(c), freq: 'weekly', priority: c.parentId ? 0.75 : 0.8 });

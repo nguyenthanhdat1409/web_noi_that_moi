@@ -228,7 +228,7 @@ export function CollectionsStrip({ data }: { data: CollectionsStripData }) {
               <p className="kicker accent">{c.kicker}</p>
               <RevealHeading as="h2" className="h2">{withEm(c.heading)}</RevealHeading>
             </div>
-            <Link href="/bo-suu-tap" className="link-more"><Tr k="header.allCollections" /></Link>
+            <Link href="/thuong-hieu" className="link-more"><Tr k="header.allCollections" /></Link>
           </div>
         </RevealSection>
         <div className="cstrip">
