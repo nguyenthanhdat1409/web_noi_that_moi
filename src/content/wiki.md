@@ -25,7 +25,7 @@ Menu chính có năm mục:
 | **Sản phẩm mới** | Mở thẳng danh sách các mẫu mới về. |
 | **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cột ngoài cùng bên phải là ảnh **Mền gối nhung**. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
 | **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc và Decor. |
-| **Thương hiệu** | Trang tổng là `/thuong-hieu` (tiếng Anh `/en/brands`). Mỗi mục đã đăng trong admin ở **Sản phẩm › Bộ sưu tập** là một mục con, như Mền gối nhung và Black or White. |
+| **Thương hiệu** | Trang tổng là `/thuong-hieu` (tiếng Anh `/en/brands`). Mỗi mục đã đăng trong admin ở **Sản phẩm › Bộ sưu tập** là một mục con, như Mền gối nhung và Black or White. Hai mục này tạm thời mở thẳng website riêng của thương hiệu ở tab mới. |
 | **Về chúng tôi** | Giới thiệu, liên hệ và chính sách. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
@@ -245,6 +245,7 @@ Thương hiệu trên web được quản lý ở **Sản phẩm › Bộ sưu t
 
 - Bản nháp không hiện trên web. Thương hiệu đã đăng cần có ít nhất sản phẩm, nội dung hoặc hình ảnh. Nếu xoá hết cả ba, thương hiệu tự ẩn khỏi menu.
 - Địa chỉ cũ `/bo-suu-tap` tự chuyển sang `/thuong-hieu`, nên link đã gửi khách vẫn mở được.
+- **Mền gối nhung** và **Black or White** tạm thời mở thẳng `mengoinhung.com` và `blackorwhite.vietazco.com`, nên nội dung nhập cho hai trang này khách chưa xem được từ menu. Muốn dẫn về trang trên web như cũ, báo bộ phận kỹ thuật.
 - Để ẩn một thương hiệu, chọn **Gỡ khỏi web**. Để xoá, chuyển vào thùng rác.
 - Giữ nguyên **Đường dẫn** `men-goi-nhung`, vì menu Phòng và trang chủ đang dẫn tới bộ này.
 - **Đương đại**, **Mộc mạc** và **Tối giản** đang là bản nháp. Bấm **Đăng lên web** nếu muốn hiện lại.
@@ -364,7 +365,7 @@ Vào **Cấu hình web › Ảnh loại phòng**. Ảnh ở đây dùng cho menu
 - Phòng chưa có ảnh tiếng Việt nào sẽ dùng tạm bộ ảnh tiếng Anh. Khi đã đặt ít nhất một ảnh tiếng Việt, phòng đó chỉ dùng bộ tiếng Việt.
 - Nếu ảnh có chữ, đặt chữ gần giữa ảnh. Chữ sát mép có thể bị cắt trên thẻ phòng.
 - Phòng chưa có ảnh ở cả hai phần sẽ hiện ô chữ Linh's trên trang chủ và chỉ hiện tên trong menu.
-- Ảnh **Mền gối nhung** hiện ở cột cuối menu Sản phẩm và ô thứ sáu trên trang chủ. Khối này mở bộ sưu tập cùng tên. Nếu bộ này chưa đăng, khách được đưa tới trang Thương hiệu chung.
+- Ảnh **Mền gối nhung** hiện ở cột cuối menu Sản phẩm và ô thứ sáu trên trang chủ. Khối này tạm thời mở website `mengoinhung.com`. Nếu bộ sưu tập cùng tên chưa đăng, khách được đưa tới trang Thương hiệu chung.
 
 Trong **Cấu hình web › Chân trang**, sửa phần giới thiệu ngắn, dòng bản quyền và mạng xã hội. Các cột liên kết tự lấy theo menu.
 
