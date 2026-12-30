@@ -72,7 +72,7 @@ Trang chi tiết có bộ ảnh, giá, chất liệu, thông số, chọn **bi�
 
 - Bấm ảnh để xem lớn. Dùng mũi tên để chuyển ảnh, phóng to để xem chi tiết.
 - Kiểm tra mã, ảnh, giá và tồn kho của đúng kích cỡ hoặc màu khách chọn. Mẫu hết hàng không mua trực tiếp được.
-- Nút **Nhận báo giá** mở thẳng Zalo của showroom. Số Zalo lấy từ **Cấu hình web › Thông tin showroom**. Yêu cầu qua Zalo không được ghi vào **Khách liên hệ**, nên hãy tạo hồ sơ khách khi cần theo dõi. Nút **Đặt làm theo yêu cầu** vẫn mở form và lưu vào **Khách liên hệ**.
+- Nút **Nhận báo giá** và **Đặt làm theo yêu cầu** mở thẳng Zalo của showroom. Số Zalo lấy từ **Cấu hình web › Thông tin showroom**. Yêu cầu qua Zalo không được ghi vào **Khách liên hệ**, nên hãy tạo hồ sơ khách khi cần theo dõi.
 - Với hàng đặt làm, giá **Liên hệ** hoặc khoảng giá chưa có giá riêng từng mẫu, dùng lựa chọn tư vấn hoặc liên hệ showroom để chốt giá trước.
 
 ### A4. Giỏ hàng và đặt hàng online
