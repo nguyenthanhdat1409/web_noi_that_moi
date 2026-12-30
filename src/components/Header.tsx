@@ -13,7 +13,7 @@ import LanguageSwitcher from './i18n/LanguageSwitcher';
 import { useT } from './i18n/LocaleProvider';
 import SearchBox from './search/SearchBox';
 import { WishlistButton } from './wishlist/WishlistButton';
-import { BRAND_LINKS, SITE, type BrandLink, type Site } from '@/data/site';
+import { SITE, type Site } from '@/data/site';
 import { stackColumns, staticMenu, type HeaderMenu, type MenuColumn, type MenuLink, type RoomCard } from '@/data/menu';
 import MobileMenu from './MobileMenu';
 import Icon from './Icon';
@@ -27,21 +27,7 @@ const isPanel = (k: string): k is Panel => PANELS.includes(k);
 /** Hover-intent: trễ mở / đóng (ms). Thời gian fade nằm ở CSS (.mega). */
 const HOVER_DELAY = 150;
 
-type Props = { menu?: HeaderMenu; brands?: BrandLink[]; site?: Site };
-
-/** Link sang website thương hiệu khác: thẻ <a> thường (không gắn tiền tố ngôn ngữ), có biểu tượng ↗. */
-function BrandAnchor({ b, className, newTabLabel, onClick }: { b: BrandLink; className: string; newTabLabel: string; onClick?: () => void }) {
-  const host = b.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  return (
-    <a href={b.url} className={className} onClick={onClick} {...(b.newTab ? { target: '_blank', rel: 'noopener', 'aria-label': `${b.label} (${newTabLabel})` } : {})}>
-      <span className="brand-link-text">
-        <span className="brand-link-label">{b.label}</span>
-        <span className="brand-link-note">{b.note || host}</span>
-      </span>
-      <Icon name="external" size={15} stroke={1.7} />
-    </a>
-  );
-}
+type Props = { menu?: HeaderMenu; site?: Site };
 
 /** Ảnh thẻ phòng; chưa có ảnh chụp trong không gian thật → placeholder (không thay bằng ảnh sản phẩm nền trắng). */
 function RoomImage({ r, sizes }: { r: RoomCard; sizes: string }) {
@@ -64,7 +50,7 @@ function MegaColumn({ c, onClick }: { c: MenuColumn; onClick: () => void }) {
   );
 }
 
-export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, site: SITE_INFO = SITE }: Props) {
+export default function Header({ menu: M = staticMenu(), site: SITE_INFO = SITE }: Props) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [drawer, setDrawer] = useState(false);
   // Menu điện thoại: mục cấp 1 đang mở + nhóm cấp 2 đang mở (chỉ mở 1 mục mỗi cấp cho danh sách ngắn).
@@ -287,17 +273,11 @@ export default function Header({ menu: M = staticMenu(), brands = BRAND_LINKS, s
                 </span>
               </Link>
             </div>
-            {brands.length > 0 && (
-              <div className="mega-brands">
-                <span className="mega-brands-label">{A.brandsLabel}</span>
-                {brands.map((b) => <BrandAnchor key={b.url} b={b} className="mega-brand" newTabLabel={h.newTab} />)}
-              </div>
-            )}
           </div>
         </div>
       </header>
 
-      {drawer && <MobileMenu menu={M} brands={brands} site={SITE_INFO} onClose={closeDrawer} />}
+      {drawer && <MobileMenu menu={M} site={SITE_INFO} onClose={closeDrawer} />}
     </>
   );
 }

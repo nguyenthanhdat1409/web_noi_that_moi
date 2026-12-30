@@ -26,7 +26,7 @@ Menu chính có năm mục:
 | **Sản phẩm** | **Tất cả sản phẩm** và tám nhóm: Sofa, Ghế, Bàn, Giường, Tủ, Kệ, Tủ sơn màu, Decor. Cột ngoài cùng bên phải là ảnh **Mền gối nhung**. Cuối menu có **Có sẵn tại showroom**, **Nhận đặt làm**, **Bán chạy** và **Giảm giá**. |
 | **Phòng** | Phòng khách, Phòng ăn, Phòng ngủ, Phòng làm việc và Decor. |
 | **Thương hiệu** | Mỗi mục đã đăng trong admin ở **Bộ sưu tập** là một mục con, như Mền gối nhung và Black or White. |
-| **Về chúng tôi** | Giới thiệu, liên hệ, chính sách và **Thương hiệu khác** nếu cửa hàng đã thêm liên kết. |
+| **Về chúng tôi** | Giới thiệu, liên hệ và chính sách. |
 
 ![Menu Sản phẩm](/wiki/w-mega-menu.webp)
 
@@ -340,7 +340,7 @@ Trong ô chọn ảnh, xem kích thước đề xuất và cảnh báo. Chọn *
 Trong **Cấu hình web › Menu điều hướng**, kiểm tra từng liên kết sau khi lưu.
 
 - **Phòng** quản lý danh mục thuộc từng phòng. Ví dụ, gắn `/phong-an` với danh mục `/danh-muc/ghe-an` khi đường dẫn này đã tồn tại.
-- **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới.
+- **Thương hiệu khác (link ngoài)** chứa tên, địa chỉ web, mô tả và lựa chọn mở tab mới. Các link này hiện ở chân trang.
 - Tên và thứ tự các mục Sản phẩm mới, Sản phẩm, Phòng, Thương hiệu, Về chúng tôi được cài sẵn trên web. Phần **Menu chính** trong admin hiện chưa làm thay đổi menu này.
 - Mục **Cảm hứng** đang ẩn khỏi menu. Các bài viết vẫn mở được bằng đường dẫn `/cam-hung`.
 

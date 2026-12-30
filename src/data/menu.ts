@@ -3,7 +3,7 @@
 // Sửa chữ / link / thứ tự menu: chỉ sửa file này. Phần lấy từ CMS lúc chạy:
 //   - ảnh phòng: admin đặt trong CMS (Cấu hình web → "Ảnh loại phòng"), trống → ô trống;
 //   - đếm sản phẩm để ẩn danh mục / bộ sưu tập trống (src/lib/menu.ts);
-//   - "Thương hiệu khác" (CMS: Menu điều hướng → Thương hiệu khác) và số điện thoại (Cài đặt doanh nghiệp).
+//   - số điện thoại (Cài đặt doanh nghiệp).
 
 export type Text = { vi: string; en: string };
 export type MenuLinkDef = { label: Text; href: string; /** true = không hiện (giữ sẵn để bật lại) */ hidden?: boolean; /** true = hiện kể cả khi chưa có sản phẩm */ showEmpty?: boolean };
@@ -147,7 +147,7 @@ export const COLLECTION_MENU = {
   feature: { kicker: t('Mới về', 'New arrival'), href: '/san-pham?avail=new' },
 };
 
-/** 5. VỀ CHÚNG TÔI – 2 cột chữ + banner showroom + hàng "Thương hiệu khác" (CMS). */
+/** 5. VỀ CHÚNG TÔI – 2 cột chữ + banner showroom. */
 export const ABOUT_MENU = {
   columns: [
     {
@@ -176,7 +176,6 @@ export const ABOUT_MENU = {
     href: '/lien-he',
     img: '/images/hero.webp',
   },
-  brandsLabel: t('Thương hiệu khác', 'Other brands'),
   /** Điện thoại: 1 danh sách phẳng theo thứ tự này (cột.vị-trí của mục ở trên), không lặp dữ liệu. */
   mobileOrder: ['about.0', 'support.0', 'support.1', 'support.2', 'support.3', 'about.1'],
 };
@@ -220,7 +219,6 @@ export type HeaderMenu = {
   about: {
     columns: MenuColumn[];
     showroom: { kicker: string; title: string; link: string; href: string; img: string };
-    brandsLabel: string;
     /** Danh sách phẳng cho menu điện thoại (ABOUT_MENU.mobileOrder). */
     mobile: MenuLink[];
   };
@@ -274,7 +272,6 @@ export function staticMenu(locale: Locale = 'vi'): HeaderMenu {
         href: ABOUT_MENU.showroom.href,
         img: ABOUT_MENU.showroom.img,
       },
-      brandsLabel: pick(ABOUT_MENU.brandsLabel, locale),
       mobile: ABOUT_MENU.mobileOrder.map((ref) => {
         const [key, i] = ref.split('.');
         return link(ABOUT_MENU.columns.find((c) => c.key === key)!.items[Number(i)], locale);

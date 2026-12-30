@@ -112,7 +112,7 @@ export default async function RootLayout({ children, params }: Props) {
             <BookingProvider site={bookingSite} hours={hours}>
               {/* Giỏ hàng: localStorage, đồng bộ giữa các tab. Chuỗi giao diện + email xác nhận theo ngôn ngữ trang. */}
               <CartProvider locale={locale}>
-                <Header menu={menu} brands={brands} site={site} />
+                <Header menu={menu} site={site} />
                 <main id="main">{children}</main>
                 <Footer site={site} hoursText={hoursText} footer={{ ...footer, columns: filterFooterColumns(footer.columns, menu) }} locale={locale} brands={brands} />
                 <ContactFab site={fabSite} />

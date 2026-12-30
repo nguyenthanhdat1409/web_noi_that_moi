@@ -181,15 +181,6 @@ a.mega-title:hover { color: var(--wood-brown); }
 .mega-promo:hover img { transform: scale(1.03); }
 .mega-promo-text { position: relative; padding: 22px; color: #fff; display: flex; flex-direction: column; gap: 6px; }
 .mega-promo-title { font-family: var(--display); font-size: 22px; line-height: 1.25; }
-/* Thương hiệu khác (link ngoài, cấu hình trong CMS) */
-.mega-brands { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 16px; border-top: 1px solid var(--line); }
-.mega-brands-label { font-size: 12px; letter-spacing: 1.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-right: 6px; }
-.mega-brand, .drawer-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 16px; background: #fff; transition: border-color .15s, background-color .15s; }
-.mega-brand:hover, .drawer-brand:hover { border-color: var(--wood-brown); background: var(--cream); color: var(--ink); }
-.brand-link-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.brand-link-label { font-size: 14px; font-weight: 600; }
-.brand-link-note { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mega-brand svg, .drawer-brand svg { flex-shrink: 0; color: var(--muted); }
 .drawer-label-brands { margin-top: 14px; }
 /* Menu máy tính ≥ 1024px; nhỏ hơn → nút ba gạch + ngăn kéo (accordion). */
 .nav-narrow { display: none; }
@@ -2056,7 +2047,6 @@ button.link-more { background: none; border: 0; border-bottom: 1.5px solid var(-
 .mnav-group + .mnav-room { border-top: 1px solid var(--line); padding: 10px 0; }
 .mnav-shortcuts, .mnav-block + .mnav-block, .mnav-block + .mnav-all { border-top: 1px solid var(--line); }
 .mnav-label { margin: 14px 0 2px; font-size: 12px; letter-spacing: 1.2px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-.mnav-brands { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--line); }
 /* Phân cấp menu điện thoại (bug sheet STT 40): mục con chữ nhỏ hơn + thụt vào, có đường dẫn dọc bên trái.
    Cấp 1 (5 mục chính) 17px đậm · cấp 2 (trong bảng xổ) 15px, thụt 28px · cấp 3 (mục con của nhóm Sản phẩm) 14px, thụt thêm. */
 .mnav-row { font-weight: 600; }
@@ -2227,7 +2217,7 @@ html { background: var(--footer-bg); }
 .footer-col-links { display: flex; flex-direction: column; gap: 6px; }
 .footer-col-links a, .footer-info a, .footer-brands a { color: var(--ink-2); text-decoration: none; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .footer-info { margin: 0; display: flex; flex-direction: column; gap: 14px; }
-.footer-info dt { font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 0 0 2px; }
+.footer-info dt { font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 600; -webkit-text-stroke: .3px currentColor; color: var(--ink); margin: 0 0 2px; }
 .footer-info dd { margin: 0; line-height: 1.6; }
 .footer-addr { text-wrap: balance; }
 .footer-tel-note { color: var(--muted); font-size: 13px; }

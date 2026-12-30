@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Link from '@/components/i18n/Link';
 import { useEffect, useRef, useState } from 'react';
 import type { HeaderMenu, MenuLink, RoomCard } from '@/data/menu';
-import type { BrandLink, Site } from '@/data/site';
+import type { Site } from '@/data/site';
 import { useBooking } from './Booking';
 import CmsImage from './CmsImage';
 import Icon from './Icon';
@@ -19,7 +19,6 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [ta
 
 type Props = {
   menu: HeaderMenu;
-  brands: BrandLink[];
   site: Pick<Site, 'phone' | 'phoneDisplay' | 'zalo'>;
   /** viaLink = đóng vì bấm link (không lùi lịch sử, để điều hướng chạy bình thường). */
   onClose: (viaLink?: boolean) => void;
@@ -59,7 +58,7 @@ function RoomThumb({ r }: { r: RoomCard }) {
   );
 }
 
-export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
+export default function MobileMenu({ menu: M, site, onClose }: Props) {
   const t = useT();
   const h = t.header;
   const booking = useBooking();
@@ -177,20 +176,9 @@ export default function MobileMenu({ menu: M, brands, site, onClose }: Props) {
                     )}
 
                     {b.key === 'about' && (
-                      <>
-                        <ul className="mnav-list">
-                          {M.about.mobile.map((it) => <li key={it.label}><Link href={it.href} className="mnav-leaf" onClick={go}>{it.label}</Link></li>)}
-                        </ul>
-                        {brands.length > 0 && (
-                          <div className="mnav-brands" aria-label={M.about.brandsLabel}>
-                            {brands.map((br) => (
-                              <a key={br.url} href={br.url} className="mnav-brand" onClick={go} {...(br.newTab ? { target: '_blank', rel: 'noopener', 'aria-label': `${br.label} (${h.newTab})` } : {})}>
-                                {br.label} <Icon name="external" size={14} stroke={1.7} />
-                              </a>
-                            ))}
-                          </div>
-                        )}
-                      </>
+                      <ul className="mnav-list">
+                        {M.about.mobile.map((it) => <li key={it.label}><Link href={it.href} className="mnav-leaf" onClick={go}>{it.label}</Link></li>)}
+                      </ul>
                     )}
                   </div>
                 )}

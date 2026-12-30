@@ -21,8 +21,8 @@ export const Navigation: GlobalConfig = {
       admin: {
         hidden: true,
         description: {
-          vi: 'Hiện sau 3 menu xổ xuống cố định: Sản phẩm · Theo phòng · Bộ sưu tập. Mục "/ve-chung-toi" tự xổ xuống kèm Thương hiệu khác.',
-          en: 'Shown after the 3 fixed dropdowns: Products · Rooms · Collections. The "/ve-chung-toi" item gets a dropdown with Other brands.',
+          vi: 'Hiện sau 3 menu xổ xuống cố định: Sản phẩm · Theo phòng · Bộ sưu tập. Mục "/ve-chung-toi" tự xổ xuống.',
+          en: 'Shown after the 3 fixed dropdowns: Products · Rooms · Collections. The "/ve-chung-toi" item gets a dropdown.',
         },
       },
       fields: [
@@ -86,8 +86,8 @@ export const Navigation: GlobalConfig = {
       labels: { singular: { vi: 'Thương hiệu', en: 'Brand' }, plural: { vi: 'Thương hiệu', en: 'Brands' } },
       admin: {
         description: {
-          vi: 'Hiện trong menu xổ xuống "Về chúng tôi" (máy tính và điện thoại). Để trống danh sách = ẩn mục này.',
-          en: 'Shown in the "About us" dropdown (desktop and mobile). Empty list = hidden.',
+          vi: 'Hiện ở chân trang (footer). Để trống danh sách = ẩn mục này.',
+          en: 'Shown in the footer. Empty list = hidden.',
         },
       },
       fields: [
