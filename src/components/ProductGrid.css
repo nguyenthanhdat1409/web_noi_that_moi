@@ -62,3 +62,62 @@
     overflow-wrap: anywhere;
   }
 }
+
+/*
+ * Trang danh sách có bộ lọc (Tất cả sản phẩm, danh mục, phòng) – THỬ NGHIỆM 30/12/2026: 3 cột, thẻ gần vuông,
+ * chỉ hình + tên + giá. Mã · chất liệu và kích thước tạm ẩn; nhãn + tim nằm trên ảnh. Xoá cả khối này = trở lại như cũ.
+ */
+.pb .pgrid .pcell-meta,
+.pb .pgrid .pcell-dims {
+  display: none;
+}
+
+.pb .pgrid > .pcell:not(:only-child) .pcell-top {
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  right: 20px;
+  min-height: 0;
+}
+
+.pb .pgrid .pcell-top .tag {
+  background: rgba(255, 255, 255, .92);
+}
+
+.pb .pgrid .pcell-top .heart {
+  /* Vùng bấm 44px, nền tròn chỉ 32px để ít che ảnh. */
+  border: 6px solid transparent;
+  background: rgba(255, 255, 255, .85) padding-box;
+}
+
+.pb .pgrid > .pcell:not(:only-child) .pcell-img {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.pb .pgrid .pcell .pcell-foot {
+  min-height: 0;
+  padding-top: 4px;
+}
+
+.pb .pgrid .pcell:has(.pcell-cart) .pcell-foot {
+  min-height: 44px;
+}
+
+@media (min-width: 761px) {
+  .pb .pgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pb .pgrid .pcell .pcell-name {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .pb .pgrid > .pcell:not(:only-child) .pcell-top {
+    top: 16px;
+    left: 16px;
+    right: 14px;
+  }
+}
