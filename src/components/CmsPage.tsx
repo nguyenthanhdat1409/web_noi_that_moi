@@ -54,7 +54,6 @@ export default async function CmsPage({ page, crumb, locale }: { page: PageRef; 
           <Link href="/">{t.common.home}</Link>
           {crumb && <> / <span className="muted">{crumb.label}</span></>}
         </nav>
-        {isPolicy && <p className="kicker accent">{t.page.policy}</p>}
         <h1 className="h2">{warrantyText(doc.title, months)}</h1>
         {isPolicy && updated && !Number.isNaN(updated.getTime()) && (
           <p className="muted small">{t.page.updated} {updated.toLocaleDateString(INTL_LOCALE[locale], { timeZone: 'Asia/Ho_Chi_Minh' })}</p>

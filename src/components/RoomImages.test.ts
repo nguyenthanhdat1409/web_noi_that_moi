@@ -73,3 +73,16 @@ it('keeps sale pricing and wishlist interactive, requesting the second image onl
   expect(request).toHaveBeenCalledTimes(1);
   expect(Array.from(host.querySelectorAll('img'), img => img.getAttribute('src'))).toEqual(['/one', '/two']);
 });
+
+it('keeps one photo on hover when the hover photo is turned off (homepage new arrivals)', async () => {
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  act(() => root.render(h(ProductCell, { noHoverPhoto: true, p: {
+    id: '124', name: 'Bed', code: 'B124', material: 'Oak', img: '/one', alt: '', href: '/san-pham/bed', status: 'Mới về',
+  } })));
+  await act(async () => {
+    host.querySelector('article')!.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+  });
+  expect(request).not.toHaveBeenCalled();
+  expect(Array.from(host.querySelectorAll('img'), img => img.getAttribute('src'))).toEqual(['/one']);
+});

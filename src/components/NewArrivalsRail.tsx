@@ -57,7 +57,7 @@ export default function NewArrivalsRail({ items }: { items: (CardProduct | Produ
   if (total < 4) {
     return total ? (
       <div className="pgrid" role="region" aria-label={t.home.newRail}>
-        {items.map((p, i) => <ProductCell key={p.id} p={p} priority={i === 0} sizes="(max-width: 560px) 100vw, 50vw" hideNewTag />)}
+        {items.map((p, i) => <ProductCell key={p.id} p={p} priority={i === 0} sizes="(max-width: 560px) 100vw, 50vw" hideNewTag noHoverPhoto />)}
       </div>
     ) : null;
   }
@@ -74,7 +74,7 @@ export default function NewArrivalsRail({ items }: { items: (CardProduct | Produ
         onKeyDown={onKey}
       >
         {items.map((p, i) => (
-          <ProductCell key={p.id} p={p} priority={i === 0} sizes={SIZES} hideNewTag ariaLabel={`${p.name}, ${t.home.railPos(i + 1, total)}`} />
+          <ProductCell key={p.id} p={p} priority={i === 0} sizes={SIZES} hideNewTag noHoverPhoto ariaLabel={`${p.name}, ${t.home.railPos(i + 1, total)}`} />
         ))}
       </div>
       <div className="new-rail-nav">

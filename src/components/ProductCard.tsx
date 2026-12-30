@@ -26,8 +26,8 @@ export function CardPrice({ p }: { p: CardProduct }) {
   );
 }
 
-function ProductPhoto({ p, priority, sizes, requested }: {
-  p: CardProduct; priority?: boolean; sizes: string; requested: boolean;
+function ProductPhoto({ p, priority, sizes, requested, noHoverPhoto }: {
+  p: CardProduct; priority?: boolean; sizes: string; requested: boolean; noHoverPhoto?: boolean;
 }) {
   const primary = safeImageUrl(p.img);
   const [failed, setFailed] = useState(false);
@@ -47,7 +47,7 @@ function ProductPhoto({ p, priority, sizes, requested }: {
 
   const alternatives = photos.filter(item => item.src !== primary && item.original !== primary);
   const backup = photos.flatMap(item => [item.src, item.original]).filter(url => url && url !== primary);
-  const hover = alternatives.find(item => !recover || (item.src !== backup[0] && item.original !== backup[0]));
+  const hover = noHoverPhoto ? undefined : alternatives.find(item => !recover || (item.src !== backup[0] && item.original !== backup[0]));
   return (
     <Link href={p.href} className={`pcell-img ${styles.photo}`} tabIndex={-1} aria-hidden="true">
       {recover ? (
@@ -78,6 +78,7 @@ export default function ProductCell({
   ariaLabel,
   hideNewTag,
   hideTag,
+  noHoverPhoto,
 }: {
   p: CatalogCard;
   priority?: boolean;
@@ -89,6 +90,8 @@ export default function ProductCell({
   hideNewTag?: boolean;
   /** Không hiện nhãn trạng thái (khối "Sản phẩm đã xem gần đây" – bug sheet STT 44). */
   hideTag?: boolean;
+  /** Rê chuột không đổi sang ảnh thứ hai (khối "Sản phẩm mới" ở trang chủ). */
+  noHoverPhoto?: boolean;
 }) {
   const locale = useLocale();
   const t = useT();
@@ -97,7 +100,7 @@ export default function ProductCell({
   const soldOut = 'soldOut' in p && !!p.soldOut;
   return (
     <article onPointerEnter={event => {
-      if (event.pointerType === 'mouse' && fromCms) setRequested(true);
+      if (event.pointerType === 'mouse' && fromCms && !noHoverPhoto) setRequested(true);
     }} className={`pcell card ${styles.card}${soldOut ? ' pcell-soldout' : ''}`} aria-label={ariaLabel}>
       <div className="pcell-top">
         {soldOut ? (
@@ -109,7 +112,7 @@ export default function ProductCell({
         )}
         {fromCms && <WishlistHeart id={p.id} name={p.name} />}
       </div>
-      <ProductPhoto key={`${p.id}-${p.img}`} p={p} sizes={sizes} priority={priority} requested={requested} />
+      <ProductPhoto key={`${p.id}-${p.img}`} p={p} sizes={sizes} priority={priority} requested={requested} noHoverPhoto={noHoverPhoto} />
       {/* Tên tối đa 2 dòng, mã · chất liệu 1 dòng (dài thì "…", rê chuột xem đủ) → các thẻ cùng hàng thẳng hàng. */}
       <h3 className="pcell-name" title={p.name}>
         <Link href={p.href} className="card-title">{p.name}</Link>
