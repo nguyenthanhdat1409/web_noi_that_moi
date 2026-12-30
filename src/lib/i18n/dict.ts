@@ -229,7 +229,6 @@ const vi = {
   page: {
     notFound: 'Không tìm thấy trang',
     policy: 'Chính sách',
-    updated: 'Cập nhật',
   },
   notFound: {
     kicker: 'Lỗi 404',
@@ -508,7 +507,6 @@ const en: Dict = {
   page: {
     notFound: 'Page not found',
     policy: 'Policy',
-    updated: 'Updated',
   },
   notFound: {
     kicker: 'Error 404',

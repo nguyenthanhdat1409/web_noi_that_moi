@@ -6,7 +6,7 @@ import { isDraftPreview } from '@/lib/draftPreview';
 import { notFound } from 'next/navigation';
 import { getPageDoc, getPolicyDoc } from '@/lib/catalog';
 import { getLatestPosts, getSiteData, mapHomepage, mediaUrl } from '@/lib/cms';
-import { INTL_LOCALE, type Locale } from '@/lib/i18n/config';
+import type { Locale } from '@/lib/i18n/config';
 import { getDict } from '@/lib/i18n/dict';
 import { pageMetadata } from '@/lib/i18n/page';
 import { warrantyContent, warrantyText } from '@/lib/warranty';
@@ -44,8 +44,6 @@ export default async function CmsPage({ page, crumb, locale }: { page: PageRef; 
   const blocks: any[] = Array.isArray(doc.layout) ? doc.layout : [];
   const needsPosts = blocks.some((b) => b?.blockType === 'journal');
   const latestPosts = needsPosts ? await getLatestPosts(3, draft, locale) : [];
-  const isPolicy = doc.pageType === 'policy';
-  const updated = typeof doc.updatedAt === 'string' ? new Date(doc.updatedAt) : null;
 
   return (
     <>
@@ -55,9 +53,6 @@ export default async function CmsPage({ page, crumb, locale }: { page: PageRef; 
           {crumb && <> / <span className="muted">{crumb.label}</span></>}
         </nav>
         <h1 className="h2">{warrantyText(doc.title, months)}</h1>
-        {isPolicy && updated && !Number.isNaN(updated.getTime()) && (
-          <p className="muted small">{t.page.updated} {updated.toLocaleDateString(INTL_LOCALE[locale], { timeZone: 'Asia/Ho_Chi_Minh' })}</p>
-        )}
       </header>
       <div className="page-blocks">
         {blocks.map((b, i) => {
