@@ -32,6 +32,7 @@ import * as migration_20261229_130000_home_cta_products from './20261229_130000_
 import * as migration_20261230_090000_rename_ban_goc_tuong_da from './20261230_090000_rename_ban_goc_tuong_da';
 import * as migration_20261230_110000_brand_website_label from './20261230_110000_brand_website_label';
 import * as migration_20261230_160000_home_hero_three_slides from './20261230_160000_home_hero_three_slides';
+import * as migration_20261231_090000_product_lead_time from './20261231_090000_product_lead_time';
 
 export const migrations = [
   {
@@ -203,5 +204,10 @@ export const migrations = [
     up: migration_20261230_160000_home_hero_three_slides.up,
     down: migration_20261230_160000_home_hero_three_slides.down,
     name: '20261230_160000_home_hero_three_slides',
+  },
+  {
+    up: migration_20261231_090000_product_lead_time.up,
+    down: migration_20261231_090000_product_lead_time.down,
+    name: '20261231_090000_product_lead_time',
   },
 ];

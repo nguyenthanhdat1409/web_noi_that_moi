@@ -61,8 +61,8 @@ export default function ProductDetail({ p, site, specs = [], children }: { p: Pr
   const soldOut = isSoldOut(p, variant);
   const needsChoice = direct && p.variants.length > 0 && !variant;
   const leadTime = specs.find((s) => /thời gian đặt làm|lead time/i.test(s.label))?.value;
-  const duration = locale === 'en' && leadTime?.includes('ngày')
-    ? leadTime.match(/^[0-9–— -]+ngày/)?.[0].replace('ngày', 'days')
+  const duration = locale === 'en' && leadTime && /ngày|tuần/.test(leadTime)
+    ? leadTime.match(/^[0-9–— -]+(ngày|tuần)/)?.[0].replace('ngày', 'days').replace('tuần', 'weeks')
     : leadTime;
   const dims = DIMS.map(({ key }) => ({
     key, label: key === 'code' ? t.common.code : tp[key],

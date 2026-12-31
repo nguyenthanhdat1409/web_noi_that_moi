@@ -178,7 +178,6 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     ],
     size: 'D160 x R45 x C90 cm',
     finish: 'Sơn PU nhiều lớp, chà tay',
-    leadTime: '30–35 ngày (sơn theo màu yêu cầu)',
     variants: [
       { code: 'C819-CD', color: 'Cam đỏ', price: tr(32) },
       { code: 'C819-XR', color: 'Xanh rêu', price: tr(32) },
@@ -202,7 +201,6 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     ],
     size: 'D127/153 x R61 x C127 cm',
     finish: 'PU bóng mờ, màu nâu trầm',
-    leadTime: '30–40 ngày',
     variants: [
       { code: 'C753F-127', size: '1m27', price: tr(28.5) },
       { code: 'C753F-153', size: '1m53', price: tr(34.5) },
@@ -249,7 +247,6 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     ],
     size: 'D153/175 x R61 x C127 cm',
     finish: 'PU bóng mờ, màu nâu trầm',
-    leadTime: '35–45 ngày',
     variants: [
       { code: 'C753H-153', size: '1m53', price: tr(38) },
       { code: 'C753H-175', size: '1m75', price: tr(44.5) },
@@ -330,7 +327,6 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     ],
     size: 'D210 x R170/190 x C210 cm',
     finish: 'PU mờ, màu nâu trầm',
-    leadTime: '35–45 ngày',
     variants: [
       { code: 'C812-16', size: '1m6 x 2m', price: tr(39.5) },
       { code: 'C812-18', size: '1m8 x 2m', price: tr(44.8) },
@@ -443,7 +439,6 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     ],
     size: 'D160/200 x R60 x C220 cm',
     finish: 'PU mờ, màu nâu trầm',
-    leadTime: '35–45 ngày',
     variants: [
       { code: 'C818-16', size: '1m6', price: tr(48) },
       { code: 'C818-20', size: '2m', price: tr(62) },
@@ -492,7 +487,6 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
     ],
     size: 'D140 x R45 x C190 cm',
     finish: 'PU mờ, màu nâu trầm',
-    leadTime: '30–40 ngày',
   },
 
   // ---------- Phòng khách ----------

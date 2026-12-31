@@ -172,10 +172,21 @@ async function seedCategories(payload: Payload) {
 // ---------- 4. Products ----------
 type Media = (img?: string) => ID | undefined;
 
-const LEAD_TIME: Record<DemoProduct['availability'], string> = {
-  'in-stock': 'Có sẵn – giao 2–3 ngày; đặt làm thêm 25–30 ngày',
-  new: 'Hàng mới về – giao 3–5 ngày; đặt làm 25–30 ngày',
-  'made-to-order': '30–40 ngày',
+// Gỗ sơn màu: 4–6 tuần tuỳ mẫu. Còn lại (gỗ tự nhiên): xác nhận khi nhận đơn.
+const LEAD_PREFIX: Record<DemoProduct['availability'], { vi: string; en: string }> = {
+  'in-stock': { vi: 'Có sẵn – giao 2–3 ngày; đặt làm thêm: ', en: 'In stock – delivered in 2–3 days; made to order: ' },
+  new: { vi: 'Hàng mới về – giao 3–5 ngày; đặt làm: ', en: 'New arrival – delivered in 3–5 days; made to order: ' },
+  'made-to-order': { vi: '', en: '' },
+};
+const leadTimeOf = (p: DemoProduct, locale: 'vi' | 'en') => {
+  if (p.leadTime) return p.leadTime;
+  const time = /sơn màu/i.test(p.material)
+    ? { vi: '4–6 tuần tuỳ theo mẫu', en: '4–6 weeks depending on the design' }
+    : /gỗ/i.test(p.material)
+      ? { vi: 'xác nhận khi nhận đơn, tuỳ chất liệu gỗ', en: 'confirmed when you order, depending on the wood' }
+      : { vi: 'xác nhận khi nhận đơn', en: 'confirmed when you order' };
+  const text = LEAD_PREFIX[p.availability][locale] + time[locale];
+  return text.charAt(0).toUpperCase() + text.slice(1);
 };
 const CLOSING: Record<DemoProduct['availability'], string> = {
   'in-stock':
@@ -191,7 +202,7 @@ const specRows = (p: DemoProduct) => [
   { label: 'Chất liệu', value: p.material },
   { label: 'Hoàn thiện', value: p.finish },
   ...(p.warranty ? [{ label: 'Bảo hành', value: p.warranty }] : []),
-  { label: 'Thời gian đặt làm', value: p.leadTime ?? LEAD_TIME[p.availability] },
+  { label: 'Thời gian đặt làm', value: leadTimeOf(p, 'vi') },
 ];
 
 async function seedProducts(payload: Payload, media: Media, cats: Awaited<ReturnType<typeof seedCategories>>) {
@@ -245,7 +256,11 @@ async function seedProducts(payload: Payload, media: Media, cats: Awaited<Return
         slug: p.slug,
         ...(p.shortEn ? { shortDescription: p.shortEn } : {}),
         ...(p.descEn ? { description: paragraphs(p.descEn) } : {}),
-        specs: rows.map((r, j) => ({ id: r.id, label: SPEC_LABELS_EN[j] ?? '', value: j === 1 ? p.materialEn : r.value })),
+        specs: rows.map((r, j) => ({
+          id: r.id,
+          label: j === rows.length - 1 ? 'Lead time' : (SPEC_LABELS_EN[j] ?? ''),
+          value: j === 1 ? p.materialEn : j === rows.length - 1 ? leadTimeOf(p, 'en') : r.value,
+        })),
         seo: { title: `${p.nameEn} ${p.code} | Linh's Furniture`, description: p.shortEn ?? null },
         _status: 'published',
       } as any,
