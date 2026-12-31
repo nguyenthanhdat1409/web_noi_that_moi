@@ -33,6 +33,7 @@ import * as migration_20261230_090000_rename_ban_goc_tuong_da from './20261230_0
 import * as migration_20261230_110000_brand_website_label from './20261230_110000_brand_website_label';
 import * as migration_20261230_160000_home_hero_three_slides from './20261230_160000_home_hero_three_slides';
 import * as migration_20261231_090000_product_lead_time from './20261231_090000_product_lead_time';
+import * as migration_20261231_100000_policy_pages from './20261231_100000_policy_pages';
 
 export const migrations = [
   {
@@ -209,5 +210,10 @@ export const migrations = [
     up: migration_20261231_090000_product_lead_time.up,
     down: migration_20261231_090000_product_lead_time.down,
     name: '20261231_090000_product_lead_time',
+  },
+  {
+    up: migration_20261231_100000_policy_pages.up,
+    down: migration_20261231_100000_policy_pages.down,
+    name: '20261231_100000_policy_pages',
   },
 ];
